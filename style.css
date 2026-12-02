@@ -1216,3 +1216,6 @@ details.fopreg summary{cursor:pointer;color:var(--ink);font-weight:600}
 .woside{margin:0 0 2px;font:700 14px var(--fb);letter-spacing:.4px;text-transform:uppercase;color:var(--acc);text-align:center}
 .woalt{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2}.woalt b{font:700 16px var(--fb)}.woalt small{font-size:12.5px;color:var(--mute);font-weight:500}
 .woalt.back{border-width:1px;font-size:14px;min-height:40px}
+
+.fol button em{font-style:normal;font-size:12.5px;font-weight:600;color:#2e7d4f}
+details.fopreg summary{list-style:none}details.fopreg summary::-webkit-details-marker{display:none}details.fopreg summary u{font-weight:500;color:var(--mute)}

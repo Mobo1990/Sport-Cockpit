@@ -52,7 +52,7 @@
  'Rückenlage-Strecken':{dur:3,poses:[{head:[46,112],neck:[58,114],hip:[100,116],elbow:[64,96],hand:[66,78],knee:[100,94],foot:[122,94]},
   {head:[46,112],neck:[58,114],hip:[100,116],elbowL:[44,100],handL:[28,104],elbowR:[64,96],handR:[66,78],kneeL:[100,94],footL:[122,94],kneeR:[124,110],footR:[150,112]}]}});
  const A={'Breite Kniebeugen mit Rucksack':'Breite Kniebeugen','Hüftbeugen mit Rucksack':'Hüftbeugen im Stand','Wadenheben mit Halt':'Wadenheben','Wadenheben einbeinig':'Wadenheben',
-  'Po-Heben am Sofa, einbeinig':'Hip Thrust am Sofa','Rudern einarmig':'gym:rudern','Schulterdrücken mit Flaschen':'gym:schulter','Arme beugen mit Flaschen':'gym:curl','Seitschritte im Stand':'Step-Jacks'};
+  'Po-Heben einbeinig':'Hip Thrust am Sofa','Rudern einarmig':'gym:rudern','Schulterdrücken mit Flaschen':'gym:schulter','Arme beugen mit Flaschen':'gym:curl','Seitschritte im Stand':'Step-Jacks'};
  for(const [n,k] of Object.entries(A))if(M[k]&&!M[n])M[n]=strip(k,{});
  /* Gedehnte Stelle anzeigen */
  const P=(k,o)=>M[k]&&Object.assign(M[k],o);
@@ -87,13 +87,13 @@ const ALT={
  'Breite Kniebeugen mit Rucksack':{n:'Breite Kniebeugen',r:'ohne Last',h:'Ohne Rucksack, Füße breit, Knie nach außen.'},
  'Wandsitzen':{n:'Po-Heben am Sofa',r:'knieschonend',h:'Schultern ans Sofa, Hüfte hoch, oben Po fest.',k:1},
  'Ausfallschritte':{n:'Stuhl-Kniebeugen',r:'stabiler, knieschonend',h:'Nur bis zum Stuhl absetzen, wieder aufstehen.'},
- 'Ausfallschritt mit Halt':{n:'Po-Heben am Sofa, einbeinig',r:'knieschonend',h:'Schultern ans Sofa, ein Bein hoch, Hüfte hoch.',k:1},
+ 'Ausfallschritt mit Halt':{n:'Bein nach hinten im Stand',r:'knieschonend, mit Halt',h:'An der Wand festhalten, Bein gestreckt nach hinten, Po fest.',k:1},
  'Bulgarische Split-Squats':{n:'Ausfallschritt mit Halt',r:'beide Füße am Boden, stabiler',h:'An Stuhl oder Wand festhalten, kleiner Schritt.',p:1},
  'Ausfallschritt, Fuß auf dem Sofa':{n:'Ausfallschritt mit Halt',r:'beide Füße am Boden, stabiler',h:'An Stuhl oder Wand festhalten, kleiner Schritt.',p:1},
  'Auf die Stufe steigen':{n:'Ausfallschritt mit Halt',r:'ohne Stufe, mit Halt',h:'An Stuhl oder Wand festhalten, kleiner Schritt.'},
  'Wadenheben einbeinig':{n:'Wadenheben mit Halt',r:'beide Beine, mit Halt',h:'An der Wand festhalten, langsam hoch und runter.'},
- 'Bein nach hinten':{n:'Po-Heben am Sofa, einbeinig',r:'ohne Kniedruck',h:'Schultern ans Sofa, ein Bein hoch, Hüfte hoch.'},
- 'Po-Heben am Sofa, einbeinig':{n:'Bein nach hinten im Stand',r:'leichter, mit Halt',h:'An der Wand festhalten, Bein gestreckt nach hinten, Po fest.'},
+ 'Bein nach hinten':{n:'Bein nach hinten im Stand',r:'ohne Kniedruck, mit Halt',h:'An der Wand festhalten, Bein gestreckt nach hinten, Po fest.'},
+ 'Po-Heben einbeinig':{n:'Bein nach hinten im Stand',r:'leichter, mit Halt',h:'An der Wand festhalten, Bein gestreckt nach hinten, Po fest.'},
  'Po-Heben am Sofa':{n:'Breite Kniebeugen',r:'ohne Liegen',h:'Füße breit, Knie nach außen, oben Po fest.'},
  'Seitliches Beinheben':{n:'Muschel',r:'kürzerer Hebel, leichter',h:'Seitlich liegen, Knie gebeugt, oberes Knie öffnen.'},
  'Rudern mit Wasserflaschen':{n:'Schulterblätter zusammen',r:'ohne Gewicht, aufrecht',h:'Ellbogen nach hinten, Schulterblätter fest zusammen.'},
@@ -116,7 +116,7 @@ const pregOn=()=>!!S.prof&&S.prof.preg==='1';
 const FO={
  po:{n:'Po',w:'Po und Hüfte',warm:['Seitschritte im Stand',40,'Locker warm werden, Arme mit.'],cool:[['Po-Dehnung im Sitzen',30,'Knöchel aufs Knie, aufrecht nach vorn lehnen.',1]],
   a:[['Po-Heben am Boden','Rückenlage, Füße nah am Po, Hüfte hoch, oben Po fest.'],['Bein nach hinten','Vierfüßler, Knie gebeugt, Fußsohle zur Decke drücken.',1],['Breite Kniebeugen','Füße breit, Knie nach außen, Po nach hinten.'],['Muschel','Seitlich liegen, Knie gebeugt, oberes Knie öffnen.',1],['Seitliches Beinheben','Seitlich liegen, oberes Bein gestreckt heben.',1],['Hüftbeugen im Stand','Hände an den Kopf, Po weit nach hinten, Rücken gerade.']],
-  f:[['Po-Heben am Sofa','Schultern ans Sofa, Rucksack auf die Hüfte, wenn du magst. Oben 1 s halten.'],['Ausfallschritt, Fuß auf dem Sofa','Hinterer Fuß aufs Sofa, tief runter, vorderes Bein arbeitet.',1],['Breite Kniebeugen mit Rucksack','Rucksack vor der Brust, Füße breit, tief runter.'],['Po-Heben am Sofa, einbeinig','Schultern ans Sofa, ein Bein hoch, Hüfte hoch.',1],['Bein nach hinten','Vierfüßler, Fußsohle zur Decke, oben 1 s halten.',1],['Seitliches Beinheben','Seitlich liegen, Bein hoch, langsam ab.',1]]},
+  f:[['Po-Heben am Sofa','Schultern ans Sofa, Rucksack auf die Hüfte, wenn du magst. Oben 1 s halten.'],['Ausfallschritt, Fuß auf dem Sofa','Hinterer Fuß aufs Sofa, tief runter, vorderes Bein arbeitet.',1],['Breite Kniebeugen mit Rucksack','Rucksack vor der Brust, Füße breit, tief runter.'],['Po-Heben einbeinig','Schultern ans Sofa, ein Bein hoch, Hüfte hoch.',1],['Bein nach hinten','Vierfüßler, Fußsohle zur Decke, oben 1 s halten.',1],['Seitliches Beinheben','Seitlich liegen, Bein hoch, langsam ab.',1]]},
  bauch:{n:'Bauch',w:'Bauch und Rumpf',warm:['Katze-Kuh',40,'Rücken rund und hohl.'],cool:[['Kindhaltung',40,'Arme weit nach vorn, ruhig atmen.']],
   a:[['Unterarmstütz auf Knien','Knie am Boden, Körper bis zu den Knien eine Linie.'],['Rückenlage-Strecken','Rückenlage, Arme hoch, Arm und Gegenbein langsam strecken.'],['Seitstütz auf Knien','Unteres Knie am Boden, Hüfte hoch.',1],['Vierfüßler-Strecken','Vierfüßler, Arm und Gegenbein lang, kurz halten.'],['Vierfüßler-Schweben','Vierfüßler, Knie 2 cm vom Boden heben und halten.'],['Knie zum Ellbogen im Stand','Knie zum Gegen-Ellbogen, zügig im Wechsel.']],
   f:[['Unterarmstütz','Körper eine Linie, Bauch und Po fest.'],['Crunches','Langsam hoch, Blick zur Decke.'],['Seitstütz','Hüfte hoch, nicht durchhängen.',1],['Beinheben','Rücken bleibt am Boden, Beine langsam ab.'],['Mountain Climbers','Knie zügig zur Brust, Hüfte tief.'],['Rückenlage-Strecken','Langsam strecken, unterer Rücken bleibt am Boden.']]},
@@ -172,7 +172,7 @@ function foSaveReps(){const d=today(),dd=ND(d),r={...(dd.frep||{})},rec=[];docum
 /* Abschluss: Punkte, Wochenstand, was der Partner sieht */
 function foSumHtml(f){const w=foWeek(),hw=typeof homeWeek==='function'?homeWeek():null,pa=typeof sharePartner==='function'&&sharePartner();
  return `<div class="hwsum"><b class="cond">+${Math.max(0,wo.pts||0)}</b><span>Punkte · ${f.len===20?'zählt als Krafteinheit':'Kurz-Workout'}</span>
- ${f.len===20&&hw?`<span>Diese Woche ${hw.n} von ${hw.g} Trainings – ${hw.txt}</span>`:''}<span>Diese Woche: ${FO_ORDER.filter(a=>w.has(a)).map(a=>esc(FO[a].n)+' '+w.get(a)+'×').join(' · ')}</span>
+ ${hw?`<span>Wochenziel: ${hw.n} von ${hw.g} Krafteinheiten – ${hw.txt}</span>`:''}<span>Diese Woche: ${FO_ORDER.filter(a=>w.has(a)).map(a=>esc(FO[a].n)+' '+w.get(a)+'×').join(' · ')}</span>
  ${f.len===20&&pa?`<span>${esc(pa)} sieht: „${esc(S.prof.name||'')} hat ${esc(FO[f.a].n)} trainiert“</span>`:''}</div>`}
 /* Startseite / Training-Tab */
 function foHtml(){const w=foWeek(),sug=foSuggest(),lv=woLv(),len=foLen(),kn=typeof kneeOn==='function'&&kneeOn();
@@ -180,11 +180,11 @@ function foHtml(){const w=foWeek(),sug=foSuggest(),lv=woLv(),len=foLen(),kn=type
  <div class="fosw"><div role="group" aria-label="Länge">${[['10','10 min'],['20','20 min']].map(([k,l])=>`<button data-fo-set="flen" data-v="${k}" aria-pressed="${String(len)===k}">${l}</button>`).join('')}</div>
  <div role="group" aria-label="Stufe">${[['a','Anfänger'],['f','Fortgeschritten']].map(([k,l])=>`<button data-fo-set="wlv" data-v="${k}" aria-pressed="${lv===k}">${l}</button>`).join('')}</div></div>
  <button class="primary fogo" data-fo="${sug}"><b>${esc(FO[sug].n)} starten · ${len} min</b><small>${w.has(sug)?'am wenigsten trainiert':'diese Woche noch nicht dran'}</small></button>
- <div class="fol">${FO_ORDER.filter(a=>a!==sug).map(a=>`<button data-fo="${a}" class="${w.has(a)?'ok':''}"><b>${esc(FO[a].n)}</b><small>${w.has(a)?'diese Woche '+w.get(a)+'×':esc(FO[a].w)}</small></button>`).join('')}</div>
- <p class="wohint"><b>20 min</b> zählen als Krafteinheit (Wochenziel, Serie), <b>10 min</b> als Kurz-Workout (+${WO_FREE}). Anfänger und Fortgeschritten zählen gleich. In jeder Übung: Knopf „Alternative“ – gleiche Zeit, schonender.</p>
+ <div class="fol">${FO_ORDER.filter(a=>a!==sug).map(a=>`<button data-fo="${a}" class="${w.has(a)?'ok':''}"><b>${esc(FO[a].n)}</b><small>${esc(FO[a].w)}</small>${w.has(a)?`<em>diese Woche ${w.get(a)}×</em>`:''}</button>`).join('')}</div>
+ <p class="wohint"><b>20 min</b> = Krafteinheit · <b>10 min</b> = +${WO_FREE} Punkte · jede Übung hat eine „Alternative“.</p>
  <div class="foopt"><button class="foprg" data-fo-set="knee" aria-pressed="${kn}">Knieschonend</button><button class="foprg" data-fo-set="preg" aria-pressed="${pregOn()}">Schwanger</button></div>
- ${pregOn()?'<details class="fopreg"><summary>Mit Hebamme oder Ärztin absprechen. Bei Schmerz sofort aufhören.</summary>Angepasst: nichts flach auf Rücken oder Bauch, keine Crunches, keine Sprünge, Stütz erhöht, Stand mit Halt. Auch bei Schwindel oder Blutung sofort aufhören.</details>':''}
- ${kn?'<p class="fopreg">Knieschonend: keine tiefen Kniebeugen, Ausfallschritte oder Sprünge.</p>':''}</section>`}
+ ${pregOn()?'<details class="fopreg"><summary>Mit Hebamme oder Ärztin absprechen. Bei Schmerz sofort aufhören. <u>Mehr</u></summary>Angepasst: nichts flach auf Rücken oder Bauch, keine Crunches, keine Sprünge, Stütz erhöht, Stand mit Halt. Auch bei Schwindel oder Blutung sofort aufhören.</details>':''}
+ ${!kn&&!pregOn()?'<p class="fopreg">Knieschonend: ohne tiefe Kniebeugen und Sprünge · Schwanger: ohne Rücken- und Bauchlage, ohne Crunches.</p>':kn?'<p class="fopreg">Knieschonend an: ohne tiefe Kniebeugen, Ausfallschritte und Sprünge.</p>':''}</section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo]');if(b){ev.stopPropagation();foStart(b.dataset.fo);return}
  const s=ev.target.closest('[data-fo-set]');if(!s)return;const k=s.dataset.foSet;S.prof=S.prof||{};
  if(k==='repopen'){foRepOpen=true;woRender();return}if(k==='saverep'){foSaveReps();return}

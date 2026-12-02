@@ -583,7 +583,7 @@ try:
           out.push(st[wo.i][0]==='Vierfüßler-Strecken'&&st.length===t0&&wo.left===lft&&/Alternative statt Rückenlage-Strecken/.test(woEl.textContent)&&!st.some(x=>x[0]==='Rückenlage-Strecken'));
           document.querySelector('#wo [data-wo-a=alt]').click();out.push(woSteps()[wo.i][0]==='Rückenlage-Strecken');woClose();
           S.prof.preg='1';S.prof.wlv='f';foBuild('bauch');foStart('bauch');const pn=woSteps().map(x=>x[0]);
-          out.push(!pn.some(x=>/^(Crunches|Beinheben|Unterarmstütz|Rückenlage-Strecken|Mountain Climbers)$/.test(x)||/^Seitstütz (links|rechts)$/.test(x))&&pn.includes('Stütz am Sofa')&&/Hebamme/.test(woEl.textContent));woClose();
+          out.push(!pn.some(x=>/^(Crunches|Beinheben|Unterarmstütz|Rückenlage-Strecken|Mountain Climbers)$/.test(x)||/^Seitstütz (links|rechts)$/.test(x))&&pn.includes('Stütz am Sofa')&&/Schwanger-Modus an/.test(woEl.textContent));woClose();
           woStart('zirkel');out.push(!woSteps().some(x=>/^(Hampelmänner|Burpees|Liegestütze|Glute Bridges)$/.test(x[0])));woClose();S.prof.preg='';
           const d=today(),n0=S.sessions.length,w0=!!(ND(d).fo||[]).includes('po');S.prof.wlv='a';S.prof.flen='20';foStart('po');woFinish();const s=S.sessions[S.sessions.length-1];
           out.push(S.sessions.length===n0+1&&s.day==='legs'&&s.ex[0].home===true&&ND(d).fo.includes('po')&&/Krafteinheit/.test(woEl.textContent));woClose();
