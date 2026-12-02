@@ -16,7 +16,7 @@ const ADV=[
  {t:'Protein-Weihnachtsmann',s:'Heute das Proteinziel schaffen.',pt:15},
  {t:'Bergfest-Massage',s:'10 Minuten gegenseitig Nacken und Schultern massieren.',pt:20,c:1},
  {t:'Lucia-Lauf',s:'30 Minuten Cardio – Walking Pad zählt.',pt:20},
- {t:'Mobility-Sonntag',s:'Das 5-Minuten-Mobility-Workout.',pt:15,w:'mobil'},
+ {t:'Beweglichkeits-Sonntag',s:'Das 5-Minuten-Workout für Beweglichkeit.',pt:15,w:'mobil'},
  {t:'Schneeballschlacht',s:'Zusammen 50 Hampelmänner – im Takt.',pt:20,c:1},
  {t:'Früh ins Bett',s:'Vor 23 Uhr schlafen. Morgen dankt es dir.',pt:15},
  {t:'Wichteln in der Küche',s:'Kocht euch gegenseitig eine gesunde Mahlzeit.',pt:25,c:1},

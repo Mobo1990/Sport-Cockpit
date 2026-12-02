@@ -17,7 +17,7 @@ const WEEKLY=[
  {k:'h',g:5,t:'5 Tage Wasserziel',u:'Tage',s:'An fünf Tagen genug trinken.'},
  {k:'st',g:60000,t:'60.000 Schritte',u:'Schritte',s:'Im Schnitt gut 8.500 am Tag.'},
  {k:'a',g:5,t:'5 alkoholfreie Tage',u:'Tage',s:'Fünf Tage ohne Alkohol eintragen.'},
- {k:'o',g:3,t:'3 Kurz-Workouts',u:'Workouts',s:'Core, Zirkel oder Mobility aus den Tages-Challenges.'},
+ {k:'o',g:3,t:'3 Kurz-Workouts',u:'Workouts',s:'Core, Zirkel oder Beweglichkeit aus den Tages-Challenges.'},
  {k:'ca',g:4,t:'4 × alle Tages-Challenges',u:'Tage',s:'An vier Tagen alle drei Tages-Challenges abhaken.'}];
 const COUPLE=[
  {k:'s',g:7,m:'sum',t:'Zusammen 7 Trainings',u:'Einheiten'},
@@ -44,7 +44,7 @@ const woQuickHtml=()=>`<section class="woq"><h3 class="sh">Kurz-Workouts <small 
 /* Punkte je Knopf: als heutige Challenge deren Punkte, sonst +10 nur für das erste Kurz-Workout des Tages */
 function woPt(id){const d=today(),ch=dayCh(d).find(c=>c.id===id);if(ch)return ch.pt;const ids=dayCh(d).map(c=>c.id),dn=(S.nut.days[d]||{}).ch||[],free=dn.filter(x=>/^wo_/.test(x)&&!ids.includes(x));return !free.length||free[0]===id?WO_FREE:0}
 function woPickHtml(){const dn=(S.nut.days[today()]||{}).ch||[];
- return `<div class="wopick">${[['core','wo_core','Core','6 min'],['zirkel','wo_zirkel','Zirkel','7 min'],['mobil','wo_mobil','Mobility','5 min']].map(([k,id,n,m])=>{const ok=dn.includes(id);
+ return `<div class="wopick">${[['core','wo_core','Core','6 min'],['zirkel','wo_zirkel','Zirkel','7 min'],['mobil','wo_mobil','Beweglichkeit','5 min']].map(([k,id,n,m])=>{const ok=dn.includes(id);
   return `<button class="${ok?'ok':''}" data-wo="${k}" data-woc="${id}"${ok?' aria-pressed="true"':''}><b>${n}</b><small>${(p=>ok?'heute erledigt'+(p?' · +'+p:''):m+' · '+(p?'+'+p:'ohne Punkte'))(woPt(id))}</small></button>`}).join('')}</div><p class="wohint">Das erste Kurz-Workout am Tag gibt +${WO_FREE}, als Tages-Challenge zählen seine Challenge-Punkte.</p>`}
 function daysLeft(){const n=7-weekDaysIso().length;return n===0?'letzter Tag':n===1?'noch 1 Tag':`noch ${n} Tage`}
 const fmtV=(k,v)=>fmt(k==='st'?Math.round(v):v);
