@@ -27,6 +27,7 @@ function renderHome(){weeklyCheck();const d=today(),sc=dayScore(d),g=sc.g,t=sc.t
  ${afHtml()}
  </section>
  ${woQuickHtml()}
+ ${foHtml()}
  <section class="weekbox">${weeklyHtml()}${rwLineHtml()}</section>
  ${awayHomeHtml()}`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,d=today(),wb=/^(water|wmlok|steps)$/.test(a)?cheerFrom(d):null;

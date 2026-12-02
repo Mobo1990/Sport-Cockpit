@@ -1191,3 +1191,21 @@ html.kbopen .nav{display:none}
 .away.form input[type=date],.away.form input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left;min-height:44px}
 .awerr{background:#fbe7e1;color:#8f321d;border-radius:10px;padding:8px 12px;font-weight:600;margin:8px 0}
 .rwcnt{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+/* Muskelaufbau zu Hause (focus.js) */
+.fo{margin-top:14px}
+.fosw{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.fosw>div{display:flex;background:#e9e6df;border-radius:999px;padding:3px}
+.fosw button{border:0;background:none;min-height:36px;padding:4px 14px;border-radius:999px;font:600 14px var(--fb,inherit);color:var(--ink)}
+.fosw button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fol{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fol button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:0;border-radius:16px;padding:12px 14px;min-height:64px;box-shadow:0 2px 10px rgba(17,18,20,.06);color:var(--ink)}
+.fol button b{font:700 19px var(--fh);letter-spacing:.2px}.fol button small{font-size:13px;color:var(--mute)}
+.fol button.sug{outline:2px solid var(--acc);outline-offset:-2px}.fol button.sug small{color:#b3321a;font-weight:600}
+.fol button.ok small{color:#2e7d4f}
+.foprg{margin-top:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #d8d2c8;background:#fff;font-size:14px;color:var(--ink)}
+.foprg[aria-pressed="true"]{background:var(--dark,#111214);color:#fff;border-color:transparent}
+.fopreg{margin:8px 2px 0;font-size:13.5px;color:var(--mute);line-height:1.4}
+.wochips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 12px 0}.wochips .woknee,.wochip{margin:0;min-height:36px;padding:4px 12px;font-size:13.5px;border-radius:999px}.wochip[aria-pressed="true"]{background:var(--dark);color:#fff}
+.woneed{margin:8px 18px 0;font-size:13.5px;color:var(--mute);text-align:center;line-height:1.4}.woneed b{color:var(--ink)}
+.woalt{display:block;margin:10px auto 0;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 15px var(--fb,inherit)}
+.woswp{margin:4px 0 0;font:700 13px var(--fb,inherit);letter-spacing:.3px;text-transform:uppercase;color:var(--acc);text-align:center}
+.obsm{display:block;margin-top:6px;font-size:12.5px;color:var(--mute);line-height:1.35}

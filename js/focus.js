@@ -1,0 +1,192 @@
+/* Duo – Muskelaufbau zu Hause: gezielt Po, Bauch, Beine, Rücken, Nacken & Schultern (Anfänger/Fortgeschritten, 10 oder 20 min).
+   Dazu für alle Timer-Workouts: Knopf „Alternative“ (gleichwertige, schonendere Übung, gleiche Zeit), Schwanger-Modus (S.prof.preg)
+   und Mobility-Varianten. Recherche: Alive-App (Übung im Training tauschen), NTC (Stufen), ACOG/NASM/ACE (Schwangerschaft:
+   nicht lange flach auf Rücken oder Bauch, keine Crunches, keine Sprünge, Stütz erhöht/auf Knien), Nacken: Kinn zurückziehen und
+   isometrisches Halten (~6–10 s), Schulterblätter zusammen. 20 min zählen als Krafteinheit, 10 min als Kurz-Workout (+10). */
+'use strict';
+/* Neue Strichmännchen (Feld 200×140, Boden y=122; Seitenansicht schaut nach rechts) */
+{const M=MOVES,F=MV_FLOOR,Q={head:[148,84],neck:[136,90],hip:[86,90],elbow:[136,106],hand:[138,F],knee:[84,F],foot:[58,F]},
+ CHAIR=x=>[`${x},92 ${x+30},92`,`${x+4},92 ${x+4},121`,`${x+26},92 ${x+26},121`,`${x+2},92 ${x+2},56`],
+ FR={head:[100,20],neck:[100,34],hip:[100,72],kneeL:[96,97],footL:[94,F],kneeR:[104,97],footR:[106,F]},
+ ST={head:[100,20],neck:[100,34],hip:[98,72],knee:[100,97],foot:[100,F]},
+ strip=(k,o)=>{const b={...M[k]};delete b.load;return{...b,...o}};
+ Object.assign(M,{
+ 'Bird Dog':{dur:3.4,hold:true,poses:[Q,{...Q,elbowL:[136,106],handL:[138,F],elbowR:[160,88],handR:[182,86],kneeR:[84,F],footR:[58,F],kneeL:[60,90],footL:[34,88]}]},
+ 'Vierfüßler-Schweben':{dur:3,hold:true,poses:[Q,{...Q,hip:[86,84],knee:[86,110],foot:[60,F]}]},
+ 'Po-Kickbacks':{dur:2.2,poses:[Q,{...Q,kneeR:[84,F],footR:[58,F],kneeL:[62,78],footL:[60,52]}]},
+ 'Brustwirbel-Rotation':{dur:4,hold:true,poses:[Q,{...Q,head:[140,78],elbowR:[128,66],handR:[126,42]}]},
+ 'Adduktoren-Wippen':{dur:3.2,poses:[{...Q,kneeR:[106,118],footR:[130,F]},{...Q,head:[128,96],neck:[118,100],hip:[66,104],kneeR:[100,118],footR:[130,F],kneeL:[84,F],footL:[58,F]}]},
+ 'Schmetterling':{dur:5,hold:true,poses:[{head:[100,58],neck:[100,72],hip:[100,112],kneeL:[72,104],footL:[96,118],kneeR:[128,104],footR:[104,118],elbowL:[88,94],handL:[96,114],elbowR:[112,94],handR:[104,114]},
+  {head:[100,66],neck:[100,80],hip:[100,112],kneeL:[66,114],footL:[96,118],kneeR:[134,114],footR:[104,118],elbowL:[86,100],handL:[96,116],elbowR:[114,100],handR:[104,116]}]},
+ 'Po-Dehnung im Sitzen':{dur:5,hold:true,props:CHAIR(66),poses:[{head:[94,38],neck:[94,52],hip:[86,90],elbow:[104,70],hand:[118,82],kneeL:[118,92],footL:[118,F],kneeR:[130,84],footR:[110,88]},
+  {head:[120,48],neck:[110,58],hip:[86,90],elbow:[118,76],hand:[126,86],kneeL:[118,92],footL:[118,F],kneeR:[130,84],footR:[110,88]}]},
+ 'Taube':{dur:5,hold:true,poses:[{head:[122,58],neck:[116,72],hip:[100,108],elbow:[124,100],hand:[130,F],kneeR:[130,120],footR:[110,F],kneeL:[70,120],footL:[40,F]},
+  {head:[146,96],neck:[130,98],hip:[100,110],elbow:[150,112],hand:[166,120],kneeR:[130,120],footR:[110,F],kneeL:[70,120],footL:[40,F]}]},
+ 'Nackendehnung':{dur:5,hold:true,poses:[{...FR,elbowL:[92,54],handL:[90,72],elbowR:[108,54],handR:[110,72]},{...FR,head:[88,24],elbowL:[78,22],handL:[90,10],elbowR:[110,54],handR:[112,72]}]},
+ 'Seitdehnung':{dur:5,hold:true,poses:[{...FR,elbowL:[92,54],handL:[90,72],elbowR:[108,54],handR:[110,72]},{...FR,head:[84,24],neck:[90,36],spine:[94,56],elbowL:[84,54],handL:[88,70],elbowR:[100,10],handR:[80,2]}]},
+ 'Unterarmstütz auf Knien':{dur:3,poses:[{head:[146,92],neck:[136,98],hip:[92,108],knee:[68,F],foot:[46,108],elbow:[136,F],hand:[156,F]},{head:[146,91],neck:[136,97],hip:[92,106],knee:[68,F],foot:[46,108],elbow:[136,F],hand:[156,F]}]},
+ 'Seitstütz auf Knien':{dur:3,poses:[{head:[146,70],neck:[136,78],hip:[96,104],knee:[72,120],foot:[52,104],elbowL:[136,F],handL:[154,F],elbowR:[126,58],handR:[120,38]},
+  {head:[146,68],neck:[136,76],hip:[96,100],knee:[72,120],foot:[52,104],elbowL:[136,F],handL:[154,F],elbowR:[126,56],handR:[120,36]}]},
+ 'Stütz am Sofa':{dur:3,props:['150,94 196,94 196,121'],poses:[{head:[158,70],neck:[148,78],hip:[100,100],knee:[70,111],foot:[40,F],elbow:[160,94],hand:[180,94]},{head:[158,69],neck:[148,77],hip:[100,98],knee:[70,110],foot:[40,F],elbow:[160,94],hand:[180,94]}]},
+ 'Wand-Liegestütze':{dur:2.2,wall:160,poses:[{head:[142,30],neck:[134,40],hip:[112,74],knee:[104,98],foot:[96,F],elbow:[148,44],hand:[159,40]},{head:[149,32],neck:[141,42],hip:[116,76],knee:[106,99],foot:[96,F],elbow:[146,58],hand:[159,40]}]},
+ 'Kniebeuge mit Armen hoch':{dur:2.2,poses:[{...ST,elbow:[110,22],hand:[116,6]},{head:[100,46],neck:[96,58],hip:[78,92],knee:[110,94],foot:[100,F],elbow:[110,44],hand:[122,30]}]},
+ 'Knie zum Ellbogen im Stand':{dur:1.6,poses:[{...FR,elbowL:[80,26],handL:[94,18],elbowR:[120,26],handR:[106,18]},{...FR,head:[104,24],neck:[102,38],kneeL:[96,97],footL:[94,F],kneeR:[92,72],footR:[106,96],elbowL:[92,58],handL:[96,30],elbowR:[120,30],handR:[106,22]}]},
+ 'Ausfallschritt mit Halt':{...M['Ausfallschritte'],props:['144,60 144,121'],poses:M['Ausfallschritte'].poses.map((p,i)=>({...p,elbow:[122,i?72:56],hand:[144,i?80:64]}))},
+ 'Muschel':{dur:2.4,poses:[{head:[46,106],neck:[58,110],hip:[100,114],elbowL:[60,120],handL:[50,121],elbowR:[80,108],handR:[96,110],kneeL:[132,112],footL:[118,121],kneeR:[132,108],footR:[118,118]},
+  {head:[46,106],neck:[58,110],hip:[100,114],elbowL:[60,120],handL:[50,121],elbowR:[80,108],handR:[96,110],kneeL:[132,112],footL:[118,121],kneeR:[122,84],footR:[118,117]}]},
+ 'Sumo-Kniebeugen':{dur:2.4,poses:[{...FR,kneeL:[86,97],footL:[76,F],kneeR:[114,97],footR:[124,F],elbowL:[92,52],handL:[100,58],elbowR:[108,52],handR:[100,58]},
+  {head:[100,40],neck:[100,54],hip:[100,92],kneeL:[74,100],footL:[76,F],kneeR:[126,100],footR:[124,F],elbowL:[92,72],handL:[100,78],elbowR:[108,72],handR:[100,78]}]},
+ 'Wandsitzen':{dur:3,wall:60,poses:[{head:[68,38],neck:[68,52],hip:[70,90],knee:[104,90],foot:[104,F],elbow:[78,72],hand:[96,86]},{head:[68,39],neck:[68,53],hip:[70,91],knee:[104,91],foot:[104,F],elbow:[78,73],hand:[96,87]}]},
+ 'Wadenheben':strip('gym:waden',{}),
+ 'Hüftbeugen im Stand':{dur:2.6,poses:[{...ST,elbow:[112,28],hand:[104,24]},{head:[144,52],neck:[132,56],hip:[88,74],knee:[98,97],foot:[100,F],elbow:[140,38],hand:[136,48]}]},
+ 'Y-Heben vorgebeugt':{dur:2.4,poses:[{head:[132,40],neck:[120,46],hip:[82,70],knee:[88,96],foot:[86,F],elbow:[122,66],hand:[124,86]},{head:[132,40],neck:[120,46],hip:[82,70],knee:[88,96],foot:[86,F],elbow:[142,38],hand:[162,30]}]},
+ 'Wandengel':{dur:3,poses:[{...FR,elbowL:[76,40],handL:[74,20],elbowR:[124,40],handR:[126,20]},{...FR,elbowL:[84,14],handL:[78,0],elbowR:[116,14],handR:[122,0]}]},
+ 'Kinn zurückziehen':{dur:3,hold:true,poses:[{...ST,head:[106,20],elbow:[100,54],hand:[100,72]},{...ST,head:[96,21],elbow:[100,54],hand:[100,72]}]},
+ 'Nacken-Halten vorn':{dur:3,hold:true,poses:[{...ST,elbow:[100,54],hand:[100,72]},{...ST,head:[102,20],elbow:[126,36],hand:[112,16]}]},
+ 'Nacken-Halten seitlich':{dur:3,hold:true,poses:[{...FR,elbowL:[92,54],handL:[90,72],elbowR:[108,54],handR:[110,72]},{...FR,head:[98,20],elbowL:[76,26],handL:[88,18],elbowR:[108,54],handR:[110,72]}]},
+ 'Nacken-Halten hinten':{dur:3,hold:true,poses:[{...ST,elbow:[100,54],hand:[100,72]},{...ST,head:[98,20],elbow:[84,24],hand:[92,12]}]},
+ 'Schulterblätter zusammen':{dur:2.4,poses:[{...ST,elbow:[106,52],hand:[118,44]},{...ST,neck:[102,34],head:[103,20],elbow:[88,54],hand:[104,46]}]},
+ 'Kickbacks im Stand':{dur:2.2,wall:154,poses:[{...ST,elbow:[124,50],hand:[152,52]},{...ST,kneeR:[100,97],footR:[100,F],kneeL:[82,94],footL:[62,108],elbow:[124,50],hand:[152,52]}]},
+ 'Seitliches Beinheben im Stand':{dur:2,poses:[{...FR,elbowL:[92,54],handL:[90,72],elbowR:[108,54],handR:[110,72]},{...FR,head:[96,20],neck:[97,34],kneeR:[114,96],footR:[132,114],elbowL:[92,54],handL:[90,72],elbowR:[108,54],handR:[110,72]}]},
+ 'Dead Bug':{dur:3,poses:[{head:[46,112],neck:[58,114],hip:[100,116],elbow:[64,96],hand:[66,78],knee:[100,94],foot:[122,94]},
+  {head:[46,112],neck:[58,114],hip:[100,116],elbowL:[44,100],handL:[28,104],elbowR:[64,96],handR:[66,78],kneeL:[100,94],footL:[122,94],kneeR:[124,110],footR:[150,112]}]}});
+ const A={'Sumo-Kniebeugen mit Rucksack':'Sumo-Kniebeugen','Hüftbeugen mit Rucksack':'Hüftbeugen im Stand','Wadenheben mit Halt':'Wadenheben','Wadenheben einbeinig':'Wadenheben',
+  'Hip Thrust einbeinig':'Hip Thrust am Sofa','Rudern einarmig':'gym:rudern','Schulterdrücken mit Flaschen':'gym:schulter','Seitschritte im Stand':'Step-Jacks'};
+ for(const [n,k] of Object.entries(A))if(M[k]&&!M[n])M[n]=strip(k,{});
+ /* Gedehnte Stelle anzeigen */
+ const P=(k,o)=>M[k]&&Object.assign(M[k],o);
+ P('Brustwirbel-Rotation',{hl:['torso'],feel:'Oberer Rücken, Drehung der Wirbelsäule'});P('Adduktoren-Wippen',{hl:[['hip','kneeR']],feel:'Innenseite Oberschenkel'});
+ P('Schmetterling',{hl:[['hip','kneeL'],['hip','kneeR']],feel:'Innenseite Oberschenkel, Hüfte'});P('Po-Dehnung im Sitzen',{hl:[['hip','kneeR']],feel:'Po und äußere Hüfte'});
+ P('Taube',{hl:[['hip','kneeR']],feel:'Po und Hüfte des vorderen Beins'});P('Nackendehnung',{feel:'Seitlicher Nacken'});P('Seitdehnung',{hl:['torso'],feel:'Seitlicher Rumpf'})}
+
+/* Alternativen: gleicher Muskel, schonender, gleiche Zeit. p:1 = im Schwanger-Modus automatisch tauschen
+   (flach auf Rücken/Bauch, Crunch-Bewegung, Sprünge, voller Stütz, wackliger Stand). */
+const ALT={
+ 'Unterarmstütz':{n:'Stütz am Sofa',h:'Unterarme aufs Sofa, Körper eine Linie, Bauch fest.',p:1},
+ 'Unterarmstütz auf Knien':{n:'Stütz am Sofa',h:'Unterarme aufs Sofa, Körper eine Linie, Bauch fest.'},
+ 'Crunches':{n:'Bird Dog',h:'Vierfüßler, Arm und Gegenbein lang, kurz halten, Seiten im Wechsel.',p:1},
+ 'Beinheben':{n:'Vierfüßler-Schweben',h:'Vierfüßler, Knie 2 cm vom Boden heben und halten.',p:1},
+ 'Dead Bug':{n:'Bird Dog',h:'Vierfüßler, Arm und Gegenbein lang, kurz halten, Seiten im Wechsel.',p:1},
+ 'Seitstütz':{n:'Seitstütz auf Knien',h:'Unteres Knie bleibt am Boden, Hüfte hoch.',p:1},
+ 'Mountain Climbers':{n:'Knie zum Ellbogen im Stand',h:'Im Stand Knie zum Gegen-Ellbogen, zügig im Wechsel.',p:1},
+ 'Hampelmänner':{n:'Step-Jacks',h:'Ohne Sprung: abwechselnd seitlich raustippen, Arme hoch.',p:1},
+ 'Burpees':{n:'Kniebeuge mit Armen hoch',h:'Tief in die Hocke, beim Hochkommen Arme nach oben.',p:1},
+ 'Liegestütze':{n:'Wand-Liegestütze',h:'Hände an die Wand, Brust zur Wand, Körper eine Linie.',p:1},
+ 'Liegestütze mit Po hoch':{n:'Schulterdrücken mit Flaschen',h:'Im Stand volle Flaschen über den Kopf drücken.',p:1},
+ 'Glute Bridges':{n:'Hip Thrust am Sofa',h:'Schultern erhöht ans Sofa – nicht flach liegen. Hüfte hoch.',p:1},
+ 'Po-Heben am Boden':{n:'Hip Thrust am Sofa',h:'Schultern erhöht ans Sofa – nicht flach liegen. Hüfte hoch.',p:1},
+ 'Fersen ranziehen (Handtuch)':{n:'Hüftbeugen im Stand',h:'Hände an den Kopf, Po weit nach hinten, Rücken gerade.',p:1},
+ 'Superman':{n:'Bird Dog',h:'Vierfüßler, Arm und Gegenbein lang, kurz halten.',p:1},
+ 'Rücken heben in Bauchlage':{n:'Bird Dog',h:'Vierfüßler, Arm und Gegenbein lang, kurz halten.',p:1},
+ 'Arme heben in Bauchlage':{n:'Y-Heben vorgebeugt',h:'Im Stand vorgebeugt, Arme als Y nach vorn oben heben.',p:1},
+ 'Kniebeugen':{n:'Stuhl-Kniebeugen',h:'Nur bis zum Stuhl absetzen, wieder aufstehen.'},
+ 'Kniebeugen mit Rucksack':{n:'Stuhl-Kniebeugen',h:'Ohne Rucksack, nur bis zum Stuhl absetzen.'},
+ 'Sumo-Kniebeugen':{n:'Stuhl-Kniebeugen',h:'Nur bis zum Stuhl absetzen, wieder aufstehen.'},
+ 'Sumo-Kniebeugen mit Rucksack':{n:'Sumo-Kniebeugen',h:'Ohne Rucksack, Füße breit, Knie nach außen.'},
+ 'Wandsitzen':{n:'Stuhl-Kniebeugen',h:'Langsam bis zum Stuhl absetzen, wieder aufstehen.'},
+ 'Ausfallschritte':{n:'Ausfallschritt mit Halt',h:'An Stuhl oder Wand festhalten, kleiner Schritt.'},
+ 'Bulgarische Split-Squats':{n:'Ausfallschritt mit Halt',h:'Beide Füße am Boden, an Stuhl oder Wand festhalten.',p:1},
+ 'Ausfallschritt, Fuß auf dem Sofa':{n:'Ausfallschritt mit Halt',h:'Beide Füße am Boden, an Stuhl oder Wand festhalten.',p:1},
+ 'Auf die Stufe steigen':{n:'Ausfallschritt mit Halt',h:'An Stuhl oder Wand festhalten, kleiner Schritt.'},
+ 'Wadenheben einbeinig':{n:'Wadenheben mit Halt',h:'An der Wand festhalten, langsam hoch und runter.'},
+ 'Po-Kickbacks':{n:'Kickbacks im Stand',h:'An der Wand festhalten, Bein gestreckt nach hinten.'},
+ 'Hip Thrust einbeinig':{n:'Kickbacks im Stand',h:'An der Wand festhalten, Bein gestreckt nach hinten, Po fest.'},
+ 'Hip Thrust am Sofa':{n:'Sumo-Kniebeugen',h:'Füße breit, Knie nach außen, oben Po fest.'},
+ 'Muschel':{n:'Seitliches Beinheben im Stand',h:'An der Wand festhalten, Bein seitlich heben.'},
+ 'Seitliches Beinheben':{n:'Seitliches Beinheben im Stand',h:'An der Wand festhalten, Bein seitlich heben.'},
+ 'Rudern mit Wasserflaschen':{n:'Schulterblätter zusammen',h:'Ellbogen nach hinten, Schulterblätter fest zusammen.'},
+ 'Y-Heben vorgebeugt':{n:'Wandengel',h:'Rücken an die Wand, Arme von W nach Y schieben.'},
+ 'Wandengel':{n:'Schulterblätter zusammen',h:'Ellbogen nach hinten, Schulterblätter fest zusammen.'},
+ 'Stuhl-Stütz':{n:'Wand-Liegestütze',h:'Hände an die Wand, Ellbogen eng am Körper.'},
+ 'Nacken-Halten vorn':{n:'Kinn zurückziehen',h:'Kopf gerade nach hinten schieben, Doppelkinn, halten.'},
+ 'Nacken-Halten hinten':{n:'Kinn zurückziehen',h:'Kopf gerade nach hinten schieben, Doppelkinn, halten.'},
+ 'Nacken-Halten seitlich':{n:'Nackendehnung',h:'Ohr sanft zur Schulter, ruhig atmen.'},
+ 'Vierfüßler-Schweben':{n:'Bird Dog',h:'Vierfüßler, Arm und Gegenbein lang, kurz halten.'},
+ 'Taube':{n:'Po-Dehnung im Sitzen',h:'Auf dem Stuhl Knöchel aufs Knie, aufrecht nach vorn lehnen.'},
+ 'Weltbeste Dehnung':{n:'Hüftbeuger',h:'Kniestand, Hüfte nach vorn schieben.'}};
+const pregOn=()=>!!S.prof&&S.prof.preg==='1';
+
+/* Bereiche: [Name, Anleitung, einseitig] – Anfänger (a) und Fortgeschritten (f) */
+const FO={
+ po:{n:'Po',w:'Po und Hüfte',warm:['Seitschritte im Stand',40,'Locker warm werden, Arme mit.'],cool:[['Po-Dehnung im Sitzen',30,'Knöchel aufs Knie, aufrecht nach vorn lehnen.',1]],
+  a:[['Po-Heben am Boden','Rückenlage, Füße nah am Po, Hüfte hoch, oben Po fest.'],['Po-Kickbacks','Vierfüßler, Knie gebeugt, Fußsohle zur Decke drücken.',1],['Sumo-Kniebeugen','Füße breit, Knie nach außen, Po nach hinten.'],['Muschel','Seitlich liegen, Knie gebeugt, oberes Knie öffnen.',1],['Seitliches Beinheben','Seitlich liegen, oberes Bein gestreckt heben.',1],['Hüftbeugen im Stand','Hände an den Kopf, Po weit nach hinten, Rücken gerade.']],
+  f:[['Hip Thrust am Sofa','Schultern ans Sofa, Rucksack auf die Hüfte, wenn du magst. Oben 1 s halten.'],['Bulgarische Split-Squats','Hinterer Fuß aufs Sofa, tief runter, vorderes Bein arbeitet.',1],['Sumo-Kniebeugen mit Rucksack','Rucksack vor der Brust, Füße breit, tief runter.'],['Hip Thrust einbeinig','Schultern ans Sofa, ein Bein hoch, Hüfte hoch.',1],['Po-Kickbacks','Vierfüßler, Fußsohle zur Decke, oben 1 s halten.',1],['Seitliches Beinheben','Seitlich liegen, Bein hoch, langsam ab.',1]]},
+ bauch:{n:'Bauch',w:'Bauch und Rumpf',warm:['Katze-Kuh',40,'Rücken rund und hohl.'],cool:[['Kindhaltung',40,'Arme weit nach vorn, ruhig atmen.']],
+  a:[['Unterarmstütz auf Knien','Knie am Boden, Körper bis zu den Knien eine Linie.'],['Dead Bug','Rückenlage, Arme hoch, Arm und Gegenbein langsam strecken.'],['Seitstütz auf Knien','Unteres Knie am Boden, Hüfte hoch.',1],['Bird Dog','Vierfüßler, Arm und Gegenbein lang, kurz halten.'],['Vierfüßler-Schweben','Vierfüßler, Knie 2 cm vom Boden heben und halten.'],['Knie zum Ellbogen im Stand','Knie zum Gegen-Ellbogen, zügig im Wechsel.']],
+  f:[['Unterarmstütz','Körper eine Linie, Bauch und Po fest.'],['Crunches','Langsam hoch, Blick zur Decke.'],['Seitstütz','Hüfte hoch, nicht durchhängen.',1],['Beinheben','Rücken bleibt am Boden, Beine langsam ab.'],['Mountain Climbers','Knie zügig zur Brust, Hüfte tief.'],['Dead Bug','Langsam strecken, unterer Rücken bleibt am Boden.']]},
+ beine:{n:'Beine',w:'Oberschenkel und Waden',warm:['Seitschritte im Stand',40,'Locker warm werden, Arme mit.'],cool:[['Quadrizepsdehnung',30,'Ferse zum Po, an der Wand festhalten.',1]],
+  a:[['Stuhl-Kniebeugen','Bis zum Stuhl absetzen, wieder aufstehen.'],['Wandsitzen','Rücken an die Wand, Knie im rechten Winkel, halten.'],['Ausfallschritt mit Halt','An Stuhl oder Wand festhalten, hinteres Knie Richtung Boden.',1],['Wadenheben','Langsam auf die Zehen, langsam ab.'],['Po-Heben am Boden','Rückenlage, Füße nah am Po, Hüfte hoch.'],['Seitschritte im Stand','Zügig seitlich tippen, Arme mit.']],
+  f:[['Kniebeugen mit Rucksack','Rucksack vor der Brust, Po nach hinten, tief runter.'],['Bulgarische Split-Squats','Hinterer Fuß aufs Sofa, tief runter.',1],['Wandsitzen','Rücken an die Wand, Knie im rechten Winkel, halten.'],['Auf die Stufe steigen','Unterste Stufe, ganz aufrichten, langsam runter.',1],['Wadenheben einbeinig','Ein Bein, an der Wand halten, ganz hoch.',1],['Sumo-Kniebeugen mit Rucksack','Füße breit, Rucksack vor der Brust.']]},
+ ruecken:{n:'Rücken',w:'Oberer und unterer Rücken',warm:['Schulterkreisen',40,'Große Kreise vor und zurück.'],cool:[['Kindhaltung',40,'Arme weit nach vorn, ruhig atmen.']],
+  a:[['Bird Dog','Vierfüßler, Arm und Gegenbein lang, kurz halten.'],['Rudern mit Wasserflaschen','Vorgebeugt, Rücken gerade, Flaschen zum Bauch ziehen.'],['Superman','Bauchlage, Arme und Beine leicht heben, kurz halten.'],['Hüftbeugen im Stand','Hände an den Kopf, Po nach hinten, Rücken gerade.'],['Y-Heben vorgebeugt','Vorgebeugt, Arme als Y nach vorn oben heben.'],['Schulterblätter zusammen','Ellbogen nach hinten, Schulterblätter fest zusammen.']],
+  f:[['Rudern einarmig','Eine Hand auf dem Stuhl, Rucksack oder Flasche zur Hüfte ziehen.',1],['Rücken heben in Bauchlage','Arme und Beine heben, 2 s halten.'],['Hüftbeugen mit Rucksack','Rucksack vor der Brust, Po nach hinten, Rücken gerade.'],['Y-Heben vorgebeugt','Volle Flaschen in den Händen, Arme als Y heben.'],['Arme heben in Bauchlage','Bauchlage, Arme als Y heben, 2 s halten.'],['Rudern mit Wasserflaschen','Volle Flaschen, Ellbogen weit nach hinten.']]},
+ nacken:{n:'Nacken & Schultern',w:'Nacken, Schultern, Haltung',warm:['Schulterkreisen',40,'Große Kreise vor und zurück.'],cool:[['Nackendehnung',25,'Ohr sanft zur Schulter, ruhig atmen.',1]],
+  a:[['Kinn zurückziehen','Kopf gerade nach hinten schieben (Doppelkinn), 5 s halten, lösen.'],['Nacken-Halten vorn','Hand an die Stirn, Kopf dagegen drücken ohne Bewegung, 6 s halten, lösen.'],['Schulterblätter zusammen','Ellbogen nach hinten, Schulterblätter fest zusammen.'],['Nacken-Halten seitlich','Hand an die Schläfe, sanft dagegen drücken, 6 s halten.',1],['Wandengel','Rücken an die Wand, Arme von W nach Y schieben.'],['Y-Heben vorgebeugt','Vorgebeugt, Arme als Y nach vorn oben heben.']],
+  f:[['Kinn zurückziehen','Doppelkinn, 10 s halten, lösen.'],['Nacken-Halten seitlich','Hand an die Schläfe, kräftig dagegen drücken, 10 s halten.',1],['Nacken-Halten hinten','Hände an den Hinterkopf, Kopf nach hinten drücken, 10 s halten.'],['Y-Heben vorgebeugt','Volle Flaschen in den Händen, Arme als Y heben.'],['Rudern mit Wasserflaschen','Volle Flaschen, Ellbogen weit nach hinten.'],['Schulterdrücken mit Flaschen','Im Stand Flaschen über den Kopf drücken.']]}};
+const FO_ORDER=['po','bauch','beine','ruecken','nacken'];
+/* Stufe: einmal wählen, gilt für Fokus, Core und Zirkel. Fortgeschritten: +10 s Übung, −5 s Pause */
+const woLv=()=>S.prof&&S.prof.wlv==='f'?'f':'a';
+const FO_T={a:[40,20],f:[50,15]};
+const foLen=()=>S.prof&&S.prof.flen==='20'?20:10;
+const foSideSplit=(n,s,h,m)=>[[n+' links',s,h,m],[n+' rechts',s,h,m]];
+/* Runden und Übungszeit so wählen, dass es wirklich ~10 bzw. ~20 min sind (inkl. „Seite wechseln“) */
+function foMake(P,ex,w,r,rn){const st=[P.warm];for(let k=1;k<=rn;k++){ex.forEach(([n,h,lr],i)=>{const m={rd:k,rn,ex:i+1,en:ex.length};if(lr)st.push(...foSideSplit(n,w,h,m));else st.push([n,w,h,m]);if(i<ex.length-1)st.push(['Pause',r,'Kurz durchatmen'])});
+  if(k<rn)st.push(['Pause',45,`Runde ${k} geschafft – kurz trinken`])}
+ P.cool.forEach(c=>c[3]?st.push(...foSideSplit(c[0],c[1],c[2])):st.push(c.slice(0,3)));return st}
+function foSteps(a,lv,len){const P=FO[a],[w,r]=FO_T[lv],ex=P[lv].slice(0,len===20?6:4),T=len*60;let best=null;
+ for(let rn=1;rn<=5;rn++){const st=foMake(P,ex,w,r,rn),t=woGaps('fo_',st).reduce((s,x)=>s+x[1],0),n=st.filter(x=>x[3]&&x[3].rd).length,
+  w2=Math.min(w+15,Math.max(w-10,Math.round((w+(T-t)/n)/5)*5)),d=Math.abs(w2-w);if(!best||d<best.d)best={d,rn,w2}}
+ return foMake(P,ex,best.w2,r,best.rn)}
+const stepSec=st=>st.reduce((t,x)=>t+x[1],0);
+function foBuild(a){const lv=woLv(),len=foLen(),st=foSteps(a,lv,len);WO['fo_'+a]={n:FO[a].n+' · '+(lv==='f'?'Fortgeschritten':'Anfänger'),min:Math.round(woGaps('fo_'+a,st).reduce((t,x)=>t+x[1],0)/60),steps:st,fo:{a,lv,len}};return WO['fo_'+a]}
+function foStart(a){if(!FO[a])return;foBuild(a);woStart('fo_'+a,foLen()===10?'wo_fo':null)}
+/* Was brauche ich? (aus den Anleitungen) */
+function woNeed(st){const t=st.map(x=>x[0]+' '+(x[2]||'')).join(' '),n=['Matte'];
+ [[/Rucksack/,'Rucksack'],[/Flasche/,'2 volle Wasserflaschen'],[/Sofa/,'Sofa'],[/Stuhl/,'fester Stuhl'],[/Wand/,'freie Wand'],[/Stufe/,'Treppenstufe'],[/Handtuch/,'Handtuch'],[/Band/,'Band']].forEach(([r,l])=>{if(r.test(t))n.push(l)});return n.join(', ')}
+/* Diese Woche trainierte Bereiche */
+const foWeek=()=>{const s=new Set();(typeof weekDaysIso==='function'?weekDaysIso():[today()]).forEach(d=>((S.nut.days[d]||{}).fo||[]).forEach(a=>s.add(a)));return s};
+const foSuggest=()=>{const w=foWeek(),o=FO_ORDER.slice((Math.floor(Date.now()/864e5))%5).concat(FO_ORDER);return o.find(a=>!w.has(a))||o[0]};
+/* Fertig: Bereich für die Woche merken; 20 min = Krafteinheit (Wochenziel, Serie, Partner sieht es) */
+const FO_DAY={po:'legs',beine:'legs',bauch:'push',ruecken:'pull',nacken:'pull'};
+function foFinish(k){const f=WO[k]&&WO[k].fo;if(!f)return;const d=today(),dd=ND(d);dd.fo=[...new Set([...(dd.fo||[]),f.a])];touch(d);
+ if(f.len===20){const date=Date.now(),s={id:'s_'+date,date,day:FO_DAY[f.a],start:date-WO[k].min*60000,ex:[{id:'fo_'+f.a,name:FO[f.a].n+' (gezielt)',home:true,sets:[{kg:0,reps:1}]}]};
+  S.sessions.push(s);putSession(s);try{announce(s,[])}catch(e){}}}
+/* Startseite / Training-Tab */
+function foHtml(){const w=foWeek(),sug=foSuggest(),lv=woLv(),len=foLen();
+ return `<section class="fo"><h3 class="sh">Muskelaufbau zu Hause <small class="chn">gezielt, ohne Geräte</small></h3>
+ <div class="fosw"><div role="group" aria-label="Länge">${[['10','10 min'],['20','20 min']].map(([k,l])=>`<button data-fo-set="flen" data-v="${k}" aria-pressed="${String(len)===k}">${l}</button>`).join('')}</div>
+ <div role="group" aria-label="Stufe">${[['a','Anfänger'],['f','Fortgeschritten']].map(([k,l])=>`<button data-fo-set="wlv" data-v="${k}" aria-pressed="${lv===k}">${l}</button>`).join('')}</div></div>
+ <div class="fol">${FO_ORDER.map(a=>`<button data-fo="${a}" class="${a===sug?'sug':''}${w.has(a)?' ok':''}"><b>${esc(FO[a].n)}</b><small>${w.has(a)?'diese Woche schon':a===sug?'Vorschlag heute':esc(FO[a].w)}</small></button>`).join('')}</div>
+ <p class="wohint">${len===20?'20 min zählen als Krafteinheit (Wochenziel, Serie).':'10 min zählen als Kurz-Workout (+'+WO_FREE+').'} Tippen startet sofort. Bei jeder Übung gibt es den Knopf „Alternative“ – gleiche Zeit, schonender.</p>
+ <button class="foprg" data-fo-set="preg" aria-pressed="${pregOn()}">${pregOn()?'Schwanger-Modus an':'Schwanger? Übungen anpassen'}</button>
+ ${pregOn()?'<p class="fopreg">Alle Übungen ohne flaches Liegen auf Rücken oder Bauch, ohne Crunches und Sprünge, Stütz erhöht. Mit Hebamme oder Ärztin absprechen. Bei Schmerz, Schwindel oder Blutung sofort aufhören.</p>':''}</section>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo]');if(b){ev.stopPropagation();foStart(b.dataset.fo);return}
+ const s=ev.target.closest('[data-fo-set]');if(!s)return;const k=s.dataset.foSet;S.prof=S.prof||{};
+ if(k==='preg')S.prof.preg=pregOn()?'':'1';else S.prof[k]=s.dataset.v;S.metaT=Date.now();persist();
+ if(wo&&!wo.done){if(k==='preg')wo.preg=pregOn();if(k==='wlv'){wo.lv=woLv();if(/^fo_/.test(wo.k))foBuild(wo.k.slice(3))}woRender()}else render()},true);
+
+/* Mobility: Varianten statt immer gleich; „Täglich neu“ oder eine feste Lieblingsvariante (S.prof.mv_<k>) */
+WO.mobil={n:'Mobility',min:6,vars:[
+ {t:'Hüfte & Po',steps:[['Katze-Kuh',40,'Im Vierfüßler, Rücken rund und hohl.'],['Hüftbeuger links',35,'Kniestand, Hüfte nach vorn schieben.'],['Hüftbeuger rechts',35,'Kniestand, Hüfte nach vorn schieben.'],
+  ['Po-Dehnung im Sitzen links',35,'Knöchel aufs Knie, aufrecht nach vorn lehnen.'],['Po-Dehnung im Sitzen rechts',35,'Knöchel aufs Knie, aufrecht nach vorn lehnen.'],['Schmetterling',40,'Fußsohlen zusammen, Knie sinken lassen.'],
+  ['Adduktoren-Wippen links',30,'Vierfüßler, ein Bein gestreckt zur Seite, Po nach hinten wippen.'],['Adduktoren-Wippen rechts',30,'Vierfüßler, ein Bein gestreckt zur Seite, Po nach hinten wippen.'],['Kindhaltung',40,'Knie weit, Arme nach vorn, ruhig atmen.']]},
+ {t:'Rücken & Schultern',steps:[['Schulterkreisen',40,'Große Kreise, vor und zurück.'],['Katze-Kuh',40,'Im Vierfüßler, Rücken rund und hohl.'],['Brustwirbel-Rotation links',35,'Vierfüßler, Arm zur Decke aufdrehen, Blick folgt.'],['Brustwirbel-Rotation rechts',35,'Vierfüßler, Arm zur Decke aufdrehen, Blick folgt.'],
+  ['Brustdehnung links',30,'Unterarm an die Wand, Oberkörper wegdrehen.'],['Brustdehnung rechts',30,'Unterarm an die Wand, Oberkörper wegdrehen.'],['Nackendehnung links',25,'Ohr sanft zur Schulter.'],['Nackendehnung rechts',25,'Ohr sanft zur Schulter.'],
+  ['Seitdehnung links',25,'Arm über den Kopf, zur Seite neigen.'],['Seitdehnung rechts',25,'Arm über den Kopf, zur Seite neigen.'],['Kindhaltung',40,'Arme weit nach vorn, ruhig atmen.']]},
+ {t:'Ganzkörper',steps:[['Schulterkreisen',30,'Große Kreise, vor und zurück.'],['Weltbeste Dehnung links',40,'Ausfallschritt, Arm zur Decke drehen.'],['Weltbeste Dehnung rechts',40,'Ausfallschritt, Arm zur Decke drehen.'],
+  ['Brustwirbel-Rotation links',30,'Vierfüßler, Arm zur Decke aufdrehen.'],['Brustwirbel-Rotation rechts',30,'Vierfüßler, Arm zur Decke aufdrehen.'],['Po-Dehnung im Sitzen links',30,'Knöchel aufs Knie, nach vorn lehnen.'],['Po-Dehnung im Sitzen rechts',30,'Knöchel aufs Knie, nach vorn lehnen.'],
+  ['Quadrizepsdehnung links',30,'Ferse zum Po, an der Wand festhalten.'],['Quadrizepsdehnung rechts',30,'Ferse zum Po, an der Wand festhalten.'],['Vorbeuge',40,'Knie leicht gebeugt, locker hängen lassen.']]}]};
+WO.mobil10={n:'Mobility 10 min',min:10,vars:[
+ {t:'Hüfte & Beine',steps:[['Katze-Kuh',45,'Im Vierfüßler, Rücken rund und hohl.'],['Weltbeste Dehnung links',45,'Ausfallschritt, Arm zur Decke drehen.'],['Weltbeste Dehnung rechts',45,'Ausfallschritt, Arm zur Decke drehen.'],
+  ['Taube links',50,'Vorderes Bein gebeugt am Boden, hinteres lang, nach vorn sinken.'],['Taube rechts',50,'Vorderes Bein gebeugt am Boden, hinteres lang, nach vorn sinken.'],['Schmetterling',60,'Fußsohlen zusammen, Knie sinken lassen.'],
+  ['Adduktoren-Wippen links',40,'Ein Bein gestreckt zur Seite, Po nach hinten wippen.'],['Adduktoren-Wippen rechts',40,'Ein Bein gestreckt zur Seite, Po nach hinten wippen.'],['Hüftbeuger links',45,'Kniestand, Hüfte nach vorn schieben.'],['Hüftbeuger rechts',45,'Kniestand, Hüfte nach vorn schieben.'],
+  ['Wadendehnung links',30,'Hände an die Wand, hintere Ferse am Boden.'],['Wadendehnung rechts',30,'Hände an die Wand, hintere Ferse am Boden.'],['Vorbeuge',45,'Knie leicht gebeugt, locker hängen lassen.']]},
+ {t:'Rücken, Schultern, Nacken',steps:[['Schulterkreisen',45,'Große Kreise, vor und zurück.'],['Katze-Kuh',45,'Im Vierfüßler, Rücken rund und hohl.'],['Brustwirbel-Rotation links',45,'Vierfüßler, Arm zur Decke aufdrehen.'],['Brustwirbel-Rotation rechts',45,'Vierfüßler, Arm zur Decke aufdrehen.'],
+  ['Brustdehnung links',40,'Unterarm an die Wand, Oberkörper wegdrehen.'],['Brustdehnung rechts',40,'Unterarm an die Wand, Oberkörper wegdrehen.'],['Trizepsdehnung links',30,'Ellbogen sanft nach hinten ziehen.'],['Trizepsdehnung rechts',30,'Ellbogen sanft nach hinten ziehen.'],
+  ['Nackendehnung links',30,'Ohr sanft zur Schulter.'],['Nackendehnung rechts',30,'Ohr sanft zur Schulter.'],['Seitdehnung links',35,'Arm über den Kopf, zur Seite neigen.'],['Seitdehnung rechts',35,'Arm über den Kopf, zur Seite neigen.'],['Kindhaltung',60,'Arme weit nach vorn, ruhig atmen.'],['Vorbeuge',45,'Knie leicht gebeugt.']]},
+ {t:'Ganzkörper',steps:[['Schulterkreisen',40,'Große Kreise, vor und zurück.'],['Katze-Kuh',40,'Im Vierfüßler, Rücken rund und hohl.'],['Weltbeste Dehnung links',45,'Ausfallschritt, Arm zur Decke drehen.'],['Weltbeste Dehnung rechts',45,'Ausfallschritt, Arm zur Decke drehen.'],
+  ['Brustwirbel-Rotation links',40,'Vierfüßler, Arm zur Decke aufdrehen.'],['Brustwirbel-Rotation rechts',40,'Vierfüßler, Arm zur Decke aufdrehen.'],['Po-Dehnung im Sitzen links',40,'Knöchel aufs Knie, nach vorn lehnen.'],['Po-Dehnung im Sitzen rechts',40,'Knöchel aufs Knie, nach vorn lehnen.'],
+  ['Schmetterling',50,'Fußsohlen zusammen, Knie sinken lassen.'],['Quadrizepsdehnung links',40,'Ferse zum Po, an der Wand festhalten.'],['Quadrizepsdehnung rechts',40,'Ferse zum Po, an der Wand festhalten.'],
+  ['Brustdehnung links',35,'Unterarm an die Wand.'],['Brustdehnung rechts',35,'Unterarm an die Wand.'],['Kindhaltung',50,'Arme weit nach vorn, ruhig atmen.']]}]};
+/* Variante heute: fest gewählt oder täglich neu (6 und 10 min am selben Tag verschieden) */
+function woVarIdx(k){const W=WO[k];if(!W||!W.vars)return 0;const f=S.prof&&S.prof['mv_'+k];if(f!==undefined&&f!==''&&W.vars[+f])return +f;return (Math.floor(Date.now()/864e5)+(k==='mobil10'?1:0))%W.vars.length}

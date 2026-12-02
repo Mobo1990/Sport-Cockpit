@@ -564,15 +564,38 @@ try:
         o0 = pg.evaluate("myWeekStats().o")
         pg.evaluate("void(window.__wk=weekly, weekly=()=>({k:'o',g:3,t:'3 Kurz-Workouts',u:'Workouts',s:'Test'}), render())"); pg.wait_for_timeout(150)
         check(pg.locator(".wopick [data-wo]").count() == 3 and "Mobility" in pg.text_content(".wopick"), "Wochen-Challenge Kurz-Workouts: Core, Zirkel, Mobility direkt startbar")
-        r = pg.evaluate("""(()=>{const c=CH.find(x=>x.id==='mob10'),t=WO.mobil10.steps.reduce((a,x)=>a+x[1],0),miss=WO.mobil10.steps.filter(x=>!moveFor(x[0])).map(x=>x[0]);return [c&&c.w,t>=540&&t<=660,miss.join('/')||'ok'].join(',')})()""")
+        r = pg.evaluate("""(()=>{const c=CH.find(x=>x.id==='mob10'),ok=WO.mobil10.vars.every(v=>{const t=woGaps('mobil10',v.steps).reduce((a,x)=>a+x[1],0);return t>=540&&t<=660}),miss=WO.mobil10.vars.flatMap(v=>v.steps).filter(x=>!moveFor(x[0])).map(x=>x[0]);return [c&&c.w,ok,miss.join('/')||'ok'].join(',')})()""")
         check(r == "mobil10,true,ok", "Challenge '10 Minuten Mobility' startet ein geführtes 10-Minuten-Workout, jede Übung mit Strichmännchen (" + r + ")")
         wk_k = pg.evaluate("document.querySelector('.wopick [data-wo]:not(.ok)').dataset.wo")
         pg.click(".wopick [data-wo=%s]" % wk_k); pg.wait_for_timeout(200)
         check(pg.is_visible("#wo.on"), "Workout startet mit Timer")
         check(pg.locator("#wo .wofig line").count() >= 8 and pg.locator("#wo .wofig animate").count() > 20, "Strichmännchen zeigt die Übung animiert")
-        check(pg.evaluate("Object.values(WO).every(w=>w.steps.every(s=>s[0]==='Pause'||!!moveFor(s[0])))"), "Jede Workout-Übung hat ein Strichmännchen")
+        check(pg.evaluate("Object.values(WO).every(w=>(w.vars?w.vars.flatMap(v=>v.steps):w.steps).every(s=>s[0]==='Pause'||!!moveFor(s[0])))"), "Jede Workout-Übung hat ein Strichmännchen")
         pg.evaluate("woFinish()"); pg.wait_for_timeout(150); pg.click("#wo [data-wo-a=close] >> nth=0"); pg.wait_for_timeout(150)
         check(pg.evaluate("myWeekStats().o") == o0 + 1 and "heute erledigt" in pg.text_content(".wopick [data-wo=%s]" % wk_k), "Fertiges Workout zählt für die Woche und ist als erledigt markiert")
+        # Muskelaufbau zu Hause: Bereiche, Stufen, Länge, Alternative, Schwanger-Modus, Mobility-Varianten, links/rechts
+        r = pg.evaluate("""(()=>{const P={...S.prof},out=[];const len=(a,lv,l)=>{S.prof.wlv=lv;S.prof.flen=l;const W=foBuild(a);return W.min};
+          out.push(FO_ORDER.every(a=>['a','f'].every(lv=>{const m10=len(a,lv,'10'),m20=len(a,lv,'20');return m10>=9&&m10<=12&&m20>=19&&m20<=22})));
+          S.prof.wlv='a';S.prof.flen='10';view='home';render();out.push(document.querySelectorAll('.fo [data-fo]').length===5&&!!document.querySelector('.fo [data-fo].sug'));
+          S.prof.preg='';foStart('bauch');let st=woSteps();const nm=st.map(x=>x[0]);out.push(nm.includes('Dead Bug')&&nm.includes('Seitstütz auf Knien links')&&nm.includes('Seitstütz auf Knien rechts'));
+          const i=nm.indexOf('Seitstütz auf Knien links');out.push(st[i+1][0]==='Pause'&&st[i+1][2]==='Seite wechseln'&&st[i][1]===st[i+2][1]);
+          wo.i=nm.indexOf('Dead Bug');woRender();const t0=st.length,lft=wo.left;document.querySelector('#wo [data-wo-a=alt]').click();st=woSteps();
+          out.push(st[wo.i][0]==='Bird Dog'&&st.length===t0&&wo.left===lft&&/Alternative statt Dead Bug/.test(woEl.textContent)&&!st.some(x=>x[0]==='Dead Bug'));
+          document.querySelector('#wo [data-wo-a=alt]').click();out.push(woSteps()[wo.i][0]==='Dead Bug');woClose();
+          S.prof.preg='1';S.prof.wlv='f';foBuild('bauch');foStart('bauch');const pn=woSteps().map(x=>x[0]);
+          out.push(!pn.some(x=>/^(Crunches|Beinheben|Unterarmstütz|Dead Bug|Mountain Climbers)$/.test(x)||/^Seitstütz (links|rechts)$/.test(x))&&pn.includes('Stütz am Sofa')&&/Hebamme/.test(woEl.textContent));woClose();
+          woStart('zirkel');out.push(!woSteps().some(x=>/^(Hampelmänner|Burpees|Liegestütze|Glute Bridges)$/.test(x[0])));woClose();S.prof.preg='';
+          const d=today(),n0=S.sessions.length,w0=!!(ND(d).fo||[]).includes('po');S.prof.wlv='a';S.prof.flen='20';foStart('po');woFinish();const s=S.sessions[S.sessions.length-1];
+          out.push(S.sessions.length===n0+1&&s.day==='legs'&&s.ex[0].home===true&&ND(d).fo.includes('po')&&/Krafteinheit/.test(woEl.textContent));woClose();
+          S.sessions=S.sessions.filter(x=>x!==s);S.prof.flen='10';const n1=S.sessions.length;foStart('nacken');woFinish();out.push(S.sessions.length===n1&&ND(d).ch.includes('wo_fo'));woClose();
+          render();out.push(!!document.querySelector('.fo [data-fo=po].ok'));
+          S.prof.mv_mobil='';const a=WO.mobil.vars.map(v=>v.steps.map(x=>x[0]).join()),b=WO.mobil10.vars.map(v=>v.steps.map(x=>x[0]).join());
+          out.push(new Set(a).size===3&&new Set(b).size===3&&a.every(x=>!b.includes(x))&&woVarIdx('mobil')!==woVarIdx('mobil10'));
+          const all=[...a,...b].join();out.push(['Brustwirbel-Rotation','Po-Dehnung im Sitzen','Schmetterling','Adduktoren-Wippen'].every(n=>all.includes(n))&&!/Brustdehnung,|Weltbeste Dehnung,/.test(all+','));
+          S.prof.mv_mobil='1';woStart('mobil');out.push(wo.v===1&&woEl.textContent.includes('Rücken & Schultern'));woClose();
+          homeBuild('legs');const hs=woSteps.call(null,(wo={k:'home_legs',i:0,sw:{}})),hn=hs.map(x=>x[0]);wo=null;out.push(hn.includes('Seitliches Beinheben links')&&hn.includes('Seitliches Beinheben rechts')&&!hn.includes('Seitliches Beinheben'));
+          S.prof={...P};return out.join(',')})()""")
+        check(r == ",".join(["true"]*15), "Muskelaufbau zu Hause: 5 Bereiche, 10/20 min, Alternative (gleiche Zeit, zurück), Schwanger-Modus, 20 min = Krafteinheit, Mobility-Varianten, links/rechts getrennt (" + r + ")")
         pg.evaluate("void(weekly=()=>({k:'s',g:999,t:'x',u:'',s:''}), couple=()=>({k:'s',g:999,m:'sum',t:'x',u:''}), weekDaysIso().forEach(d=>{const x=S.nut.days[d];if(x){delete x.wkc;delete x.cpc}}), render())"); pg.wait_for_timeout(150)
         pt0 = int(pg.text_content(".pts b"))
         pg.evaluate("weekly=()=>({k:'s',g:1,t:'1 Training',u:'Einheiten',s:'Test'});partners=[{name:'Pauline',d:today(),w:{s:9}}];couple=()=>({k:'s',g:5,m:'sum',t:'Zusammen 5 Trainings',u:'Einheiten'});render()"); pg.wait_for_timeout(200)

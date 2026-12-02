@@ -50,7 +50,9 @@ const isHome=()=>!!S.prof&&S.prof.loc==='home';
 /* Programme nach Recherche (ACSM 2026: jeder Muskel ≥ 2×/Woche, 2–3 Sätze; Bänder wirken ähnlich wie Hanteln;
    leichte Last wirkt, wenn die letzten Wiederholungen schwer werden): drei Ganzkörper-Einheiten A/B/C,
    jede mit Beinen/Po, Drücken, Ziehen und Rumpf. Schlüssel push/pull/legs bleiben für Wochenstreifen und Punkte. */
-const HOME_HOLD=/stütz$/;/* Halteübungen: keine Wiederholungen */
+const HOME_HOLD=/stütz( links| rechts)?$/;/* Halteübungen: keine Wiederholungen */
+/* Einseitig: je Seite eigene Zeit (¾ der Übungszeit), dazwischen 5 s „Seite wechseln“ */
+const HOME_LR=new Set(['Seitstütz','Ausfallschritt, Fuß auf dem Sofa','Seitliches Beinheben','Auf die Stufe steigen']);
 const RUCK='Rucksack, wenn du magst (bis ca. 5 kg = 5 volle 1-l-Flaschen),';
 /* Deutsche Namen (Tester-Wunsch) → Strichmännchen aus der Bibliothek */
 {const M=MOVES,A={'Kniebeugen mit Rucksack':'Rucksack-Kniebeugen','Rudern an der Stange':'Stangen-Rudern','Po-Heben am Sofa':'Hip Thrust am Sofa','Band zum Gesicht ziehen':'Band-Face-Pull',
@@ -73,19 +75,19 @@ const HOME={
    ['Unterarmstütz','Körper eine Linie, Bauch fest.','Knie auf den Boden.']],
   cool:[['Brustdehnung links',30,'Unterarm an die Wand, Oberkörper wegdrehen.'],['Brustdehnung rechts',30,'Unterarm an die Wand, Oberkörper wegdrehen.'],['Kindhaltung',40,'Arme weit nach vorn, ruhig atmen.']]},
  pull:{n:'Ganzkörper B',k:'B',sub:'Beine · Rücken · Schultern · Po · Bauch',warm:[WARM_Q,['Weltbeste Dehnung',40,'Ausfallschritt, Arm zur Decke drehen.']],
-  circ:[['Ausfallschritt, Fuß auf dem Sofa','Hinterer Fuß aufs Sofa, Hand an der Wand. Halbe Zeit je Bein.','Beide Füße am Boden.'],
+  circ:[['Ausfallschritt, Fuß auf dem Sofa','Hinterer Fuß aufs Sofa, Hand an der Wand.','Beide Füße am Boden.'],
    ['Rudern mit Wasserflaschen','Vorgebeugt, Rücken gerade, volle Flaschen zum Bauch ziehen.','Kleinere Flaschen.'],
    ['Liegestütze mit Po hoch','Po hoch wie ein umgedrehtes V, Kopf Richtung Boden.','Hände aufs Sofa.'],
    ['Fersen ranziehen (Handtuch)','Rückenlage, Fersen auf dem Handtuch, Hüfte hoch, Fersen ranziehen.','Nur die Hüfte hochhalten.'],
    ['Arme beugen mit Flaschen','Ellbogen am Körper, Flaschen zu den Schultern.','Kleinere Flaschen.'],
-   ['Seitstütz','Hüfte hoch. Halbe Zeit je Seite.','Unteres Knie auf den Boden.']],
+   ['Seitstütz','Hüfte hoch, nicht durchhängen.','Unteres Knie auf den Boden.']],
   cool:[['Quadrizepsdehnung links',30,'Ferse zum Po, an der Wand festhalten.'],['Quadrizepsdehnung rechts',30,'Ferse zum Po, an der Wand festhalten.'],['Trizepsdehnung links',25,'Ellbogen sanft nach hinten ziehen.'],['Trizepsdehnung rechts',25,'Ellbogen sanft nach hinten ziehen.']]},
  legs:{n:'Ganzkörper C',k:'C',sub:'Beine · Rücken · Arme · Po · Bauch',warm:[WARM_Q,['Schulterkreisen',40,'Große Kreise vor und zurück.']],
-  circ:[['Auf die Stufe steigen','Unterste Treppenstufe, langsam und leise, ganz aufrichten, Seiten wechseln.','Am Geländer festhalten.'],
+  circ:[['Auf die Stufe steigen','Unterste Treppenstufe, langsam und leise, ganz aufrichten.','Am Geländer festhalten.'],
    ['Rudern mit Wasserflaschen','Vorgebeugt, Rücken gerade, volle Flaschen zum Bauch ziehen.','Kleinere Flaschen.'],
    ['Stuhl-Stütz','Hände an die Kante eines festen Stuhls, Ellbogen nach hinten beugen.','Knie gebeugt, Füße näher.'],
    ['Po-Heben am Boden','Rückenlage, Füße nah am Po, Hüfte hoch.','Kleinere Bewegung.'],
-   ['Seitliches Beinheben','Seitlich liegen, oberes Bein heben. Halbe Zeit je Seite.','Kleinere Bewegung.'],
+   ['Seitliches Beinheben','Seitlich liegen, oberes Bein heben.','Kleinere Bewegung.'],
    ['Rücken heben in Bauchlage','Arme und Beine leicht anheben, kurz halten.','Nur Arme oder nur Beine.']],
   cool:[['Vorbeuge',40,'Knie leicht gebeugt, locker hängen lassen.'],['Hüftbeuger links',30,'Ausfallschritt, Hüfte nach vorn.'],['Hüftbeuger rechts',30,'Ausfallschritt, Hüfte nach vorn.']]}};
 /* Mit Band oder Stange: stärkerer Zug fürs Rücken- und Schultertraining (statt der Flaschen-Übungen) */
@@ -108,12 +110,13 @@ const homeScore=d=>Math.max(0,homeSess(d).reduce((a,s)=>a+(s.feel==='l'?3:s.feel
 const homeLv=d=>Math.min(HOME_LV.length-1,Math.floor(homeScore(d)/3));
 function homeReps(name){let last=null,best=0;for(const s of [...S.sessions].sort((a,b)=>a.date-b.date)){const v=s.hr&&s.hr[name];if(v){last=v;best=Math.max(best,v)}}return{last,best}}
 function homeSteps(d){const P=HOME[d],[w,r]=HOME_LV[homeLv(d)],L=homeLen(),C=homeCirc(d).slice(0,L.e),st=L.e<6?[P.warm[0]]:[...P.warm];
- for(let k=1;k<=L.r;k++){C.forEach(([n,h,e],i)=>{st.push([n,w,h,{rd:k,rn:L.r,ex:i+1,en:C.length,easy:e}]);if(i<C.length-1)st.push(['Pause',r,'Kurz durchatmen'])});
+ for(let k=1;k<=L.r;k++){C.forEach(([n,h,e],i)=>{const m={rd:k,rn:L.r,ex:i+1,en:C.length,easy:e};if(HOME_LR.has(n)){const sd=Math.round(w*.75/5)*5;st.push([n+' links',sd,h,m],[n+' rechts',sd,h,m])}else st.push([n,w,h,m]);if(i<C.length-1)st.push(['Pause',r,'Kurz durchatmen'])});
   if(k<L.r)st.push(['Pause',45,`Runde ${k} geschafft – kurz trinken`])}
  return [...st,...(L.e<6?P.cool.slice(0,2):P.cool)]}
-const homeMin=d=>Math.round(homeSteps(d).reduce((a,x)=>a+x[1],0)/60);
-function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(st.reduce((a,x)=>a+x[1],0)/60),steps:st,home:d};return WO['home_'+d]}
+const homeMin=d=>Math.round(woGaps('home_'+d,homeSteps(d)).reduce((a,x)=>a+x[1],0)/60);
+function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+x[1],0)/60),steps:st,home:d};return WO['home_'+d]}
 function homeStart(d){if(!HOME[d])d='push';homeBuild(d);woStart('home_'+d)}
+/* Länge im Training-Tab: Schritte inkl. „Seite wechseln“ */
 /* Nächster Tag laut Plan (A → B → C) */
 function homeNext(){const s=[...S.sessions].filter(x=>x.ex.some(e=>e.home)).sort((a,b)=>b.date-a.date)[0];return s?DAYS[s.day].nx:'push'}
 const homeWeek=()=>{const mon=wk(Date.now()),n=S.sessions.filter(s=>wk(s.date)===mon&&s.ex.length).length,g=typeof weekGoal==='function'?weekGoal(mon):S.goal;
@@ -161,7 +164,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hw]');if
  else if(a==='saverep')homeSaveReps()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-home]');if(!b)return;ev.stopPropagation();homeStart(b.dataset.home)},true);
 /* Anzeige im Timer: „Runde 2 von 3 · Übung 4 von 5“ statt durchgezählt */
-function homeLabel(k,st){const m=st&&st[3];return /^home_/.test(k)&&m&&m.rd?`Runde ${m.rd} von ${m.rn} · Übung ${m.ex} von ${m.en}`:''}
+function homeLabel(k,st){const m=st&&st[3];return /^(home|fo)_/.test(k)&&m&&m.rd?`Runde ${m.rd} von ${m.rn} · Übung ${m.ex} von ${m.en}`:''}
 /* Für Heim-Training: Tagesknöpfe und Überschrift zeigen A/B/C statt Push/Pull/Legs */
 const homeDayName=d=>isHome()&&HOME[d]?HOME[d].n:DAYS[d].n;
 const _renderHeadHome=renderHead;renderHead=function(){_renderHeadHome();if(!isHome())return;
