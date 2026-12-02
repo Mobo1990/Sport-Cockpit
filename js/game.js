@@ -23,8 +23,8 @@ const CH=[
  {id:'water0',k:'a',t:'Glas Wasser nach dem Aufstehen',s:'Noch vor dem Kaffee.',pt:5},
  {id:'nosoda',k:'a',t:'Heute kein Süßgetränk',s:'Wasser, Tee oder Kaffee ohne Zucker.',pt:5},
  {id:'veg',k:'a',t:'Eine Portion Gemüse extra',s:'Zu einer Mahlzeit dazu.',pt:5},
- {id:'wo_mobil',k:'a',t:'Beweglichkeit · 5 min',s:'Geführt mit Timer: Schultern, Rücken, Hüfte.',pt:10,w:'mobil'},
- {id:'mob10',k:'a',t:'10 Minuten Beweglichkeit',s:'Geführt mit Timer: Schultern, Hüfte, Rücken, Beine lockern und dehnen.',pt:5,w:'mobil10'},
+ {id:'wo_mobil',k:'a',t:'Mobility · 5 min',s:'Geführt mit Timer: Schultern, Rücken, Hüfte.',pt:10,w:'mobil'},
+ {id:'mob10',k:'a',t:'10 Minuten Mobility',s:'Geführt mit Timer: Schultern, Hüfte, Rücken, Beine lockern und dehnen.',pt:5,w:'mobil10'},
  /* Kopf-Aufgaben (ab 25.11.2026 im Topf – ältere Tage behalten ihre Challenges) */
  {id:'read30',k:'a',t:'30 Minuten lesen',s:'Ein Buch, kein Bildschirm.',pt:5,ab:'2026-11-25'},
  {id:'breathe5',k:'a',t:'5 Minuten bewusst atmen',s:'4 Sekunden ein, 4 halten, 6 aus – im Sitzen, Augen zu.',pt:5,ab:'2026-11-25'},
