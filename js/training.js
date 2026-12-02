@@ -5,7 +5,10 @@ let S={plan:clone(DEF),goal:4,rest:90,cgoal:150,sessions:[],del:[],metaT:0,prof:
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(+n||0).toLocaleString('de-DE',{maximumFractionDigits:1});
-const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+/* Zahlen lesen: „1,5“, „1.5“ und deutsche Tausender „2.200“ (= 2200) */
+const num=v=>{const t=String(v==null?'':v).trim(),u=/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?t.replace(/\./g,''):t;const n=parseFloat(u.replace(',','.'));return isFinite(n)?n:null};
+/* Zahl für Eingabefelder: ohne Tausenderpunkt (sonst wird „2.200“ beim Zurücklesen zu 2,2) */
+const numIn=v=>v==null||v===''||!isFinite(+v)?'':String(Math.round(+v*100)/100).replace('.',',');
 const e1=(kg,r)=>kg*(1+r/30);
 const dstr=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
 const info=e=>{const c=CAT[e.id];return c?{...e,n:c.n,p:c.p,vars:c.v,t:c.t}:{...e,n:e.name||'Übung',p:'gen',vars:[],t:''}};
@@ -151,7 +154,7 @@ function renderPlan(){
  return `<p class="tip" style="padding:0 0 12px">Dein fester Plan für <b>${DAYS[day].n}</b>. Tag oben wechseln. Tippe eine Übung an, um sie anzupassen.</p>
  ${S.plan[day].map(info).map((e,i)=>`<details class="pl"><summary><div class="pic">${svg(picOf(e))}</div><div><b>${esc(e.n)}</b><small>${e.sets} Sätze · ${e.min}–${e.max} Wdh. · +${fmt(e.step)} kg${e.vars.length>1?' · '+esc(e.v):''}</small></div><span>›</span></summary>
  <div class="pledit">${CAT[e.id]?'':`<div class="full"><label>Name</label><input data-a="pl" data-i="${i}" data-f="name" value="${esc(e.n)}"></div>`}
- ${[['sets','Sätze'],['min','Wdh. von'],['max','Wdh. bis'],['step','+kg Sprung']].map(([f,l])=>`<div><label>${l}</label><input inputmode="decimal" data-a="pl" data-i="${i}" data-f="${f}" value="${fmt(e[f])}"></div>`).join('')}
+ ${[['sets','Sätze'],['min','Wdh. von'],['max','Wdh. bis'],['step','+kg Sprung']].map(([f,l])=>`<div><label>${l}</label><input inputmode="decimal" data-a="pl" data-i="${i}" data-f="${f}" value="${numIn(e[f])}"></div>`).join('')}
  <div class="plbtn"><button data-a="mv" data-i="${i}" data-s="-1">Nach oben</button><button data-a="mv" data-i="${i}" data-s="1">Nach unten</button><button class="ghost" data-a="rmex" data-i="${i}">${confirmKey==='ex'+i?'Wirklich entfernen?':'Entfernen'}</button></div></div></details>`).join('')}
  <div class="actions"><button data-a="view" data-v="train" data-pick="1">+ Übung hinzufügen</button><button class="ghost" data-a="reset">${confirmKey==='reset'?'Wirklich zurücksetzen?':'Standardplan'}</button></div>
  <div class="settings"><div><label for="goal">Wochenziel (Einheiten)</label><input id="goal" inputmode="numeric" data-a="set" data-f="goal" value="${S.goal}"></div><div><label for="cgoal">Cardio-Ziel (Min./Woche)</label><input id="cgoal" inputmode="numeric" data-a="set" data-f="cgoal" value="${S.cgoal}"></div><div><label for="rest">Satzpause (Sekunden)</label><input id="rest" inputmode="numeric" data-a="set" data-f="rest" value="${S.rest}"></div></div>

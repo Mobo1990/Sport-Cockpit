@@ -747,6 +747,9 @@ try:
         nosh = pg.locator("[data-meal=s] [data-sh=meal]").count() == 0
         pg.click("[data-meal=s] [data-bw=start][data-id]"); pg.wait_for_timeout(150)
         check(nosh and pg.locator(".bwlist li").count() == 2 and pg.input_value("#bwN") == "Joghurt-Schale", "Gemerkte Schale steht als '↻ Name' an der Mahlzeit, 'Mit … teilen' fällt weg, wenn schon geschickt")
+        r = pg.evaluate("""(()=>{sheet.bowl.items[1].g=2200;render();const ins=document.querySelectorAll('[data-bw-in=g]');const shown=ins[1].value;ins[0].value='1,1 kg';ins[0].dispatchEvent(new Event('change',{bubbles:true}));const a=sheet.bowl.items.map(x=>x.g).join('|');return shown+'#'+a+'#'+[num('2.200'),num('1,5'),num('1.5'),numIn(2200)].join('|')})()""")
+        check(r == "2200#1100|2200#2200|1.5|1.5|2200", "Mengen: 2200 g bleiben 2200 (kein Tausenderpunkt im Feld), '1,1 kg' wird 1100 g (" + r + ")")
+        pg.evaluate("sheet.bowl.items[0].g=400;sheet.bowl.items[1].g=60;render()")
         pg.fill("#bwW", "115"); pg.dispatch_event("#bwW", "change"); pg.wait_for_timeout(150)
         check("Übrig" in pg.text_content(".bwme") and pg.evaluate("sheet.bowl.pct") == 25, "Teller gewogen (115 g von 460 g) → 25 %, Rest wird nicht eingetragen")
         pg.click("[data-bw=close]"); pg.wait_for_timeout(100)

@@ -35,7 +35,7 @@ function shareMealBtn(m,its){const to=sharePartner();its=its.filter(i=>!i.bws);r
 function shareSheetHtml(sh){const to=sharePartner()||'Partner',d=nDate||today(),its=(S.nut.days[d]||{items:[]}).items.filter(i=>i.meal===sh.meal&&!i.bws),r=sh.ratio||shareRatio();
  return `<button class="back" data-n="close">‹ Zurück</button><h2>${esc(mealName(sh.meal))} mit ${esc(to)} teilen</h2><p class="tip" style="padding:0">${esc(to)} bekommt die Liste und übernimmt sie mit einem Tipp.</p>
  <div class="shpct"><span>${esc(to)} isst</span>${[50,75,100,125].map(v=>`<button data-sh="ratio" data-v="${v}" aria-pressed="${Math.round(r*100)===v}">${v} %</button>`).join('')}</div>
- <div class="shlist">${its.map(i=>`<div class="shrow"><span>${esc(i.name)}<small>du: ${fmt(i.g)} g</small></span><input inputmode="decimal" data-sh-in="mg" data-id="${i.id}" value="${fmt(Math.round(((sh.mg||{})[i.id]??i.g*r)))}" aria-label="Menge für ${esc(to)}"><span>g</span></div>`).join('')}</div>
+ <div class="shlist">${its.map(i=>`<div class="shrow"><span>${esc(i.name)}<small>du: ${fmt(i.g)} g</small></span><input inputmode="decimal" data-sh-in="mg" data-id="${i.id}" value="${numIn(Math.round(((sh.mg||{})[i.id]??i.g*r)))}" aria-label="Menge für ${esc(to)}"><span>g</span></div>`).join('')}</div>
  <button class="primary" data-sh="send" style="width:100%">An ${esc(to)} schicken</button>`}
 /* Lernen: übliches Verhältnis Partner/ich */
 function shareLearn(r){if(!(r>0.1&&r<3))return;S.nut.shr=Math.round(((S.nut.shr||1)*0.6+r*0.4)*100)/100;S.metaT=Date.now()}

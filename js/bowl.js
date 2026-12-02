@@ -22,7 +22,7 @@ function bowlHtml(sh){const b=sh.bowl,pn=bowlPn(),t=bowlSum(b),ml=MEALS.find(m=>
  <p class="tip bwtip">Schale, Topf oder Auflauf: Trag ein, was <b>insgesamt</b> drin ist. Danach wählst du, wie viel davon du isst.</p>
  ${!b.items.length&&last.length?`<div class="bwlast"><span>Wie letztes Mal:</span>${last.map(x=>`<button data-bw="again" data-id="${esc(x.id)}">↻ ${esc(x.n)}</button>`).join('')}</div>`:''}
  <label class="bwname"><span>Name</span><input id="bwN" data-bw-in="n" placeholder="z. B. Joghurt-Schale" value="${esc(b.n)}"></label>
- <ul class="bwlist">${b.items.map((x,i)=>`<li><span>${esc(x.f.name)}<small>${fmt(Math.round(x.f.kcal*x.g/100))} kcal · ${fmt(Math.round(x.f.p*x.g/100))} g Eiweiß</small></span><input inputmode="decimal" data-bw-in="g" data-i="${i}" value="${fmt(x.g)}" aria-label="Menge ${esc(x.f.name)} in Gramm"><em>g</em><button data-bw="rm" data-i="${i}" aria-label="${esc(x.f.name)} entfernen">✕</button></li>`).join('')}</ul>
+ <ul class="bwlist">${b.items.map((x,i)=>`<li><span>${esc(x.f.name)}<small>${fmt(Math.round(x.f.kcal*x.g/100))} kcal · ${fmt(Math.round(x.f.p*x.g/100))} g Eiweiß</small></span><input inputmode="decimal" data-bw-in="g" title="Gramm (oder z. B. 1,1 kg)" data-i="${i}" value="${numIn(x.g)}" aria-label="Menge ${esc(x.f.name)} in Gramm"><em>g</em><button data-bw="rm" data-i="${i}" aria-label="${esc(x.f.name)} entfernen">✕</button></li>`).join('')}</ul>
  <button class="bwadd" data-bw="add">+ Zutat hinzufügen</button>
  ${b.items.length?`<p class="bwtot">Insgesamt: <b>${fmt(Math.round(t.g))} g · ${fmt(Math.round(t.kcal))} kcal · ${fmt(Math.round(t.p))} g Eiweiß</b></p>
  <h3 class="bwh">Wie viel isst du?</h3>
@@ -76,7 +76,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-bw]');if
  render()});
 /* Eingaben übernehmen, ohne bei jedem Tastendruck neu zu zeichnen */
 function bowlRead(){if(!sheet||!sheet.bowl||sheet.step!=='bowl')return;const w=sheet.bowl,n=$('bwN');if(n)w.n=n.value;
- document.querySelectorAll('[data-bw-in="g"]').forEach(e=>{const g=num(e.value),x=w.items[+e.dataset.i];if(x&&g>0)x.g=g});
+ document.querySelectorAll('[data-bw-in="g"]').forEach(e=>{let g=num(e.value);if(g&&/kg/i.test(e.value))g*=1000;const x=w.items[+e.dataset.i];if(x&&g>0)x.g=Math.round(g*10)/10});
  const p=$('bwPa');if(p)w.pa=p.checked}
 document.addEventListener('change',ev=>{const t=ev.target;if(!(t.closest&&t.closest('.sheetin[data-step="bowl"]')))return;bowlRead();
  if(t.dataset.bwIn==='w'){const g=num(t.value),tot=bowlSum(sheet.bowl).g;if(g>0&&tot>0)sheet.bowl.pct=Math.min(100,Math.round(g/tot*1000)/10)}
