@@ -263,7 +263,7 @@ Object.defineProperty(WO,'becken',{enumerable:true,configurable:true,get(){const
 /* Pole-Kraft: eigener Bereich, nur mit Pole-Stange */
 FO.pole={n:'Pole-Kraft',w:'Rücken, Schultern, Griff',warm:['Schulterkreisen',40,'Große Kreise, dazu Handgelenke kreisen.'],cool:[['Brustdehnung',30,'Unterarm an die Stange, Oberkörper wegdrehen.',1]],
  a:[['Rudern an der Stange','Stange mit beiden Händen, Füße nah dran, nach hinten lehnen, Brust zur Stange ziehen.'],['Schultern runter an der Stange','Hände hoch, Füße am Boden. Schultern runterziehen, 2 s halten.'],
-  ['Knie heben an der Stange','Rücken an die Stange, Hände über dem Kopf greifen, Knie abwechselnd hoch.'],['Liegestütz an der Stange','Hände an der Stange auf Brusthöhe, Füße zurück, Brust zur Stange beugen.'],
+  ['Knie heben an der Stange','Rücken an die Stange, Hände oben, Knie im Wechsel hoch.'],['Liegestütz an der Stange','Hände an der Stange auf Brusthöhe, Füße zurück, Brust zur Stange beugen.'],
   ['Kniebeuge an der Stange','Stange vor dir halten, Po nach hinten, tief runter.'],['Beinschwung an der Stange','Seitlich zur Stange, äußeres Bein gestreckt nach hinten heben.',1]],
  f:[['Rudern an der Stange, flach','Füße weiter vor, flacher lehnen, Brust zur Stange, 1 s halten.'],['Schultern runter an der Stange','Mehr Gewicht in die Hände, Füße am Boden, 3 s halten.'],
   ['Knie heben an der Stange','Rücken an die Stange, beide Hände hoch, Knie bis zur Brust, langsam ab.'],['Liegestütz an der Stange','Hände tiefer greifen, Körper eine Linie, Brust zur Stange.'],

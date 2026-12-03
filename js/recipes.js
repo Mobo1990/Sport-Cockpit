@@ -128,9 +128,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rec]');i
    Instagram/TikTok und bei Chefkoch oft gekocht werden – nur alltagstaugliche mit genug Eiweiß, wechselt montags) und 3) Suche.
    Die Karte nach dem Training bleibt unverändert. */
 const REC_TREND=[
- {n:'Scharfes Honig-Hähnchen',q:'Hot Honey Chicken',w:'„Hot Honey“: Honig mit Chili auf knusprigem Hähnchen. Scharf.'},
+ {n:'Scharfes Honig-Hähnchen',q:'Hot Honey Chicken',w:'Honig mit Chili auf knusprigem Hähnchen. Scharf.'},
  {n:'Hüttenkäse-Bowl',q:'Hüttenkäse Bowl',w:'Hüttenkäse als Bowl – viel Eiweiß, kaum Aufwand.'},
- {n:'Cremiges Tomaten-Hähnchen',q:'Marry Me Chicken',w:'Bekannt als „Marry Me Chicken“: Hähnchen in Sahne mit getrockneten Tomaten.'},
+ {n:'Cremiges Tomaten-Hähnchen',q:'Marry Me Chicken',w:'Hähnchen in Sahne mit getrockneten Tomaten.'},
  {n:'Lachs-Reis-Bowl',q:'Lachs Reis Bowl',w:'Lachs, Reis, Gurke, Sojasoße – schnell in einer Schüssel.'},
  {n:'Ofen-Feta mit Hähnchen',q:'Feta Hähnchen Ofen',w:'Der Ofen-Feta, diesmal mit Hähnchen – alles auf ein Blech.'},
  {n:'Skyr-Tiramisu',q:'Skyr Tiramisu',w:'Tiramisu mit Skyr statt Mascarpone – Nachtisch mit Eiweiß.'},
@@ -140,7 +140,7 @@ const REC_TREND=[
  {n:'Gyros-Pfanne',q:'Gyros Pfanne Hähnchen',w:'Hähnchen-Gyros aus der Pfanne mit Tzatziki.'}];
 const recWeekNo=()=>Math.floor((wk(Date.now())/864e5+4)/7);
 const recTrend=()=>REC_TREND[recWeekNo()%REC_TREND.length];
-let RT=null,rtBusy=false,rhOn=false,rhQ='',rhF={t:0,p:0,v:0},rhRes=null,rhBusy=false,rhMap={};
+let RT=null,rtBusy=false,rhOn=false,rhQ='',rhF={t:0,p:0,v:0,k:0},rhRes=null,rhBusy=false,rhMap={};
 try{RT=JSON.parse(localStorage.getItem('sc.rect'))||null}catch(e){}
 /* Kandidaten suchen, Details parallel holen, nur mit Nährwerten */
 async function recFind(q,n){const res=await recCall('sport_cockpit_rezepte',{q,limit:16}),seen=new Set(),bake=REC_BAKE.test(q),c=[];
@@ -151,13 +151,13 @@ async function recTrendLoad(force){const t=recTrend(),w=recWeekNo();if(rtBusy||!
  catch(e){RT={w,q:t.q,r:null,err:String(e.message||e)}}rtBusy=false;try{localStorage.setItem('sc.rect',JSON.stringify(RT))}catch(e){}rhRender()}
 async function recSearch(){const q=rhQ.trim();if(!q||rhBusy)return;rhBusy=true;rhRes=null;rhRender();
  try{rhRes=await recFind(q,8)}catch(e){rhRes={err:String(e.message||e)}}rhBusy=false;rhRender()}
-const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=25)&&(!rhF.v||!(REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n)))));
+const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=25)&&(!rhF.k||recMild(r))&&(!rhF.v||!(REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n)))));
 /* Eine Zeile mit Bild, Zahlen und ob es heute passt */
 function rhItem(r,full){rhMap[r.id]=r;const {need,left}=recLeft(),ok=!left||r.kcal<=left;
  return `<div class="rhit">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(r.t)}</b>
  <span>${r.p} g Eiweiß · ${fmt(r.kcal)} kcal · ${r.prep||r.min||'–'} min Arbeit${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)}`:''}</span>
- <span>${recMild(r)?'nicht scharf, auch für Kinder':'scharf'} · ${REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n))?'mit Fleisch/Fisch':'ohne Fleisch'}</span>
- ${full?`<small class="${ok?'ok':''}">${ok?`Passt heute${left!=null&&left?` · danach noch ${fmt(Math.max(0,left-r.kcal))} kcal frei`:''}`:`Über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}</small>`:''}
+ <span>${recMild(r)?'auch für Kinder':'<b class="rhot">scharf</b>'} · ${REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n))?'mit Fleisch/Fisch':'ohne Fleisch'}</span>
+ ${full?`<small class="${ok?'ok':''}">${ok?`Passt heute${left!=null&&left?` · danach noch ${fmt(Math.max(0,left-r.kcal))} kcal frei (Tagesziel ${fmt(dayScore(today()).g.kcal)})`:''}`:`Über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}</small>`:''}
  <div class="rhb"><button class="${full?'primary':''}" data-rh="open" data-id="${esc(r.id)}">So geht's</button>${full?`<button data-rh="quick" data-id="${esc(r.id)}">1 Teller eintragen</button>`:''}</div></div></div>`}
 const rhEl=(()=>{const d=document.createElement('div');d.id='rhub';d.className='recv rhub';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Rezepte');document.body.appendChild(d);return d})();
 function rhRender(){if(!rhOn){rhEl.classList.remove('on');rhEl.innerHTML='';return}rhEl.classList.add('on');const t=recTrend(),meal=recMeal(),ha=HA.url&&HA.token;rhMap={};
@@ -166,10 +166,10 @@ function rhRender(){if(!rhOn){rhEl.classList.remove('on');rhEl.innerHTML='';retu
  rhEl.innerHTML=`<header class="gh"><button class="gx" data-rh="close" aria-label="Schließen">✕</button><div><b>Rezepte</b><span>von Chefkoch</span></div></header>
  <section class="recb">${!ha?'<p class="rnote">Rezepte kommen über Home Assistant. Verbinde es im Profil.</p>':''}
  <h3>Für dein ${recMealN[meal]}</h3>${!ha?'':recBusy||!REC||REC.d!==today()||REC.meal!==meal?'<p class="rnote">Duo sucht ein passendes Rezept …</p>':r?rhItem(r,1)+(L.length>1?'<button class="glink" data-rh="next">Anderes Rezept</button>':''):'<p class="rnote">Gerade nichts Passendes gefunden.</p>'}
- <h3>Trend der Woche <span>gerade oft gekocht · neu jeden Montag</span></h3><div class="rtr"><b>${esc(t.n)}</b><p>${esc(t.w)}</p></div>
+ <h3>Trend der Woche <span>neu jeden Montag</span></h3><div class="rtr"><b>${esc(t.n)}</b><p>${esc(t.w)}</p></div>
  ${!ha?'':rtBusy||!RT||RT.w!==recWeekNo()||RT.q!==t.q?'<p class="rnote">Duo sucht das bestbewertete Rezept dazu …</p>':RT.r?rhItem(RT.r,1):`<p class="rnote">Gerade kein Rezept dazu erreichbar.</p><button class="glink" data-rh="treload">Nochmal suchen</button>`}
  <h3>Rezept suchen</h3><form class="rhs" data-rh-form="1"><input id="rhQ" type="search" enterkeyhint="search" placeholder="z. B. Lachs" value="${esc(rhQ)}" aria-label="Rezept suchen"><button class="primary" type="submit">Suchen</button></form>
- <div class="rhf" role="group" aria-label="Filter">${[['t','unter 30 min'],['p','viel Eiweiß'],['v','ohne Fleisch']].map(([k,l])=>`<button data-rh="flt" data-v="${k}" aria-pressed="${!!rhF[k]}">${l}</button>`).join('')}</div>
+ <div class="rhf" role="group" aria-label="Filter">${[['t','unter 30 min'],['p','viel Eiweiß'],['v','ohne Fleisch'],['k','für Kinder']].map(([k,l])=>`<button data-rh="flt" data-v="${k}" aria-pressed="${!!rhF[k]}">${l}</button>`).join('')}</div>
  ${rhBusy?'<p class="rnote">Suche bei Chefkoch …</p>':rhRes&&rhRes.err?'<p class="rnote">Suche gerade nicht erreichbar.</p>':res?res.length?res.map(x=>rhItem(x,1)).join(''):`<p class="rnote">Nichts gefunden${rhRes.length?' – Filter lockern?':''}.</p>`:''}
  </section>`;if(q0){const i=$('rhQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 function rhOpen(){rhOn=true;rhRender();if(HA.url&&HA.token){recLoad();recTrendLoad()}}

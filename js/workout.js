@@ -51,7 +51,7 @@ function woPrepHtml(W,st){const ch=(k,a,on,l)=>`<button class="${a==='knee'?'wok
  if(W.lv)h+=`<div class="wochips" role="group" aria-label="Stufe">${ch('a','lv',wo.lv==='a','Anfänger')}${ch('f','lv',wo.lv==='f','Fortgeschritten')}</div>`;
  if(woHasKnee(wo.k))h+=`<div class="wochips">${ch('','knee',!!wo.knee,wo.knee?'Knieschonend an':'Knieschonend')}</div>`;
  if(typeof woNeed==='function')h+=`<p class="woneed"><b>Bereitlegen:</b> ${esc(woNeed(st.slice(1)))}</p>`;
- if(W.note)h+=`<p class="woneed">${esc(W.note)}</p>`;if(wo.preg&&!W.calm)h+='<p class="woneed"><b>Schwanger-Modus an</b> · bei Schmerz oder Schwindel aufhören</p>';return h}
+ if(W.note)h+=`<p class="woneed">${esc(W.note)}</p>`;if(W.calm)h+='<div class="wochips"><button class="wochip" data-wo-a="beep">Ton testen</button></div>';if(wo.preg&&!W.calm)h+='<p class="woneed"><b>Schwanger-Modus an</b> · bei Schmerz oder Schwindel aufhören</p>';return h}
 /* Knopf „Alternative“: tauscht die aktuelle (in der Pause: die nächste) Übung für den Rest des Trainings – gleiche Zeit */
 function woAltHtml(st){if(typeof ALT==='undefined')return '';const cur=st[wo.i],inP=cur[0]==='Pause'||wo.i===0,t=inP?st[wo.i+1]:cur;if(!t||t[0]==='Pause')return '';const m=t[3]||{};
  if(m.orig)return m.force||inP?'':`<button class="woalt back" data-wo-a="alt" data-v="${esc(m.orig)}" aria-label="Zurück zu ${esc(m.orig)}">Zurück zu ${esc(m.orig)}</button>`;
@@ -71,7 +71,7 @@ function woRender(){if(!wo){woEl.classList.remove('on');woEl.innerHTML='';return
 document.addEventListener('click',ev=>{const s=ev.target.closest('[data-wo]');if(s){ev.stopPropagation();woStart(s.dataset.wo,s.dataset.woc);return}
  const b=ev.target.closest('[data-wo-a]');if(!b||!wo)return;const a=b.dataset.woA;
  if(a==='close'){if(!wo.done&&wo.i>0&&!confirm('Workout wirklich abbrechen? Es zählt dann nicht.'))return;woClose()}else if(a==='pause'){wo.paused=!wo.paused;wo.last=Date.now();woRender()}else if(a==='skip')woNext();else if(a==='knee'){wo.knee=!wo.knee;if(wo.i===0)wo.paused=true;woRender()}
- else if(a==='alt'){const n=b.dataset.v;wo.sw=wo.sw||{};wo.sw[n]=!wo.sw[n];woRender();if(typeof homeSay==='function'){const c=woSteps()[wo.i];homeSay(c[0]==='Pause'?'':c[0])}}
+ else if(a==='beep'){woBeep(2);setTimeout(()=>woBeep(1),900)}else if(a==='alt'){const n=b.dataset.v;wo.sw=wo.sw||{};wo.sw[n]=!wo.sw[n];woRender();if(typeof homeSay==='function'){const c=woSteps()[wo.i];homeSay(c[0]==='Pause'?'':c[0])}}
  else if(a==='vopen'){wo.vopen=true;wo.paused=true;woRender()}
  else if(a==='mv'){wo.paused=true;wo.vopen=false;S.prof['mv_'+wo.k]=b.dataset.v;S.metaT=Date.now();persist();wo.v=woVarIdx(wo.k);woRender()}
  else if(a==='lv'){wo.paused=true;S.prof.wlv=b.dataset.v;S.metaT=Date.now();persist();wo.lv=woLv();if(/^fo_/.test(wo.k))foBuild(wo.k.slice(3));woRender()}},true);
