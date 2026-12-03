@@ -702,6 +702,12 @@ try:
           S.prof.wlv='f';S.prof.flen='20';S.prof.preg='1';foStart('pole');const pn=woSteps().map(x=>x[0]);out.push(!pn.some(x=>/einbeinig/.test(x))&&/Füße bleiben immer am Boden/.test(woEl.textContent)&&/Pole-Stange/.test(woEl.textContent));woClose();
           S.prof={...P};persist();render();return out.join(',')})()""")
         check(r == ",".join(["true"]*11), "Beckenboden (4–6 min, Tipp im Schwanger-Modus, ruhiger Abschluss, zählt als Kurz-Workout) und Pole-Kraft (nur mit Pole-Stange, 10/20 min, sicher im Schwanger-Modus) (" + r + ")")
+        vp = pg.viewport_size; pg.set_viewport_size({"width": 390, "height": 664})
+        r = pg.evaluate("""(()=>{const P={...S.prof};S.prof.heq={pole:1};S.prof.wlv='f';S.prof.flen='20';foStart('pole');let mn=999,top=true;const st=woSteps();
+          for(let i=1;i<st.length;i++){if(st[i][0]==='Pause')continue;wo.i=i;woRender();const f=woEl.querySelector('.wofig'),B=woEl.querySelector('.wobody').getBoundingClientRect(),t=woEl.querySelector('.won').getBoundingClientRect();
+            mn=Math.min(mn,f?f.getBoundingClientRect().height:0);if(t.top<B.top-1)top=false}woClose();S.prof=P;return Math.round(mn)+','+top})()""")
+        pg.set_viewport_size(vp)
+        check(int(r.split(",")[0]) >= 90 and r.endswith("true"), "Kleines iPhone (390×664): jede Pole-Übung zeigt ihr Strichmännchen, Titel nicht abgeschnitten (" + r + ")")
         print("Rückblick & Coach")
         pg.click(".nav >> text=Mehr"); pg.click("text=Rückblick"); pg.wait_for_timeout(200)
         check(pg.is_visible(".rvgrid"), "Rückblick zeigt Kennzahlen")

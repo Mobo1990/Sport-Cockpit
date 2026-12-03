@@ -1239,3 +1239,8 @@ details.fopreg summary{list-style:none}details.fopreg summary::-webkit-details-m
 .fopole{margin-bottom:10px}.rhit .rhot{font:600 13px var(--fb,inherit);color:#b3321a}
 details.fopreg summary{font-size:15px}
 .recb .rhit img{width:96px;height:96px;margin:0;aspect-ratio:1;flex:none;border-radius:12px}
+/* Strichmännchen darf nicht schrumpfen (kleine iPhones, lange Übungsnamen) */
+#wo .wofig{flex-shrink:0;width:auto;height:clamp(110px,24vh,200px);max-width:74vw}#wo .won.long{font-size:clamp(26px,8vw,34px)}
+/* sicher zentrieren: bei wenig Höhe oben beginnen statt Titel abzuschneiden */
+#wo .wobody{justify-content:flex-start}#wo .wobody>:first-child{margin-top:auto}#wo .wobody>:last-child{margin-bottom:auto}
+@media (max-height:740px){#wo .wobody{gap:4px;padding-top:10px}#wo .wobody:has(.wofig) .woring{width:112px;height:112px;margin:4px 0 2px}#wo .wobody:has(.wofig) .woring b{font-size:44px}#wo .won{font-size:clamp(26px,8.5vw,36px)}#wo .won.long{font-size:clamp(24px,7vw,30px)}#wo .wosub{font-size:15px;line-height:1.3}}
