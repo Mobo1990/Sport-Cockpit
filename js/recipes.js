@@ -14,7 +14,7 @@ const recSavePref=p=>{try{localStorage.setItem('sc.recpref',JSON.stringify(p))}c
 /* nur am Wortanfang: „gehackt“, „Grind…“ o. ä. sind kein Fleisch */
 const REC_MEAT=/(^|[^a-zäöüß])(hähnchen|hühn|huhn|pute|rind|schwein|hackfleisch|hack\b|speck|schinken|wurst|lachs|thunfisch|fisch|garnele|lamm|salami|kassler|bacon|chorizo|chicken|beef|pork)/i;
 const recMeat=r=>REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.nm||i.n));
-try{REC=JSON.parse(localStorage.getItem('sc.rec'))||null;if(REC&&(REC.list||[]).some(r=>r.ing.length&&!('nm' in r.ing[0])))REC=null}catch(e){}
+try{REC=JSON.parse(localStorage.getItem('sc.rec'))||null;if(REC&&(REC.v!==2||(REC.list||[]).some(r=>r.ing.length&&!('nm' in r.ing[0]))))REC=null}catch(e){}
 const recMeal=()=>{const h=new Date().getHours();return h<11?'f':h<15?'m':h<21?'a':'s'};
 const recMealN={f:'Frühstück',m:'Mittagessen',a:'Abendessen',s:'Snack'};
 function trainedToday(){return S.sessions.some(s=>iso(s.date)===today()&&s.ex&&s.ex.length)}
@@ -41,17 +41,17 @@ async function recLoad(force){if(recBusy||!HA.url||!HA.token)return;const d=toda
  recBusy=true;if(view==='home')render();if(typeof rhOn!=='undefined'&&rhOn)rhRender();
  try{const pf=recPref(),veg=!!pf.veg,fav=recFav().filter(w=>!veg||!REC_MEAT.test(w)),qs=[...new Set([...(meal==='m'||meal==='a'?fav.slice(0,1).map(w=>w+' schnell'):[]),...(veg?REC_VEG:REC_DEF)[meal]])].slice(0,3),seen=new Set(),cand=[],no=new Set(pf.no||[]),recent=pf.seen||{},wkAgo=iso(Date.now()-7*864e5);
   for(const q of qs){let res;try{res=await recCall('sport_cockpit_rezepte',{q,limit:12})}catch(e){continue}
-   for(const x of (res.results||[])){const r=x.recipe||x;if(!r||!r.id||seen.has(r.id)||(meal!=='s'&&REC_BAKE.test(r.title||''))||recNum(r.preparationTime)>40||no.has(String(r.id))||(recent[r.id]&&recent[r.id]>wkAgo&&recent[r.id]<today()))continue;seen.add(r.id);cand.push({id:r.id,q,score:recNum((r.rating||{}).rating)*Math.log10(10+recNum((r.rating||{}).numVotes))})}}
+   for(const x of (res.results||[])){const r=x.recipe||x;if(!r||!r.id||seen.has(r.id)||(meal!=='s'&&REC_BAKE.test(r.title||''))||recNum(r.preparationTime)>40||no.has(String(r.id))||(recent[r.id]&&recent[r.id]>wkAgo&&recent[r.id]<today()))continue;seen.add(r.id);cand.push({id:r.id,q,img:r.previewImageUrlTemplate?String(r.previewImageUrlTemplate).replace('<format>','crop-480x320'):'',score:recNum((r.rating||{}).rating)*Math.log10(10+recNum((r.rating||{}).numVotes))})}}
   cand.sort((a,b)=>b.score-a.score);
   const sc=dayScore(d),left=Math.max(0,sc.g.kcal-sc.t.kcal),list=[];
   /* Streng: aktive Zeit ≤ 30 min (Backofen-Zeit zählt nicht), gesamt ≤ 60, ≤ 14 Zutaten, genug Eiweiß. Locker als Rückfall, damit nie „nichts“ kommt. */
   const pMin=meal==='f'||meal==='s'?12:18,loose=[];
-  for(const c of cand.slice(0,10)){let r;try{r=recCompact(await recCall('sport_cockpit_rezept',{id:c.id}))}catch(e){continue}
+  for(const c of cand.slice(0,10)){let r;try{r=recCompact(await recCall('sport_cockpit_rezept',{id:c.id}))}catch(e){continue}if(!r.img)r.img=c.img;
    if(!r.p||!r.kcal)continue;if(veg&&recMeat(r))continue;r.q=c.q;r.fav=fav.some(w=>c.q.startsWith(w));
    const act=r.prep||r.min;if(r.p>=pMin&&act<=30&&r.min<=60&&r.ing.length<=14&&!(left>300&&r.kcal>left+150))list.push(r);else if(r.p>=8&&act<=45)loose.push(r)}
   if(!list.length)list.push(...loose.sort((a,b)=>b.p/b.kcal-a.p/a.kcal).slice(0,3));
-  list.sort((a,b)=>(b.p/b.kcal*1000+b.r*3+(b.fav?8:0))-(a.p/a.kcal*1000+a.r*3+(a.fav?8:0)));
-  REC={d,meal,list:list.slice(0,5),err:list.length?'':'nichts'};recIdx=0}
+  list.sort((a,b)=>(b.p/b.kcal*1000+b.r*3+(b.fav?8:0)+(b.img?5:0))-(a.p/a.kcal*1000+a.r*3+(a.fav?8:0)+(a.img?5:0)));
+  REC={v:2,d,meal,list:list.slice(0,5),err:list.length?'':'nichts'};recIdx=0}
  catch(e){REC={d,meal,list:[],err:String(e.message||e)}}
  recBusy=false;try{localStorage.setItem('sc.rec',JSON.stringify(REC))}catch(e){}if(view==='home'&&!sheet)render();if(typeof rhOn!=='undefined'&&rhOn)rhRender()}
 function recWhy(r){const sc=dayScore(today()),need=Math.max(0,Math.round(sc.g.p-sc.t.p)),left=Math.max(0,Math.round(sc.g.kcal-sc.t.kcal)),b=[];
@@ -73,7 +73,7 @@ function recHomeHtml(){const last=S.sessions.filter(s=>iso(s.date)===today()&&s.
  const L=REC.list||[],r=L[recIdx%Math.max(1,L.length)];
  if(!r)return REC.err&&REC.err!=='nichts'?done+`<section class="rcard rload"><p>Rezepte gerade nicht erreichbar.</p><button data-rec="reload">Nochmal suchen</button></section>`:done;
  recSeen(r);const ok=!left||r.kcal<=left,np=Math.max(0,need-r.p);
- return done+`<section class="rcard">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="rbd"><div class="rtop"><small>Dein ${recMealN[meal]} · Chefkoch</small><button class="rvegc" data-rec="veg" aria-pressed="${!!recPref().veg}">${recPref().veg?'✓ Vegetarisch':'Vegetarisch'}</button></div><h3>${esc(r.t)}</h3>
+ return done+`<section class="rcard">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="rbd"><div class="rtop"><small>Dein ${recMealN[meal]} · Chefkoch</small><button class="rvegc" data-rec="veg" aria-pressed="${!!recPref().veg}">${recPref().veg?'✓ Vegetarisch':'Vegetarisch'}</button></div><h3>${esc(r.t)}</h3>
   <div class="rkpi"><span><b>${r.p} g</b>Eiweiß</span><span><b>${fmt(r.kcal)}</b>kcal</span><span><b>${r.prep||r.min||'–'}</b>Min. Arbeit</span></div>
   <p class="rfit${ok?' ok':''}">${ok?'Passt zu deinem Ziel':`Etwas über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}${need?` · nach diesem Teller ${np?`fehlen noch ${np} g Eiweiß`:'ist dein Eiweiß-Ziel erreicht'}`:''}</p>
   <p class="rmeta">pro Teller${recMild(r)?' · nicht scharf, auch für Kinder':''}</p>
@@ -86,7 +86,7 @@ function recRender(){const r=recOpen;if(!r){recEl.classList.remove('on');recEl.i
  if(!recLock){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>recLock=l).catch(()=>{})}catch(e){}}
  const sv=recServ||1,f=sv/r.serv,pn=typeof sharePartner==='function'?sharePartner():null,P=recPor;
  recEl.innerHTML=`<header class="gh"><button class="gx" data-rec="close" aria-label="Schließen">✕</button><div><b>${esc(r.t)}</b><span>Chefkoch · ${r.prep?r.prep+' min Arbeit'+(r.min>r.prep?', gesamt '+r.min+' min':'')+' · ':r.min?'ca. '+r.min+' min · ':''}Bildschirm bleibt an</span></div></header>
- <section class="recb">${r.img?`<img src="${esc(r.img)}" alt="" referrerpolicy="no-referrer">`:''}
+ <section class="recb">${r.img?`<img src="${esc(r.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
  <div class="rkpi r4"><span><b>${r.p} g</b>Eiweiß</span><span><b>${fmt(r.kcal)}</b>kcal</span><span><b>${r.c} g</b>Kohlenh.</span><span><b>${r.f} g</b>Fett</span></div>
  <p class="rnote">pro Teller, Nährwerte laut Chefkoch · ${recMeat(r)?'mit Fleisch/Fisch':'ohne Fleisch'}${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)} (${fmt(r.v)} Bewertungen)`:''}${recMild(r)?' · nicht scharf, auch für Kinder':''}</p>
  <h3>Ich koche für</h3><div class="rserv rpor">${[1,2,3,4].map(n=>`<button data-rec="serv" data-v="${n}" aria-pressed="${sv===n}">${n}</button>`).join('')}<em>${sv===1?'Person':'Personen'}</em></div>
@@ -156,7 +156,7 @@ async function recSearch(){const q=rhQ.trim();if(!q||rhBusy)return;rhBusy=true;r
 const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=25)&&(!rhF.k||recMild(r))&&(!rhF.v||!recMeat(r)));
 /* Eine Zeile mit Bild, Zahlen und ob es heute passt */
 function rhItem(r,full){rhMap[r.id]=r;const {need,left}=recLeft(),ok=!left||r.kcal<=left;
- return `<div class="rhit">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(r.t)}</b>
+ return `<div class="rhit">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(r.t)}</b>
  <span>${r.p} g Eiweiß · ${fmt(r.kcal)} kcal · ${r.prep||r.min||'–'} min Arbeit${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)}`:''}</span>
  <span>${recMild(r)?'auch für Kinder':'<b class="rhot">scharf</b>'} · ${recMeat(r)?'mit Fleisch/Fisch':'ohne Fleisch'}</span>
  ${full?`<small class="${ok?'ok':''}">${ok?`Passt heute${left!=null&&left?` · danach noch ${fmt(Math.max(0,left-r.kcal))} kcal frei (Tagesziel ${fmt(dayScore(today()).g.kcal)})`:''}`:`Über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}</small>`:''}
