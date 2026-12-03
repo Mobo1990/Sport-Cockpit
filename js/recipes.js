@@ -11,8 +11,10 @@ const REC_BAKE=/kuchen|torte|brötchen|brot\b|muffin|keks|plätzchen|waffel|chee
 let REC=null,recBusy=false,recOpen=null,recIdx=0,recPor=1,recServ=0,recHide='',recLock=null;
 const recPref=()=>{try{return JSON.parse(localStorage.getItem('sc.recpref'))||{}}catch(e){return{}}};/* {veg:1, no:[ids], seen:{id:datum}} */
 const recSavePref=p=>{try{localStorage.setItem('sc.recpref',JSON.stringify(p))}catch(e){}};
-const REC_MEAT=/hähnchen|huhn|pute|rind|schwein|hack|speck|schinken|wurst|lachs|thunfisch|fisch|garnelen|lamm|salami|kassler|bacon/i;
-try{REC=JSON.parse(localStorage.getItem('sc.rec'))||null}catch(e){}
+/* nur am Wortanfang: „gehackt“, „Grind…“ o. ä. sind kein Fleisch */
+const REC_MEAT=/(^|[^a-zäöüß])(hähnchen|hühn|huhn|pute|rind|schwein|hackfleisch|hack\b|speck|schinken|wurst|lachs|thunfisch|fisch|garnele|lamm|salami|kassler|bacon|chorizo|chicken|beef|pork)/i;
+const recMeat=r=>REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.nm||i.n));
+try{REC=JSON.parse(localStorage.getItem('sc.rec'))||null;if(REC&&(REC.list||[]).some(r=>r.ing.length&&!('nm' in r.ing[0])))REC=null}catch(e){}
 const recMeal=()=>{const h=new Date().getHours();return h<11?'f':h<15?'m':h<21?'a':'s'};
 const recMealN={f:'Frühstück',m:'Mittagessen',a:'Abendessen',s:'Snack'};
 function trainedToday(){return S.sessions.some(s=>iso(s.date)===today()&&s.ex&&s.ex.length)}
@@ -28,7 +30,7 @@ const recNum=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));retur
 function recTextNut(t){t=String(t||'');const k=t.match(/kcal[^\d]*(?:\d+\s*\/\s*)?(\d+)/i),g=re=>{const m=t.match(re);return m?recNum(m[1]):0};
  if(!k||!/pro\s+(portion|person|stück)/i.test(t))return null;return{kCalories:+k[1],proteinContent:g(/(?:EW|Eiweiß|Protein)\s*:?\s*([\d.,]+)/i),fatContent:g(/\bF(?:ett)?\s*:\s*([\d.,]+)/i),carbohydrateContent:g(/\bKH\s*:?\s*([\d.,]+)/i)}}
 function recCompact(r){const tn=recTextNut(r.instructions),n0=r.nutrition||{},part=n0.status==='partial',n=tn&&tn.proteinContent?tn:part?{}:n0,serv=recNum(r.servings)||1,ing=[];let gsum=0;
- for(const g of r.ingredientGroups||[])for(const i of g.ingredients||[]){const a=recNum(i.amount),u=String(i.unit||'');ing.push({n:String(i.name||'')+(i.usageInfo?' '+i.usageInfo:''),a,u});if(/^(g|ml)$/i.test(u))gsum+=a;else if(/^kg|^l$/i.test(u))gsum+=a*1000}
+ for(const g of r.ingredientGroups||[])for(const i of g.ingredients||[]){const a=recNum(i.amount),u=String(i.unit||'');ing.push({n:String(i.name||'')+(i.usageInfo?' '+i.usageInfo:''),nm:String(i.name||''),a,u});if(/^(g|ml)$/i.test(u))gsum+=a;else if(/^kg|^l$/i.test(u))gsum+=a*1000}
  const steps=String(r.instructions||'').split(/\n\s*\n|\r\n\r\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x&&!/^pro\s+(portion|person|stück)\s*:/i.test(x));
  const img=r.previewImageUrlTemplate?String(r.previewImageUrlTemplate).replace('<format>','crop-480x320'):'';
  return{id:String(r.id),t:String(r.title||'Rezept'),url:r.siteUrl||('https://www.chefkoch.de/rezepte/'+r.id),img,r:recNum((r.rating||{}).rating),v:recNum((r.rating||{}).numVotes),
@@ -45,7 +47,7 @@ async function recLoad(force){if(recBusy||!HA.url||!HA.token)return;const d=toda
   /* Streng: aktive Zeit ≤ 30 min (Backofen-Zeit zählt nicht), gesamt ≤ 60, ≤ 14 Zutaten, genug Eiweiß. Locker als Rückfall, damit nie „nichts“ kommt. */
   const pMin=meal==='f'||meal==='s'?12:18,loose=[];
   for(const c of cand.slice(0,10)){let r;try{r=recCompact(await recCall('sport_cockpit_rezept',{id:c.id}))}catch(e){continue}
-   if(!r.p||!r.kcal)continue;if(veg&&r.ing.some(i=>REC_MEAT.test(i.n))||veg&&REC_MEAT.test(r.t))continue;r.q=c.q;r.fav=fav.some(w=>c.q.startsWith(w));
+   if(!r.p||!r.kcal)continue;if(veg&&recMeat(r))continue;r.q=c.q;r.fav=fav.some(w=>c.q.startsWith(w));
    const act=r.prep||r.min;if(r.p>=pMin&&act<=30&&r.min<=60&&r.ing.length<=14&&!(left>300&&r.kcal>left+150))list.push(r);else if(r.p>=8&&act<=45)loose.push(r)}
   if(!list.length)list.push(...loose.sort((a,b)=>b.p/b.kcal-a.p/a.kcal).slice(0,3));
   list.sort((a,b)=>(b.p/b.kcal*1000+b.r*3+(b.fav?8:0))-(a.p/a.kcal*1000+a.r*3+(a.fav?8:0)));
@@ -86,7 +88,7 @@ function recRender(){const r=recOpen;if(!r){recEl.classList.remove('on');recEl.i
  recEl.innerHTML=`<header class="gh"><button class="gx" data-rec="close" aria-label="Schließen">✕</button><div><b>${esc(r.t)}</b><span>Chefkoch · ${r.prep?r.prep+' min Arbeit'+(r.min>r.prep?', gesamt '+r.min+' min':'')+' · ':r.min?'ca. '+r.min+' min · ':''}Bildschirm bleibt an</span></div></header>
  <section class="recb">${r.img?`<img src="${esc(r.img)}" alt="" referrerpolicy="no-referrer">`:''}
  <div class="rkpi r4"><span><b>${r.p} g</b>Eiweiß</span><span><b>${fmt(r.kcal)}</b>kcal</span><span><b>${r.c} g</b>Kohlenh.</span><span><b>${r.f} g</b>Fett</span></div>
- <p class="rnote">pro Teller, Nährwerte laut Chefkoch · ${REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n))?'mit Fleisch/Fisch':'ohne Fleisch'}${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)} (${fmt(r.v)} Bewertungen)`:''}${recMild(r)?' · nicht scharf, auch für Kinder':''}</p>
+ <p class="rnote">pro Teller, Nährwerte laut Chefkoch · ${recMeat(r)?'mit Fleisch/Fisch':'ohne Fleisch'}${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)} (${fmt(r.v)} Bewertungen)`:''}${recMild(r)?' · nicht scharf, auch für Kinder':''}</p>
  <h3>Ich koche für</h3><div class="rserv rpor">${[1,2,3,4].map(n=>`<button data-rec="serv" data-v="${n}" aria-pressed="${sv===n}">${n}</button>`).join('')}<em>${sv===1?'Person':'Personen'}</em></div>
  ${sv>1?`<p class="rnote">Eingetragen wird nur dein Teller.${pn?` Isst ${esc(pn)} mit, kannst du es unten für ${esc(pn)} vormerken.`:''}</p>`:''}
  <h3>Zutaten <span>für ${sv} ${sv===1?'Person':'Personen'}</span></h3>
@@ -141,22 +143,22 @@ const REC_TREND=[
 const recWeekNo=()=>Math.floor((wk(Date.now())/864e5+4)/7);
 const recTrend=()=>REC_TREND[recWeekNo()%REC_TREND.length];
 let RT=null,rtBusy=false,rhOn=false,rhQ='',rhF={t:0,p:0,v:0,k:0},rhRes=null,rhBusy=false,rhMap={};
-try{RT=JSON.parse(localStorage.getItem('sc.rect'))||null}catch(e){}
+try{RT=JSON.parse(localStorage.getItem('sc.rect'))||null;if(RT&&RT.v!==2)RT=null}catch(e){}
 /* Kandidaten suchen, Details parallel holen, nur mit Nährwerten */
 async function recFind(q,n){const res=await recCall('sport_cockpit_rezepte',{q,limit:16}),seen=new Set(),bake=REC_BAKE.test(q),c=[];
- for(const x of (res.results||[])){const r=x.recipe||x;if(!r||!r.id||seen.has(r.id)||(!bake&&REC_BAKE.test(r.title||'')))continue;seen.add(r.id);c.push({id:r.id,s:recNum((r.rating||{}).rating)*Math.log10(10+recNum((r.rating||{}).numVotes))})}
- c.sort((a,b)=>b.s-a.s);const L=await Promise.all(c.slice(0,n).map(x=>recCall('sport_cockpit_rezept',{id:x.id}).then(recCompact).catch(()=>null)));return L.filter(r=>r&&r.p&&r.kcal)}
-async function recTrendLoad(force){const t=recTrend(),w=recWeekNo();if(rtBusy||!HA.url||!HA.token)return;if(!force&&RT&&RT.w===w&&RT.q===t.q&&RT.r)return;rtBusy=true;rhRender();
- try{const L=(await recFind(t.q,5)).filter(r=>(r.prep||r.min||30)<=45);L.sort((a,b)=>(b.p/b.kcal*1000+b.r*3)-(a.p/a.kcal*1000+a.r*3));RT={w,q:t.q,r:L[0]||null,err:L.length?'':'nichts'}}
+ for(const x of (res.results||[])){const r=x.recipe||x;if(!r||!r.id||seen.has(r.id)||(!bake&&REC_BAKE.test(r.title||'')))continue;seen.add(r.id);c.push({id:r.id,img:r.previewImageUrlTemplate?String(r.previewImageUrlTemplate).replace('<format>','crop-480x320'):'',s:recNum((r.rating||{}).rating)*Math.log10(10+recNum((r.rating||{}).numVotes))})}
+ c.sort((a,b)=>b.s-a.s);const L=await Promise.all(c.slice(0,n).map(x=>recCall('sport_cockpit_rezept',{id:x.id}).then(recCompact).then(r=>{if(!r.img)r.img=x.img;return r}).catch(()=>null)));return L.filter(r=>r&&r.p&&r.kcal)}
+async function recTrendLoad(force){const t=recTrend(),w=recWeekNo();if(rtBusy||!HA.url||!HA.token)return;if(!force&&RT&&RT.v===2&&RT.w===w&&RT.q===t.q&&RT.r)return;rtBusy=true;rhRender();
+ try{const L=(await recFind(t.q,5)).filter(r=>(r.prep||r.min||30)<=45);L.sort((a,b)=>(b.p/b.kcal*1000+b.r*3+(b.img?20:0))-(a.p/a.kcal*1000+a.r*3+(a.img?20:0)));RT={v:2,w,q:t.q,r:L[0]||null,err:L.length?'':'nichts'}}
  catch(e){RT={w,q:t.q,r:null,err:String(e.message||e)}}rtBusy=false;try{localStorage.setItem('sc.rect',JSON.stringify(RT))}catch(e){}rhRender()}
 async function recSearch(){const q=rhQ.trim();if(!q||rhBusy)return;rhBusy=true;rhRes=null;rhRender();
  try{rhRes=await recFind(q,8)}catch(e){rhRes={err:String(e.message||e)}}rhBusy=false;rhRender()}
-const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=25)&&(!rhF.k||recMild(r))&&(!rhF.v||!(REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n)))));
+const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=25)&&(!rhF.k||recMild(r))&&(!rhF.v||!recMeat(r)));
 /* Eine Zeile mit Bild, Zahlen und ob es heute passt */
 function rhItem(r,full){rhMap[r.id]=r;const {need,left}=recLeft(),ok=!left||r.kcal<=left;
  return `<div class="rhit">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(r.t)}</b>
  <span>${r.p} g Eiweiß · ${fmt(r.kcal)} kcal · ${r.prep||r.min||'–'} min Arbeit${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)}`:''}</span>
- <span>${recMild(r)?'auch für Kinder':'<b class="rhot">scharf</b>'} · ${REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n))?'mit Fleisch/Fisch':'ohne Fleisch'}</span>
+ <span>${recMild(r)?'auch für Kinder':'<b class="rhot">scharf</b>'} · ${recMeat(r)?'mit Fleisch/Fisch':'ohne Fleisch'}</span>
  ${full?`<small class="${ok?'ok':''}">${ok?`Passt heute${left!=null&&left?` · danach noch ${fmt(Math.max(0,left-r.kcal))} kcal frei (Tagesziel ${fmt(dayScore(today()).g.kcal)})`:''}`:`Über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}</small>`:''}
  <div class="rhb"><button class="${full?'primary':''}" data-rh="open" data-id="${esc(r.id)}">So geht's</button>${full?`<button data-rh="quick" data-id="${esc(r.id)}">1 Teller eintragen</button>`:''}</div></div></div>`}
 const rhEl=(()=>{const d=document.createElement('div');d.id='rhub';d.className='recv rhub';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Rezepte');document.body.appendChild(d);return d})();

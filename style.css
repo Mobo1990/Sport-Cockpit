@@ -1238,3 +1238,4 @@ details.fopreg summary{list-style:none}details.fopreg summary::-webkit-details-m
 .fo .foopt{flex-wrap:nowrap}.fo .foopt .foprg{padding-left:12px;padding-right:12px;white-space:nowrap}
 .fopole{margin-bottom:10px}.rhit .rhot{font:600 13px var(--fb,inherit);color:#b3321a}
 details.fopreg summary{font-size:15px}
+.recb .rhit img{width:96px;height:96px;margin:0;aspect-ratio:1;flex:none;border-radius:12px}

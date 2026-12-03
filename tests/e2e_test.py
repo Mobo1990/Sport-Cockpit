@@ -675,6 +675,10 @@ try:
         nv = pg.locator("#rhub .rhf ~ .rhit").count(); nf = "Filter lockern" in pg.text_content("#rhub")
         pg.click("#rhub [data-rh=flt][data-v=v]"); pg.wait_for_timeout(100)
         check(n == 2 and nv == 0 and nf and "calls" and "Sahnetorte" not in pg.text_content("#rhub"), "Rezept suchen: Treffer mit Nährwerten, Torte raus, Filter 'ohne Fleisch' (" + str(n) + "," + str(nv) + ")")
+        r = pg.evaluate("""(()=>{const c=x=>recCompact({id:1,title:x.t,servings:2,nutrition:{kCalories:400,proteinContent:20},ingredientGroups:[{ingredients:x.i.map(([name,usageInfo])=>({name,usageInfo,amount:1,unit:''}))}],instructions:'x'});
+          const a=c({t:'Rote Linsen-Curry',i:[['Linsen',''],['Zwiebel','gehackt'],['Gemüsebrühe','']]}),b=c({t:'Curry',i:[['Hähnchenbrustfilet',''],['Reis','']]}),d=c({t:'Pasta',i:[['Rinderhackfleisch','']]});
+          const w=[...document.querySelectorAll('#rhub .rhit img')].every(i=>i.getBoundingClientRect().width<=100);return [recMeat(a),recMeat(b),recMeat(d),w].join(',')})()""")
+        check(r == "false,true,true,true", "Rezepte: 'gehackt' ist kein Fleisch, Hähnchen/Rinderhack schon; Bilder sitzen neben dem Text (" + r + ")")
         pg.click("#rhub .rhf ~ .rhit [data-rh=open] >> nth=0"); pg.wait_for_timeout(150)
         okv = pg.is_visible(".recv.on:not(.rhub) .rsteps")
         pg.click("#recv [data-rec=close]"); pg.wait_for_timeout(100)
