@@ -687,6 +687,8 @@ try:
         added = pg.evaluate("ND(today()).items.length") == i0 + 1
         pg.click("#rhub [data-rh=close]"); pg.wait_for_timeout(100)
         check(okv and added and not pg.is_visible("#rhub.on"), "Rezepte-Seite: Kochmodus öffnet darüber, '1 Teller eintragen', schließen")
+        r = pg.evaluate("(()=>{const n=recCall.calls;RT.r.img='icons/icon-192.png';view='home';render();const i=document.querySelector('.rhubc img');return !!i&&i.getBoundingClientRect().width<=70&&RT.v===2})()")
+        check(r, "Startseite: Rezepte-Zeile zeigt das Foto des Trend-Rezepts (klein, links)")
         pg.evaluate("(()=>{ND(today()).items=ND(today()).items.filter(i=>!i.rid);recJust=null;persist();render()})()")
         print("Beckenboden + Pole-Kraft")
         r = pg.evaluate("""(()=>{const P={...S.prof},out=[],d=today();S.prof.preg='';S.prof.wlv='a';const ma=WO.becken.min;S.prof.wlv='f';const mf=WO.becken.min;

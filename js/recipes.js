@@ -150,7 +150,7 @@ async function recFind(q,n){const res=await recCall('sport_cockpit_rezepte',{q,l
  c.sort((a,b)=>b.s-a.s);const L=await Promise.all(c.slice(0,n).map(x=>recCall('sport_cockpit_rezept',{id:x.id}).then(recCompact).then(r=>{if(!r.img)r.img=x.img;return r}).catch(()=>null)));return L.filter(r=>r&&r.p&&r.kcal)}
 async function recTrendLoad(force){const t=recTrend(),w=recWeekNo();if(rtBusy||!HA.url||!HA.token)return;if(!force&&RT&&RT.v===2&&RT.w===w&&RT.q===t.q&&RT.r)return;rtBusy=true;rhRender();
  try{const L=(await recFind(t.q,5)).filter(r=>(r.prep||r.min||30)<=45);L.sort((a,b)=>(b.p/b.kcal*1000+b.r*3+(b.img?20:0))-(a.p/a.kcal*1000+a.r*3+(a.img?20:0)));RT={v:2,w,q:t.q,r:L[0]||null,err:L.length?'':'nichts'}}
- catch(e){RT={w,q:t.q,r:null,err:String(e.message||e)}}rtBusy=false;try{localStorage.setItem('sc.rect',JSON.stringify(RT))}catch(e){}rhRender()}
+ catch(e){RT={w,q:t.q,r:null,err:String(e.message||e)}}rtBusy=false;try{localStorage.setItem('sc.rect',JSON.stringify(RT))}catch(e){}rhRender();if(view==='home'&&!sheet&&!rhOn)render()}
 async function recSearch(){const q=rhQ.trim();if(!q||rhBusy)return;rhBusy=true;rhRes=null;rhRender();
  try{rhRes=await recFind(q,8)}catch(e){rhRes={err:String(e.message||e)}}rhBusy=false;rhRender()}
 const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=25)&&(!rhF.k||recMild(r))&&(!rhF.v||!recMeat(r)));
@@ -175,7 +175,9 @@ function rhRender(){if(!rhOn){rhEl.classList.remove('on');rhEl.innerHTML='';retu
  ${rhBusy?'<p class="rnote">Suche bei Chefkoch …</p>':rhRes&&rhRes.err?'<p class="rnote">Suche gerade nicht erreichbar.</p>':res?res.length?res.map(x=>rhItem(x,1)).join(''):`<p class="rnote">Nichts gefunden${rhRes.length?' – Filter lockern?':''}.</p>`:''}
  </section>`;if(q0){const i=$('rhQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 function rhOpen(){rhOn=true;rhRender();if(HA.url&&HA.token){recLoad();recTrendLoad()}}
-const recHubHtml=()=>`<button class="rhubc" data-rh="hub"><div><b>Rezepte</b><small>Trend der Woche: ${esc(recTrend().n)} · Suche</small></div><em aria-hidden="true">›</em></button>`;
+/* Zeile auf der Startseite: Foto des Trend-Rezepts (einmal pro Woche geladen und gespeichert) */
+function recHubHtml(){const t=recTrend(),ha=HA.url&&HA.token,fresh=RT&&RT.v===2&&RT.w===recWeekNo()&&RT.q===t.q;if(ha&&!fresh&&!rtBusy)setTimeout(()=>recTrendLoad(),0);
+ const img=fresh&&RT.r&&RT.r.img;return `<button class="rhubc" data-rh="hub">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>Rezepte</b><small>Trend der Woche: ${esc(t.n)} · Suche</small></div><em aria-hidden="true">›</em></button>`}
 document.addEventListener('submit',ev=>{if(!ev.target.closest('[data-rh-form]'))return;ev.preventDefault();const i=$('rhQ');rhQ=i?i.value:'';if(i)i.blur();recSearch()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rh]');if(!b)return;const a=b.dataset.rh,r=rhMap[b.dataset.id];
  if(a==='hub')rhOpen();else if(a==='close'){rhOn=false;rhRender()}
