@@ -667,7 +667,7 @@ try:
         try: pg.wait_for_selector("#rhub .rtr + .rhit", timeout=8000); ok = True
         except Exception: ok = False
         t = pg.text_content("#rhub") if ok else ""
-        check(ok and "Für dein" in t and "Trend der Woche" in t and "g Eiweiß" in pg.text_content("#rhub .rtr + .rhit") and ("Passt in dein Ziel" in t or "halber Teller" in t), "Rezepte-Seite: Vorschlag für die Mahlzeit, Trend mit Eiweiß/kcal und ob es heute passt")
+        check(ok and "Für dein" in t and "Trend der Woche" in t and "g Eiweiß" in pg.text_content("#rhub .rtr + .rhit") and ("Passt heute" in t or "halber Teller" in t) and ("für Kinder" in t or "scharf" in t), "Rezepte-Seite: Vorschlag für die Mahlzeit, Trend mit Eiweiß/kcal und ob es heute passt")
         pg.fill("#rhQ", "Lachs"); pg.press("#rhQ", "Enter")
         try: pg.wait_for_function("document.querySelectorAll('#rhub .rhf ~ .rhit').length>=2", timeout=8000); n = pg.locator("#rhub .rhf ~ .rhit").count()
         except Exception: n = 0
