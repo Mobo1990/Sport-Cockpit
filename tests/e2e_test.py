@@ -196,7 +196,7 @@ try:
         check(pg.evaluate("['squat','ausfall','presse','strecker'].every(id=>guideOf({id,v:CAT[id].v[0]}).k)"), "Gym-Übungen mit Knie-Belastung: Hinweis zum Knie schonen")
         print("Kurz-Workout")
         pg.evaluate("window.__wk=weekly;weekly=()=>({...__wk(),k:'s'});render()")
-        check(pg.locator("#view .woq .wopick [data-wo]").count() == 3 and pg.evaluate("!!(document.querySelector('.woq').compareDocumentPosition(document.querySelector('.weekbox'))&4)"), "Kurz-Workouts immer auf der Startseite, über den Challenges der Woche")
+        check(pg.locator("#view .woq .wopick [data-wo]").count() == 4 and pg.evaluate("!!(document.querySelector('.woq').compareDocumentPosition(document.querySelector('.weekbox'))&4)"), "Kurz-Workouts immer auf der Startseite, über den Challenges der Woche")
         pg.evaluate("weekly=__wk;render()")
         pg.evaluate("woStart('core','wo_core')"); pg.wait_for_timeout(200)
         check(pg.is_visible("#wo.on") and "Gleich" in pg.text_content(".won"), "Workout-Timer startet mit Vorbereitung")
@@ -563,7 +563,7 @@ try:
         check(pg.evaluate("myWeekStats().s") >= 1, "Wochenwerte zählen das Training von heute")
         o0 = pg.evaluate("myWeekStats().o")
         pg.evaluate("void(window.__wk=weekly, weekly=()=>({k:'o',g:3,t:'3 Kurz-Workouts',u:'Workouts',s:'Test'}), render())"); pg.wait_for_timeout(150)
-        check(pg.locator(".wopick [data-wo]").count() == 3 and "Mobility" in pg.text_content(".wopick"), "Wochen-Challenge Kurz-Workouts: Core, Zirkel, Mobility direkt startbar")
+        check(pg.locator(".wopick [data-wo]").count() == 4 and "Mobility" in pg.text_content(".wopick") and "Beckenboden" in pg.text_content(".wopick"), "Wochen-Challenge Kurz-Workouts: Core, Zirkel, Mobility, Beckenboden direkt startbar")
         r = pg.evaluate("""(()=>{const c=CH.find(x=>x.id==='mob10'),ok=WO.mobil10.vars.every(v=>{const t=woGaps('mobil10',v.steps).reduce((a,x)=>a+x[1],0);return t>=540&&t<=660}),miss=WO.mobil10.vars.flatMap(v=>v.steps).filter(x=>!moveFor(x[0])).map(x=>x[0]);return [c&&c.w,ok,miss.join('/')||'ok'].join(',')})()""")
         check(r == "mobil10,true,ok", "Challenge '10 Minuten Mobility' startet ein geführtes 10-Minuten-Workout, jede Übung mit Strichmännchen (" + r + ")")
         wk_k = pg.evaluate("document.querySelector('.wopick [data-wo]:not(.ok)').dataset.wo")
@@ -659,6 +659,45 @@ try:
         check(tim == "12,8" and "läuft: 11:5" in pg.text_content(".recv .rtim[data-m='12']"), "Zubereitung: Zeiten aus dem Text als Timer (" + tim + ")")
         pg.click(".recv [data-rec=close]")
         pg.evaluate("""(()=>{S.sessions=S.sessions.filter(s=>s.id!=='s_rec');ND(today()).items=ND(today()).items.filter(i=>!i.rid);recJust=null;persist();render()})()""")
+        print("Rezepte jederzeit + Trend der Woche")
+        pg.evaluate("view='home';render()"); pg.wait_for_timeout(150)
+        tn = pg.evaluate("recTrend().n")
+        check(pg.is_visible(".rhubc") and tn in pg.text_content(".rhubc") and pg.locator(".rhubc").count() == 1, "Startseite: eine Zeile 'Rezepte' ganz unten mit Trend der Woche (" + tn + ")")
+        pg.evaluate("RT=null;localStorage.removeItem('sc.rect')"); pg.click(".rhubc"); pg.wait_for_timeout(200)
+        try: pg.wait_for_selector("#rhub .rtr + .rhit", timeout=8000); ok = True
+        except Exception: ok = False
+        t = pg.text_content("#rhub") if ok else ""
+        check(ok and "Für dein" in t and "Trend der Woche" in t and "g Eiweiß" in pg.text_content("#rhub .rtr + .rhit") and ("Passt in dein Ziel" in t or "halber Teller" in t), "Rezepte-Seite: Vorschlag für die Mahlzeit, Trend mit Eiweiß/kcal und ob es heute passt")
+        pg.fill("#rhQ", "Lachs"); pg.press("#rhQ", "Enter")
+        try: pg.wait_for_function("document.querySelectorAll('#rhub .rhf ~ .rhit').length>=2", timeout=8000); n = pg.locator("#rhub .rhf ~ .rhit").count()
+        except Exception: n = 0
+        pg.click("#rhub [data-rh=flt][data-v=v]"); pg.wait_for_timeout(100)
+        nv = pg.locator("#rhub .rhf ~ .rhit").count(); nf = "Filter lockern" in pg.text_content("#rhub")
+        pg.click("#rhub [data-rh=flt][data-v=v]"); pg.wait_for_timeout(100)
+        check(n == 2 and nv == 0 and nf and "calls" and "Sahnetorte" not in pg.text_content("#rhub"), "Rezept suchen: Treffer mit Nährwerten, Torte raus, Filter 'ohne Fleisch' (" + str(n) + "," + str(nv) + ")")
+        pg.click("#rhub .rhf ~ .rhit [data-rh=open] >> nth=0"); pg.wait_for_timeout(150)
+        okv = pg.is_visible(".recv.on:not(.rhub) .rsteps")
+        pg.click("#recv [data-rec=close]"); pg.wait_for_timeout(100)
+        i0 = pg.evaluate("ND(today()).items.length")
+        pg.click("#rhub .rtr + .rhit [data-rh=quick]"); pg.wait_for_timeout(200)
+        added = pg.evaluate("ND(today()).items.length") == i0 + 1
+        pg.click("#rhub [data-rh=close]"); pg.wait_for_timeout(100)
+        check(okv and added and not pg.is_visible("#rhub.on"), "Rezepte-Seite: Kochmodus öffnet darüber, '1 Teller eintragen', schließen")
+        pg.evaluate("(()=>{ND(today()).items=ND(today()).items.filter(i=>!i.rid);recJust=null;persist();render()})()")
+        print("Beckenboden + Pole-Kraft")
+        r = pg.evaluate("""(()=>{const P={...S.prof},out=[],d=today();S.prof.preg='';S.prof.wlv='a';const ma=WO.becken.min;S.prof.wlv='f';const mf=WO.becken.min;
+          out.push(ma>=3&&ma<=5&&mf>=5&&mf<=7&&WO.becken.steps.every(s=>s[0]==='Pause'||!!moveFor(s[0]))&&WO.becken.steps.some(s=>s[0]==='Beckenboden in Seitenlage'&&s[1]===10));
+          view='home';render();const L=[...document.querySelectorAll('.wopick [data-wo]')].map(b=>b.dataset.wo);out.push(L.length===4&&L[3]==='becken');
+          S.prof.preg='1';render();out.push(document.querySelector('.wopick [data-wo]').dataset.wo==='becken');
+          ND(d).ch=(ND(d).ch||[]).filter(x=>x!=='wo_becken');woStart('becken','wo_becken');out.push(/Hebamme/.test(woEl.textContent)&&!woSteps().some(s=>/Rückenlage/.test(s[0])));
+          wo.i=2;woRender();out.push(/Sitzen · Anspannen 1 von 5/.test(woEl.textContent));wo.i=3;woRender();out.push(/Loslassen/.test(woEl.querySelector('.won').textContent));
+          cheerEl.classList.remove('on');cheerBig=false;woFinish();out.push(ND(d).ch.includes('wo_becken')&&!cheerBig);woClose();
+          S.prof.heq={};S.prof.preg='';render();out.push(!document.querySelector('.fopole')&&!!document.querySelector('[data-fo-set=pole]'));
+          document.querySelector('[data-fo-set=pole]').click();out.push(!!document.querySelector('.fopole[data-fo=pole]')&&S.prof.heq.pole===1&&document.querySelectorAll('.fo .fol [data-fo]').length===5);
+          out.push(['a','f'].every(lv=>['10','20'].every(l=>{S.prof.wlv=lv;S.prof.flen=l;const m=foBuild('pole').min;return l==='10'?m>=9&&m<=12:m>=19&&m<=22}))&&WO.fo_pole.steps.every(s=>s[0]==='Pause'||!!moveFor(s[0])));
+          S.prof.wlv='f';S.prof.flen='20';S.prof.preg='1';foStart('pole');const pn=woSteps().map(x=>x[0]);out.push(!pn.some(x=>/einbeinig/.test(x))&&/Füße bleiben immer am Boden/.test(woEl.textContent)&&/Pole-Stange/.test(woEl.textContent));woClose();
+          S.prof={...P};persist();render();return out.join(',')})()""")
+        check(r == ",".join(["true"]*11), "Beckenboden (4–6 min, Tipp im Schwanger-Modus, ruhiger Abschluss, zählt als Kurz-Workout) und Pole-Kraft (nur mit Pole-Stange, 10/20 min, sicher im Schwanger-Modus) (" + r + ")")
         print("Rückblick & Coach")
         pg.click(".nav >> text=Mehr"); pg.click("text=Rückblick"); pg.wait_for_timeout(200)
         check(pg.is_visible(".rvgrid"), "Rückblick zeigt Kennzahlen")

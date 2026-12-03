@@ -751,7 +751,7 @@ html.gym-open,html.gym-open body{overflow:hidden;overscroll-behavior:none}
 .rwwho{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:#6b6470;font-weight:600}.rwwho .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .rwacc .rwduo .ava{display:grid;place-items:center;font-size:22px;letter-spacing:0;text-transform:none;color:inherit}
 .rwacc .rwwho span{display:inline;font-size:13px;text-transform:none;letter-spacing:0;color:#6b6470}
-.wopick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.wopick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 .wopick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:8px 10px;border-radius:14px;border:0;background:#fff;box-shadow:var(--sh);text-align:left}
 .wopick button b{font:800 17px var(--fh)}.wopick button small{font-size:11px;color:var(--mute)}
 .wopick button.ok{background:#dfe9e2}.wopick button.ok small{color:var(--ink)}
@@ -1219,3 +1219,18 @@ details.fopreg summary{cursor:pointer;color:var(--ink);font-weight:600}
 
 .fol button em{font-style:normal;font-size:12.5px;font-weight:600;color:#2e7d4f}
 details.fopreg summary{list-style:none}details.fopreg summary::-webkit-details-marker{display:none}details.fopreg summary u{font-weight:500;color:var(--mute)}
+
+/* Rezepte jederzeit + Pole */
+.rhubc{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:var(--s1);box-shadow:var(--sh);text-align:left;color:var(--ink)}
+.rhubc div{flex:1;display:flex;flex-direction:column;gap:2px}.rhubc b{font:800 20px var(--fh)}.rhubc small{font-size:13px;color:var(--mute)}.rhubc em{font-style:normal;font-size:24px;color:var(--acc)}
+.rhub{z-index:65}.rhub .recb h3{margin-top:22px}
+.rhit{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border-radius:16px;box-shadow:var(--sh);padding:10px;margin:8px 0}
+.rhit img{width:88px;height:88px;object-fit:cover;border-radius:12px;flex:none;background:var(--s2)}
+.rhit>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rhit b{font:700 18px var(--fh);line-height:1.15}.rhit span{font-size:13px;color:var(--mute)}
+.rhit small{font-size:13px;color:#b3321a}.rhit small.ok{color:#2e7d4f}.rhb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.rhb button{min-height:40px;padding:6px 12px;font-size:14px}
+.rtr{background:var(--s2);border-radius:14px;padding:10px 12px}.rtr b{font:800 20px var(--fh)}.rtr p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.rhs{display:flex;gap:8px}.rhs input{flex:1;min-height:48px;font-size:17px;padding:0 14px;border-radius:14px;border:1px solid var(--s2);background:#fff}.rhs button{min-height:48px}
+.rhf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.rhf button{min-height:38px;padding:4px 12px;border-radius:999px;font-size:14px}.rhf button[aria-pressed=true]{background:var(--ink);color:#fff}
+.fopole{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:8px 0 0;padding:10px 16px;border:2px solid var(--ink);border-radius:16px;background:#fff;text-align:left;color:var(--ink)}
+.fopole b{font:800 19px var(--fh)}.fopole small{font-size:13px;color:var(--mute)}.fopole.ok small{color:#2e7d4f}
+.wodone.calm{color:var(--ink);font-size:44px}

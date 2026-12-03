@@ -147,11 +147,11 @@ function foSteps(a,lv,len){const P=FO[a],[w,r]=FO_T[lv],ex=P[lv].slice(0,len===2
  for(let rn=1;rn<=5;rn++)for(let w2=w-15;w2<=w+20;w2+=5){const t=tot(foMake(P,ex,w2,r,rn));if(t>T+30)continue;const sc=Math.abs(t-T)+Math.abs(w2-w)*1.5;if(!best||sc<best.sc)best={sc,rn,w2}}
  if(!best)best={rn:1,w2:w-10};return foMake(P,ex,best.w2,r,best.rn)}
 const stepSec=st=>st.reduce((t,x)=>t+x[1],0);
-function foBuild(a){const lv=woLv(),len=foLen(),st=foSteps(a,lv,len);WO['fo_'+a]={n:FO[a].n+' · '+(lv==='f'?'Fortgeschritten':'Anfänger'),min:Math.round(woGaps('fo_'+a,st).reduce((t,x)=>t+x[1],0)/60),steps:st,fo:{a,lv,len}};return WO['fo_'+a]}
+function foBuild(a){const lv=woLv(),len=foLen(),st=foSteps(a,lv,len);WO['fo_'+a]={n:FO[a].n+' · '+(lv==='f'?'Fortgeschritten':'Anfänger'),min:Math.round(woGaps('fo_'+a,st).reduce((t,x)=>t+x[1],0)/60),steps:st,fo:{a,lv,len},note:a==='pole'?'Stange fest montiert? Hände trocken, Handgelenke vorher kreisen. Füße bleiben immer am Boden.':''};return WO['fo_'+a]}
 function foStart(a){if(!FO[a])return;foBuild(a);woStart('fo_'+a,foLen()===10?'wo_fo':null)}
 /* Was brauche ich? (aus den Anleitungen) */
 function woNeed(st){const t=st.map(x=>x[0]+' '+(x[2]||'')).join(' '),n=['Matte'];
- [[/Rucksack/,'Rucksack'],[/Flasche/,'2 volle Wasserflaschen'],[/Sofa/,'Sofa'],[/Stuhl/,'fester Stuhl'],[/Wand/,'freie Wand'],[/Stufe/,'Treppenstufe'],[/Handtuch/,'Handtuch'],[/Band/,'Band']].forEach(([r,l])=>{if(r.test(t))n.push(l)});return n.join(', ')}
+ [[/Rucksack/,'Rucksack'],[/Flasche/,'2 volle Wasserflaschen'],[/Sofa/,'Sofa'],[/Stuhl/,'fester Stuhl'],[/Wand/,'freie Wand'],[/Stufe/,'Treppenstufe'],[/Handtuch/,'Handtuch'],[/Band/,'Band'],[/Stange/,'Pole-Stange']].forEach(([r,l])=>{if(r.test(t))n.push(l)});return n.join(', ')}
 /* Diese Woche trainierte Bereiche */
 const foWeek=()=>{const m=new Map();(typeof weekDaysIso==='function'?weekDaysIso():[today()]).forEach(d=>((S.nut.days[d]||{}).fo||[]).forEach(a=>m.set(a,(m.get(a)||0)+1)));m.has=k=>(m.get(k)||0)>0;return m};
 const foSuggest=()=>{const w=foWeek();return FO_ORDER.find(a=>!w.has(a))||FO_ORDER.slice().sort((x,y)=>w.get(x)-w.get(y))[0]};
@@ -172,7 +172,7 @@ function foSaveReps(){const d=today(),dd=ND(d),r={...(dd.frep||{})},rec=[];docum
 /* Abschluss: Punkte, Wochenstand, was der Partner sieht */
 function foSumHtml(f){const w=foWeek(),hw=typeof homeWeek==='function'?homeWeek():null,pa=typeof sharePartner==='function'&&sharePartner();
  return `<div class="hwsum"><b class="cond">+${Math.max(0,wo.pts||0)}</b><span>Punkte · ${f.len===20?'zählt als Krafteinheit':'Kurz-Workout'}</span>
- ${hw?`<span>Wochenziel: ${hw.n} von ${hw.g} Krafteinheiten – ${hw.txt}</span>`:''}<span>Diese Woche: ${FO_ORDER.filter(a=>w.has(a)).map(a=>esc(FO[a].n)+' '+w.get(a)+'×').join(' · ')}</span>
+ ${hw?`<span>Wochenziel: ${hw.n} von ${hw.g} Krafteinheiten – ${hw.txt}</span>`:''}<span>Diese Woche: ${[...FO_ORDER,'pole'].filter(a=>w.has(a)).map(a=>esc(FO[a].n)+' '+w.get(a)+'×').join(' · ')}</span>
  ${f.len===20&&pa?`<span>${esc(pa)} sieht: „${esc(S.prof.name||'')} hat ${esc(FO[f.a].n)} trainiert“</span>`:''}</div>`}
 /* Startseite / Training-Tab */
 function foHtml(){const w=foWeek(),sug=foSuggest(),lv=woLv(),len=foLen(),kn=typeof kneeOn==='function'&&kneeOn();
@@ -182,13 +182,14 @@ function foHtml(){const w=foWeek(),sug=foSuggest(),lv=woLv(),len=foLen(),kn=type
  <button class="primary fogo" data-fo="${sug}"><b>${esc(FO[sug].n)} starten · ${len} min</b><small>${w.has(sug)?'am wenigsten trainiert':'diese Woche noch nicht dran'}</small></button>
  <div class="fol">${FO_ORDER.filter(a=>a!==sug).map(a=>`<button data-fo="${a}" class="${w.has(a)?'ok':''}"><b>${esc(FO[a].n)}</b><small>${esc(FO[a].w)}</small>${w.has(a)?`<em>diese Woche ${w.get(a)}×</em>`:''}</button>`).join('')}</div>
  <p class="wohint"><b>20 min</b> = Krafteinheit · <b>10 min</b> = +${WO_FREE} Punkte · jede Übung hat eine „Alternative“.</p>
- <div class="foopt"><button class="foprg" data-fo-set="knee" aria-pressed="${kn}">Knieschonend</button><button class="foprg" data-fo-set="preg" aria-pressed="${pregOn()}">Schwanger</button></div>
+ ${poleOn()?`<button class="fopole${w.has('pole')?' ok':''}" data-fo="pole"><b>Pole-Kraft · ${len} min</b><small>an deiner Pole-Stange · Rücken, Schultern, Griff${w.has('pole')?` · diese Woche ${w.get('pole')}×`:''}</small></button>`:''}
+ <div class="foopt"><button class="foprg" data-fo-set="knee" aria-pressed="${kn}">Knieschonend</button><button class="foprg" data-fo-set="preg" aria-pressed="${pregOn()}">Schwanger</button><button class="foprg" data-fo-set="pole" aria-pressed="${!!poleOn()}">Pole-Stange</button></div>
  ${pregOn()?'<details class="fopreg"><summary>Mit Hebamme oder Ärztin absprechen. Bei Schmerz sofort aufhören. <u>Mehr</u></summary>Angepasst: nichts flach auf Rücken oder Bauch, keine Crunches, keine Sprünge, Stütz erhöht, Stand mit Halt. Auch bei Schwindel oder Blutung sofort aufhören.</details>':''}
  ${!kn&&!pregOn()?'<p class="fopreg">Knieschonend: ohne tiefe Kniebeugen und Sprünge · Schwanger: ohne Rücken- und Bauchlage, ohne Crunches.</p>':kn?'<p class="fopreg">Knieschonend an: ohne tiefe Kniebeugen, Ausfallschritte und Sprünge.</p>':''}</section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo]');if(b){ev.stopPropagation();foStart(b.dataset.fo);return}
  const s=ev.target.closest('[data-fo-set]');if(!s)return;const k=s.dataset.foSet;S.prof=S.prof||{};
  if(k==='repopen'){foRepOpen=true;woRender();return}if(k==='saverep'){foSaveReps();return}
- if(k==='preg')S.prof.preg=pregOn()?'':'1';else if(k==='knee')S.prof.knee=S.prof.knee==='1'?'':'1';else S.prof[k]=s.dataset.v;S.metaT=Date.now();persist();
+ if(k==='pole'){S.prof.heq={...(S.prof.heq||{}),pole:poleOn()?0:1}}else if(k==='preg')S.prof.preg=pregOn()?'':'1';else if(k==='knee')S.prof.knee=S.prof.knee==='1'?'':'1';else S.prof[k]=s.dataset.v;S.metaT=Date.now();persist();
  if(wo&&!wo.done){if(k==='preg')wo.preg=pregOn();if(k==='wlv'){wo.lv=woLv();if(/^fo_/.test(wo.k))foBuild(wo.k.slice(3))}woRender()}else render()},true);
 
 /* Mobility: Varianten statt immer gleich; „Täglich neu“ oder eine feste Lieblingsvariante (S.prof.mv_<k>) */
@@ -216,3 +217,64 @@ WO.mobil10={n:'Mobility 10 min',min:10,vars:[
   ['Brustdehnung links',35,'Unterarm an die Wand.'],['Brustdehnung rechts',35,'Unterarm an die Wand.'],['Kindhaltung',50,'Arme weit nach vorn, ruhig atmen.']]}]};
 /* Variante heute: fest gewählt oder täglich neu (6 und 10 min am selben Tag verschieden) */
 function woVarIdx(k){const W=WO[k];if(!W||!W.vars)return 0;const f=S.prof&&S.prof['mv_'+k];if(f!==undefined&&f!==''&&W.vars[+f])return +f;return (Math.floor(Date.now()/864e5)+(k==='mobil10'?1:0))%W.vars.length}
+
+/* Beckenboden (5 min, ruhig): Anspannen und Loslassen in 4 Positionen + schnelles Anspannen. Recherche: NHS/Tommy's/HSE/Mayo –
+   bis 10 s halten, dazwischen loslassen, weiteratmen, Po und Bauch locker; Anfänger beginnen mit wenigen Sekunden.
+   Pole-Kraft: nur mit eingeschalteter Pole-Stange (S.prof.heq.pole), Füße bleiben am Boden, kein Hängen kopfüber. */
+{const M=MOVES,F=MV_FLOOR,POLE=x=>`${x},-10 ${x},122`,CH=[`66,92 96,92`,`70,92 70,121`,`92,92 92,121`,`68,92 68,56`],
+ SIT={head:[90,38],neck:[90,52],hip:[86,90],knee:[118,92],foot:[118,F],elbow:[100,72],hand:[96,84]},
+ FOUR={head:[148,84],neck:[136,90],hip:[86,90],elbow:[136,106],hand:[138,F],knee:[84,F],foot:[58,F]},
+ SIDE={head:[46,106],neck:[58,110],hip:[100,114],elbowL:[60,120],handL:[50,121],elbowR:[80,108],handR:[96,110],knee:[132,112],foot:[118,121]},
+ ST={head:[100,20],neck:[100,34],hip:[98,72],knee:[100,97],foot:[100,F],elbow:[104,54],hand:[100,68]},
+ BB='Beckenboden: innen nach oben ziehen – Po bleibt locker';
+ Object.assign(M,{
+ 'Bauchatmung':{dur:5,hold:true,props:CH,poses:[SIT,{...SIT,head:[90,36],neck:[90,50],hand:[100,84]}],feel:'Bauch wird beim Einatmen weit'},
+ 'Beckenboden im Sitzen':{dur:4,hold:true,props:CH,poses:[SIT,{...SIT,head:[90,35],neck:[90,49],hip:[86,88]}],feel:BB},
+ 'Schnell anspannen im Sitzen':{dur:1,props:CH,poses:[SIT,{...SIT,head:[90,35],neck:[90,49],hip:[86,88]}],feel:BB},
+ 'Beckenboden im Vierfüßler':{dur:4,hold:true,poses:[FOUR,{...FOUR,hip:[86,87],head:[148,86]}],feel:BB},
+ 'Beckenboden in Seitenlage':{dur:4,hold:true,poses:[SIDE,{...SIDE,hip:[100,112],head:[46,104]}],feel:BB},
+ 'Beckenboden im Stand':{dur:4,hold:true,poses:[ST,{...ST,head:[100,17],neck:[100,31],hip:[98,70]}],feel:BB},
+ 'Schnell anspannen im Stand':{dur:1,poses:[ST,{...ST,head:[100,17],neck:[100,31],hip:[98,70]}],feel:BB},
+ 'Schultern runter an der Stange':{dur:3,hold:true,props:[POLE(150)],poses:[{head:[128,30],neck:[126,42],hip:[118,80],knee:[120,100],foot:[124,F],elbow:[140,22],hand:[148,8]},
+  {head:[128,24],neck:[126,36],hip:[118,74],knee:[120,98],foot:[124,F],elbow:[140,20],hand:[148,8]}],feel:'Rücken unter den Schulterblättern'},
+ 'Knie heben an der Stange':{dur:2,props:[POLE(86)],poses:[{head:[100,22],neck:[97,36],hip:[94,72],knee:[96,97],foot:[96,F],elbow:[88,18],hand:[88,0]},
+  {head:[100,22],neck:[97,36],hip:[94,72],kneeL:[96,97],footL:[96,F],kneeR:[124,70],footR:[124,98],elbow:[88,18],hand:[88,0]}]},
+ 'Kniebeuge an der Stange':{dur:2.4,props:[POLE(150)],poses:[{head:[110,20],neck:[110,34],hip:[106,72],knee:[108,97],foot:[110,F],elbow:[128,50],hand:[148,54]},
+  {head:[118,50],neck:[114,62],hip:[88,96],knee:[120,98],foot:[110,F],elbow:[132,72],hand:[148,72]}]},
+ 'Kniebeuge einbeinig an der Stange':{dur:2.6,props:[POLE(162)],poses:[{head:[110,20],neck:[110,34],hip:[106,72],kneeL:[108,97],footL:[110,F],kneeR:[118,94],footR:[136,104],elbow:[134,50],hand:[160,54]},
+  {head:[118,50],neck:[114,62],hip:[90,98],kneeL:[120,98],footL:[110,F],kneeR:[124,104],footR:[148,104],elbow:[136,72],hand:[160,72]}]},
+ 'Stütz an der Stange':{dur:2.2,props:[POLE(150)],poses:[{head:[138,56],neck:[128,64],hip:[96,86],knee:[78,104],foot:[60,F],elbow:[138,66],hand:[148,62]},
+  {head:[142,52],neck:[134,62],hip:[100,86],knee:[80,104],foot:[60,F],elbow:[128,76],hand:[148,62]}]},
+ 'Beinschwung an der Stange':{...M['Bein nach hinten im Stand'],wall:undefined,props:[POLE(150)]}});
+ M['Rudern an der Stange, flach']={...M['Stangen-Rudern']}}
+const BB_POS=[['Sitzen','Beckenboden im Sitzen','Aufrecht sitzen. Anspannen, als ob du Wasser und Wind anhältst – nach innen oben ziehen. Weiteratmen.'],
+ ['Vierfüßler','Beckenboden im Vierfüßler','Rücken gerade. Anspannen, nach innen oben ziehen, Bauch locker, weiteratmen.'],
+ ['Seitenlage','Beckenboden in Seitenlage','Seitlich liegen, Kopf auf dem Arm. Anspannen und halten, ruhig weiteratmen.'],
+ ['Stand','Beckenboden im Stand','Aufrecht stehen. Anspannen und halten, Po bleibt locker.']];
+/* Anfänger: 5 s halten, Fortgeschritten: 10 s. Loslassen 5 s. Wird beim Abruf gebaut (Stufe aus dem Profil). */
+function bbSteps(){const h=woLv()==='f'?10:5,n=woLv()==='f'?[5,4,4,4]:[5,4,4,4],st=[['Bauchatmung',30,'Hand auf den Bauch. Tief einatmen, Bauch wird weit – langsam aus.']];
+ BB_POS.forEach(([p,name,hint],k)=>{for(let i=1;i<=n[k];i++){st.push([name,h,hint,{bb:p,n:i,of:n[k]}]);st.push(['Pause',5,'Loslassen'])}
+  if(k===0)st.push(['Schnell anspannen im Sitzen',20,'Kurz anspannen, sofort loslassen – im eigenen Takt, etwa 10-mal.',{bb:'Schnell'}],['Pause',10,'Loslassen'])});
+ st.push(['Schnell anspannen im Stand',20,'Kurz anspannen, sofort loslassen – etwa 10-mal.',{bb:'Schnell'}]);return st}
+Object.defineProperty(WO,'becken',{enumerable:true,configurable:true,get(){const st=bbSteps();return{n:'Beckenboden',min:Math.round(stepSec(st)/60),steps:st,calm:1,
+ note:'Ruhig weiteratmen, Po und Bauch locker. '+(woLv()==='f'?'10 s halten.':'5 s halten – später 10 s (Stufe Fortgeschritten).')+' Bei Schmerz, Druckgefühl oder nach der Geburt: erst mit Hebamme oder Ärztin abklären.'}}});
+{const hl=homeLabel;homeLabel=(k,c)=>k==='becken'&&c&&c[3]&&c[3].bb?(c[3].bb==='Schnell'?'Schnell anspannen':`${c[3].bb} · Anspannen ${c[3].n} von ${c[3].of}`):hl(k,c)}
+
+/* Pole-Kraft: eigener Bereich, nur mit Pole-Stange */
+FO.pole={n:'Pole-Kraft',w:'Rücken, Schultern, Griff',warm:['Schulterkreisen',40,'Große Kreise, dazu Handgelenke kreisen.'],cool:[['Brustdehnung',30,'Unterarm an die Stange, Oberkörper wegdrehen.',1]],
+ a:[['Rudern an der Stange','Stange mit beiden Händen, Füße nah dran, nach hinten lehnen, Brust zur Stange ziehen.'],['Schultern runter an der Stange','Hände hoch an der Stange, Füße bleiben am Boden. Schultern weg von den Ohren ziehen, 2 s halten.'],
+  ['Knie heben an der Stange','Rücken an die Stange, Hände über dem Kopf greifen, Knie abwechselnd hoch.'],['Stütz an der Stange','Hände an der Stange auf Brusthöhe, Füße zurück, Brust zur Stange beugen.'],
+  ['Kniebeuge an der Stange','Stange vor dir halten, Po nach hinten, tief runter.'],['Beinschwung an der Stange','Seitlich zur Stange, äußeres Bein gestreckt nach hinten heben.',1]],
+ f:[['Rudern an der Stange, flach','Füße weiter vor, flacher lehnen, Brust zur Stange, 1 s halten.'],['Schultern runter an der Stange','Mehr Gewicht in die Hände, Füße bleiben am Boden, Schultern runter, 3 s halten.'],
+  ['Knie heben an der Stange','Rücken an die Stange, beide Hände hoch, Knie bis zur Brust, langsam ab.'],['Stütz an der Stange','Hände tiefer greifen, Körper eine Linie, Brust zur Stange.'],
+  ['Kniebeuge einbeinig an der Stange','Ein Bein vorn in der Luft, an der Stange halten, langsam runter.',1],['Beinschwung an der Stange','Seitlich zur Stange, Bein hoch nach hinten, oben 1 s halten.',1]]};
+FO_DAY.pole='pull';
+Object.assign(ALT,{'Rudern an der Stange':{n:'Schulterblätter zusammen',r:'ohne Zug, aufrecht',h:'Ellbogen nach hinten, Schulterblätter fest zusammen.'},
+ 'Rudern an der Stange, flach':{n:'Rudern an der Stange',r:'aufrechter, weniger Gewicht',h:'Füße nah an der Stange, Brust zur Stange ziehen.'},
+ 'Schultern runter an der Stange':{n:'Schulterblätter zusammen',r:'ohne Gewicht an den Armen',h:'Ellbogen nach hinten, Schulterblätter fest zusammen.'},
+ 'Knie heben an der Stange':{n:'Knie zum Ellbogen im Stand',r:'ohne Griff über dem Kopf',h:'Knie zum Gegen-Ellbogen, im Wechsel.'},
+ 'Stütz an der Stange':{n:'Wand-Liegestütze',r:'aufrechter, weniger Gewicht',h:'Hände an die Wand, Brust zur Wand.'},
+ 'Kniebeuge an der Stange':{n:'Stuhl-Kniebeugen',r:'nur bis zum Stuhl',h:'Bis zum Stuhl absetzen, wieder aufstehen.',k:1},
+ 'Kniebeuge einbeinig an der Stange':{n:'Kniebeuge an der Stange',r:'beide Beine, sicherer Stand',h:'Stange vor dir halten, Po nach hinten.',p:1,k:1},
+ 'Beinschwung an der Stange':{n:'Muschel',r:'im Liegen, kleinere Bewegung',h:'Seitlich liegen, Knie gebeugt, oberes Knie öffnen.'}});
+const poleOn=()=>typeof homeEq==='function'&&homeEq().pole;

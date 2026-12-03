@@ -31,12 +31,12 @@ function woRun(){clearInterval(woTick);woTick=setInterval(()=>{if(!wo||wo.paused
  if(wo.left<=0)woNext();else woUpd()},200)}
 function woBeep(n){try{const C=window._woAC||(window._woAC=new (window.AudioContext||window.webkitAudioContext)());for(let i=0;i<n;i++){const o=C.createOscillator(),g=C.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(C.destination);o.start(C.currentTime+i*.18);o.stop(C.currentTime+i*.18+.1)}}catch(e){}}
 function woBuzz(){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
-function woNext(){const st=woSteps();wo.i++;wo.last=Date.now();if(wo.i>=st.length){woFinish();return}wo.left=st[wo.i][1];woBuzz();if(st[wo.i][2]==='Seite wechseln')woBeep(2);woRender();
+function woNext(){const st=woSteps();wo.i++;wo.last=Date.now();if(wo.i>=st.length){woFinish();return}wo.left=st[wo.i][1];woBuzz();if(st[wo.i][2]==='Seite wechseln')woBeep(2);else if(WO[wo.k].calm)woBeep(st[wo.i][0]==='Pause'?1:2);woRender();
  if(typeof homeSay==='function'){const c=st[wo.i],n=st[wo.i+1];homeSay(c[0]==='Pause'?(c[2]||'Pause')+(n&&n[0]!=='Pause'?'. Als Nächstes: '+n[0]:''):c[0])}}
-function woFinish(){wo.done=true;clearInterval(woTick);woBuzz();try{woLock&&woLock.release()}catch(e){}woLock=null;
+function woFinish(){const W0=WO[wo.k];wo.done=true;clearInterval(woTick);woBuzz();try{woLock&&woLock.release()}catch(e){}woLock=null;
  const d=today(),dd=ND(d),p0=dayScore(d).pt;if(/^home_/.test(wo.k)&&typeof homeFinish==='function')homeFinish(wo.k);if(/^fo_/.test(wo.k))foFinish(wo.k);/* Heim-Training zählt als Krafteinheit */if(wo.ch&&!(dd.ch||[]).includes(wo.ch)){const before=chDone(d).length;dd.ch=[...(dd.ch||[]),wo.ch];touch(d);
   if(chDone(d).length===3&&before<3)tell(`${S.prof.name||'Jemand'} hat alle Challenges geschafft`,`Heute alle 3 Coach-Challenges erledigt (+${chPoints(d)} Punkte). Und du?`)}
- wo.pts=dayScore(d).pt-p0;woRender();render();cheer({big:true,title:cheerWord(),sub:woTitle()+' geschafft',pts:wo.pts})}
+ wo.pts=dayScore(d).pt-p0;woRender();render();W0.calm?cheer({title:'Gut gemacht',sub:woTitle()+' erledigt',pts:wo.pts}):cheer({big:true,title:cheerWord(),sub:woTitle()+' geschafft',pts:wo.pts})}
 function woClose(){clearInterval(woTick);try{woLock&&woLock.release()}catch(e){}woLock=null;wo=null;woRender()}
 const woTitle=()=>{const W=WO[wo.k];return W.vars?W.n+' · '+W.vars[wo.v].t:W.n};
 const woMinNow=()=>Math.round(woSteps().slice(1).reduce((a,x)=>a+x[1],0)/60);
@@ -51,14 +51,14 @@ function woPrepHtml(W,st){const ch=(k,a,on,l)=>`<button class="${a==='knee'?'wok
  if(W.lv)h+=`<div class="wochips" role="group" aria-label="Stufe">${ch('a','lv',wo.lv==='a','Anfänger')}${ch('f','lv',wo.lv==='f','Fortgeschritten')}</div>`;
  if(woHasKnee(wo.k))h+=`<div class="wochips">${ch('','knee',!!wo.knee,wo.knee?'Knieschonend an':'Knieschonend')}</div>`;
  if(typeof woNeed==='function')h+=`<p class="woneed"><b>Bereitlegen:</b> ${esc(woNeed(st.slice(1)))}</p>`;
- if(wo.preg)h+='<p class="woneed"><b>Schwanger-Modus an</b> · bei Schmerz oder Schwindel aufhören</p>';return h}
+ if(W.note)h+=`<p class="woneed">${esc(W.note)}</p>`;if(wo.preg)h+='<p class="woneed"><b>Schwanger-Modus an</b> · bei Schmerz oder Schwindel aufhören</p>';return h}
 /* Knopf „Alternative“: tauscht die aktuelle (in der Pause: die nächste) Übung für den Rest des Trainings – gleiche Zeit */
 function woAltHtml(st){if(typeof ALT==='undefined')return '';const cur=st[wo.i],inP=cur[0]==='Pause'||wo.i===0,t=inP?st[wo.i+1]:cur;if(!t||t[0]==='Pause')return '';const m=t[3]||{};
  if(m.orig)return m.force||inP?'':`<button class="woalt back" data-wo-a="alt" data-v="${esc(m.orig)}" aria-label="Zurück zu ${esc(m.orig)}">Zurück zu ${esc(m.orig)}</button>`;
  const a=ALT[woSide(t[0])];return a?`<button class="woalt" data-wo-a="alt" data-v="${esc(woSide(t[0]))}" aria-label="Alternative: ${esc(a.n)}, ${esc(a.r)}"><b>Alternative</b><small>${esc(a.r)}</small></button>`:''}
 function woRender(){if(!wo){woEl.classList.remove('on');woEl.innerHTML='';return}woEl.classList.add('on');const W=WO[wo.k],st=woSteps();
  if(wo.done){const c=CH.find(x=>x.id===wo.ch);woEl.innerHTML=`<div class="gh"><button class="gx" data-wo-a="close" aria-label="Schließen">✕</button><div><b>${esc(woTitle())}</b><small>Fertig</small></div></div>
-  <div class="wobody"><p class="wodone cond">Geschafft!</p><p class="wosub">${woMinNow()} Minuten ${esc(woTitle())} erledigt</p>${W.fo?foSumHtml(W.fo):c?`<p class="wosub"><b>+${c.pt} Punkte</b></p>`:''}${W.home&&typeof homeDoneHtml==='function'&&homeLast?homeDoneHtml():(W.fo?foDoneHtml():'')+'<button class="primary" data-wo-a="close">Zurück zur Startseite</button>'}</div>`;return}
+  <div class="wobody">${W.calm?`<p class="wodone cond calm">Gut gemacht</p><p class="wosub">${woMinNow()} Minuten für deinen Beckenboden. Morgen wieder – am besten 2× am Tag ein paar Runden.</p>`:`<p class="wodone cond">Geschafft!</p><p class="wosub">${woMinNow()} Minuten ${esc(woTitle())} erledigt</p>`}${W.fo?foSumHtml(W.fo):c?`<p class="wosub"><b>+${c.pt} Punkte</b></p>`:''}${W.home&&typeof homeDoneHtml==='function'&&homeLast?homeDoneHtml():(W.fo?foDoneHtml():'')+'<button class="primary" data-wo-a="close">Zurück zur Startseite</button>'}</div>`;return}
  const cur=st[wo.i],nx=st[wo.i+1],isP=cur[0]==='Pause'||wo.i===0,work=st.slice(1).filter(x=>x[0]!=='Pause'),wi=wo.i===0?0:work.indexOf(cur)+1;
  woEl.innerHTML=`<div class="gh"><button class="gx" data-wo-a="close" aria-label="Abbrechen">✕</button><div><b>${esc(woTitle())}</b><small id="woTotal"></small></div></div>
  <div class="gprog">${st.slice(1).map((x,i)=>`<i class="${i+1<wo.i?'d':i+1===wo.i?'c':''}${x[0]==='Pause'?' p':''}"></i>`).join('')}</div>
