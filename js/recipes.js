@@ -56,7 +56,7 @@ function recWhy(r){const sc=dayScore(today()),need=Math.max(0,Math.round(sc.g.p-
  if(r.fav)b.push(`du isst gern ${r.q}`);b.push(`${r.p} g Eiweiß${need?` – dir fehlen noch ${need} g`:''}`);if(left)b.push(`passt in deine ${fmt(left)} kcal`);return 'Passt: '+b.join(' · ')+'.'}
 /* Karte auf der Startseite (ersetzt „Als Nächstes“, wenn heute trainiert wurde) */
 function recSeen(r){const p=recPref();p.seen=p.seen||{};if(!p.seen[r.id]){p.seen[r.id]=today();recSavePref(p)}}
-const REC_HOT=/chili|cayenne|scharf|sambal|harissa|wasabi|jalape|tabasco|wein|rum\b|likör/i;
+const REC_HOT=/hot honey|hot\b|chili|cayenne|scharf|sambal|harissa|wasabi|jalape|tabasco|wein|rum\b|likör/i;
 const recMild=r=>!r.ing.some(i=>REC_HOT.test(i.n))&&!REC_HOT.test(r.t);
 let recJust=null;/* gerade über die Karte eingetragen: {id,t,d} für „Rückgängig“ */
 function recLeft(){const sc=dayScore(today());return{need:Math.max(0,Math.round(sc.g.p-sc.t.p)),left:sc.g.kcal?Math.max(0,Math.round(sc.g.kcal-sc.t.kcal)):null}}
@@ -86,7 +86,7 @@ function recRender(){const r=recOpen;if(!r){recEl.classList.remove('on');recEl.i
  recEl.innerHTML=`<header class="gh"><button class="gx" data-rec="close" aria-label="Schließen">✕</button><div><b>${esc(r.t)}</b><span>Chefkoch · ${r.prep?r.prep+' min Arbeit'+(r.min>r.prep?', gesamt '+r.min+' min':'')+' · ':r.min?'ca. '+r.min+' min · ':''}Bildschirm bleibt an</span></div></header>
  <section class="recb">${r.img?`<img src="${esc(r.img)}" alt="" referrerpolicy="no-referrer">`:''}
  <div class="rkpi r4"><span><b>${r.p} g</b>Eiweiß</span><span><b>${fmt(r.kcal)}</b>kcal</span><span><b>${r.c} g</b>Kohlenh.</span><span><b>${r.f} g</b>Fett</span></div>
- <p class="rnote">pro Teller, Nährwerte laut Chefkoch${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)} (${fmt(r.v)} Bewertungen)`:''}${recMild(r)?' · nicht scharf, auch für Kinder':''}</p>
+ <p class="rnote">pro Teller, Nährwerte laut Chefkoch · ${REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n))?'mit Fleisch/Fisch':'ohne Fleisch'}${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)} (${fmt(r.v)} Bewertungen)`:''}${recMild(r)?' · nicht scharf, auch für Kinder':''}</p>
  <h3>Ich koche für</h3><div class="rserv rpor">${[1,2,3,4].map(n=>`<button data-rec="serv" data-v="${n}" aria-pressed="${sv===n}">${n}</button>`).join('')}<em>${sv===1?'Person':'Personen'}</em></div>
  ${sv>1?`<p class="rnote">Eingetragen wird nur dein Teller.${pn?` Isst ${esc(pn)} mit, kannst du es unten für ${esc(pn)} vormerken.`:''}</p>`:''}
  <h3>Zutaten <span>für ${sv} ${sv===1?'Person':'Personen'}</span></h3>
@@ -128,16 +128,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rec]');i
    Instagram/TikTok und bei Chefkoch oft gekocht werden – nur alltagstaugliche mit genug Eiweiß, wechselt montags) und 3) Suche.
    Die Karte nach dem Training bleibt unverändert. */
 const REC_TREND=[
- {n:'Hot-Honey-Hähnchen',q:'Hot Honey Chicken',w:'Scharf-süßer Honig auf knusprigem Hähnchen – einer der meistgeteilten Geschmäcker gerade.'},
- {n:'Hüttenkäse-Bowl',q:'Hüttenkäse Bowl',w:'Hüttenkäse ist zurück: als Bowl, Wrap oder Dip – viel Eiweiß, kaum Aufwand.'},
- {n:'Marry-Me-Chicken',q:'Marry Me Chicken',w:'Cremiges Hähnchen mit getrockneten Tomaten – seit Monaten eins der meistgesuchten Rezepte.'},
- {n:'Lachs-Reis-Bowl',q:'Lachs Reis Bowl',w:'Lachs, Reis, Gurke, Sojasoße – das schnelle Bowl-Rezept, das ständig nachgekocht wird.'},
- {n:'Ofen-Feta mit Hähnchen',q:'Feta Hähnchen Ofen',w:'Der Ofen-Feta-Klassiker, diesmal mit Hähnchen – alles auf ein Blech.'},
- {n:'Skyr-Tiramisu',q:'Skyr Tiramisu',w:'Tiramisu mit Skyr statt Mascarpone – der Eiweiß-Nachtisch, den gerade viele machen.'},
- {n:'Smash-Burger-Tacos',q:'Smash Burger Tacos',w:'Hackfleisch direkt auf den Wrap gedrückt und angebraten – schnell und knusprig.'},
- {n:'Hüttenkäse-Wrap',q:'Hüttenkäse Wrap',w:'Fladen aus Hüttenkäse und Ei im Ofen gebacken – der Eiweiß-Wrap, der überall auftaucht.'},
- {n:'Protein-Pancakes',q:'Protein Pancakes',w:'Pancakes mit Quark oder Skyr – das Wochenend-Frühstück mit Eiweiß.'},
- {n:'Gyros-Pfanne',q:'Gyros Pfanne Hähnchen',w:'Hähnchen-Gyros aus der Pfanne mit Tzatziki – schnell und sättigend.'}];
+ {n:'Scharfes Honig-Hähnchen',q:'Hot Honey Chicken',w:'„Hot Honey“: Honig mit Chili auf knusprigem Hähnchen. Scharf.'},
+ {n:'Hüttenkäse-Bowl',q:'Hüttenkäse Bowl',w:'Hüttenkäse als Bowl – viel Eiweiß, kaum Aufwand.'},
+ {n:'Cremiges Tomaten-Hähnchen',q:'Marry Me Chicken',w:'Bekannt als „Marry Me Chicken“: Hähnchen in Sahne mit getrockneten Tomaten.'},
+ {n:'Lachs-Reis-Bowl',q:'Lachs Reis Bowl',w:'Lachs, Reis, Gurke, Sojasoße – schnell in einer Schüssel.'},
+ {n:'Ofen-Feta mit Hähnchen',q:'Feta Hähnchen Ofen',w:'Der Ofen-Feta, diesmal mit Hähnchen – alles auf ein Blech.'},
+ {n:'Skyr-Tiramisu',q:'Skyr Tiramisu',w:'Tiramisu mit Skyr statt Mascarpone – Nachtisch mit Eiweiß.'},
+ {n:'Burger-Wraps aus der Pfanne',q:'Smash Burger Tacos',w:'Hackfleisch flach auf den Wrap gedrückt und knusprig gebraten.'},
+ {n:'Hüttenkäse-Wrap',q:'Hüttenkäse Wrap',w:'Fladen aus Hüttenkäse und Ei, im Ofen gebacken.'},
+ {n:'Eiweiß-Pfannkuchen',q:'Protein Pancakes',w:'Pfannkuchen mit Quark oder Skyr – Frühstück mit Eiweiß.'},
+ {n:'Gyros-Pfanne',q:'Gyros Pfanne Hähnchen',w:'Hähnchen-Gyros aus der Pfanne mit Tzatziki.'}];
 const recWeekNo=()=>Math.floor((wk(Date.now())/864e5+4)/7);
 const recTrend=()=>REC_TREND[recWeekNo()%REC_TREND.length];
 let RT=null,rtBusy=false,rhOn=false,rhQ='',rhF={t:0,p:0,v:0},rhRes=null,rhBusy=false,rhMap={};
@@ -156,20 +156,21 @@ const rhFilter=L=>L.filter(r=>(!rhF.t||(r.prep||r.min||99)<=30)&&(!rhF.p||r.p>=2
 function rhItem(r,full){rhMap[r.id]=r;const {need,left}=recLeft(),ok=!left||r.kcal<=left;
  return `<div class="rhit">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(r.t)}</b>
  <span>${r.p} g Eiweiß · ${fmt(r.kcal)} kcal · ${r.prep||r.min||'–'} min Arbeit${r.r?` · ★ ${fmt(Math.round(r.r*10)/10)}`:''}</span>
- ${full?`<small class="${ok?'ok':''}">${ok?'Passt in dein Ziel heute':`Über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}${need&&ok?` · bringt dich ${Math.min(r.p,need)} g näher ans Eiweiß-Ziel`:''}</small>`:''}
+ <span>${recMild(r)?'nicht scharf, auch für Kinder':'scharf'} · ${REC_MEAT.test(r.t)||r.ing.some(i=>REC_MEAT.test(i.n))?'mit Fleisch/Fisch':'ohne Fleisch'}</span>
+ ${full?`<small class="${ok?'ok':''}">${ok?`Passt heute${left!=null&&left?` · danach noch ${fmt(Math.max(0,left-r.kcal))} kcal frei`:''}`:`Über deinem Rest (${fmt(left)} kcal) – ein halber Teller passt`}</small>`:''}
  <div class="rhb"><button class="${full?'primary':''}" data-rh="open" data-id="${esc(r.id)}">So geht's</button>${full?`<button data-rh="quick" data-id="${esc(r.id)}">1 Teller eintragen</button>`:''}</div></div></div>`}
 const rhEl=(()=>{const d=document.createElement('div');d.id='rhub';d.className='recv rhub';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Rezepte');document.body.appendChild(d);return d})();
 function rhRender(){if(!rhOn){rhEl.classList.remove('on');rhEl.innerHTML='';return}rhEl.classList.add('on');const t=recTrend(),meal=recMeal(),ha=HA.url&&HA.token;rhMap={};
  const L=(REC&&REC.d===today()&&REC.meal===meal&&REC.list)||[],r=L[recIdx%Math.max(1,L.length)],q0=document.activeElement&&document.activeElement.id==='rhQ';
  const res=Array.isArray(rhRes)?rhFilter(rhRes):null;
- rhEl.innerHTML=`<header class="gh"><button class="gx" data-rh="close" aria-label="Schließen">✕</button><div><b>Rezepte</b><span>von Chefkoch · eiweißreich · mit Nährwerten pro Teller</span></div></header>
+ rhEl.innerHTML=`<header class="gh"><button class="gx" data-rh="close" aria-label="Schließen">✕</button><div><b>Rezepte</b><span>von Chefkoch</span></div></header>
  <section class="recb">${!ha?'<p class="rnote">Rezepte kommen über Home Assistant. Verbinde es im Profil.</p>':''}
  <h3>Für dein ${recMealN[meal]}</h3>${!ha?'':recBusy||!REC||REC.d!==today()||REC.meal!==meal?'<p class="rnote">Duo sucht ein passendes Rezept …</p>':r?rhItem(r,1)+(L.length>1?'<button class="glink" data-rh="next">Anderes Rezept</button>':''):'<p class="rnote">Gerade nichts Passendes gefunden.</p>'}
- <h3>Trend der Woche <span>wechselt jeden Montag</span></h3><div class="rtr"><b>${esc(t.n)}</b><p>${esc(t.w)}</p></div>
+ <h3>Trend der Woche <span>gerade oft gekocht · neu jeden Montag</span></h3><div class="rtr"><b>${esc(t.n)}</b><p>${esc(t.w)}</p></div>
  ${!ha?'':rtBusy||!RT||RT.w!==recWeekNo()||RT.q!==t.q?'<p class="rnote">Duo sucht das bestbewertete Rezept dazu …</p>':RT.r?rhItem(RT.r,1):`<p class="rnote">Gerade kein Rezept dazu erreichbar.</p><button class="glink" data-rh="treload">Nochmal suchen</button>`}
- <h3>Rezept suchen</h3><form class="rhs" data-rh-form="1"><input id="rhQ" type="search" enterkeyhint="search" placeholder="z. B. Linsen, Lachs, Auflauf" value="${esc(rhQ)}" aria-label="Rezept suchen"><button class="primary" type="submit">Suchen</button></form>
+ <h3>Rezept suchen</h3><form class="rhs" data-rh-form="1"><input id="rhQ" type="search" enterkeyhint="search" placeholder="z. B. Lachs" value="${esc(rhQ)}" aria-label="Rezept suchen"><button class="primary" type="submit">Suchen</button></form>
  <div class="rhf" role="group" aria-label="Filter">${[['t','unter 30 min'],['p','viel Eiweiß'],['v','ohne Fleisch']].map(([k,l])=>`<button data-rh="flt" data-v="${k}" aria-pressed="${!!rhF[k]}">${l}</button>`).join('')}</div>
- ${rhBusy?'<p class="rnote">Suche bei Chefkoch …</p>':rhRes&&rhRes.err?'<p class="rnote">Suche gerade nicht erreichbar.</p>':res?res.length?res.map(x=>rhItem(x,0)).join(''):`<p class="rnote">Nichts gefunden${rhRes.length?' – Filter lockern?':''}.</p>`:''}
+ ${rhBusy?'<p class="rnote">Suche bei Chefkoch …</p>':rhRes&&rhRes.err?'<p class="rnote">Suche gerade nicht erreichbar.</p>':res?res.length?res.map(x=>rhItem(x,1)).join(''):`<p class="rnote">Nichts gefunden${rhRes.length?' – Filter lockern?':''}.</p>`:''}
  </section>`;if(q0){const i=$('rhQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 function rhOpen(){rhOn=true;rhRender();if(HA.url&&HA.token){recLoad();recTrendLoad()}}
 const recHubHtml=()=>`<button class="rhubc" data-rh="hub"><div><b>Rezepte</b><small>Trend der Woche: ${esc(recTrend().n)} · Suche</small></div><em aria-hidden="true">›</em></button>`;
