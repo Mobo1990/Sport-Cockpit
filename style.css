@@ -1245,3 +1245,29 @@ details.fopreg summary{font-size:15px}
 #wo .wobody{justify-content:flex-start}#wo .wobody>:first-child{margin-top:auto}#wo .wobody>:last-child{margin-bottom:auto}
 @media (max-height:740px){#wo .wobody{gap:4px;padding-top:10px}#wo .wobody:has(.wofig) .woring{width:112px;height:112px;margin:4px 0 2px}#wo .wobody:has(.wofig) .woring b{font-size:44px}#wo .won{font-size:clamp(26px,8.5vw,36px)}#wo .won.long{font-size:clamp(24px,7vw,30px)}#wo .wosub{font-size:15px;line-height:1.3}}
 .rhubc img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none;background:var(--s2)}
+/* Workout: Hilfsmittel vor dem Start, Teilen, „Noch eins?“, ruhiger Überspringen-Knopf */
+#wo .wobring{margin:0;padding:10px 14px;border-radius:12px;background:#fff1ec;color:var(--ink);font-size:16px;line-height:1.35;text-align:center;flex-shrink:0}
+#wo .wobring b{color:var(--acc)}
+.wo .gfoot.one{grid-template-columns:1fr}
+.wo .gfoot .woskip{color:var(--mute);font-weight:500}
+#wo .woshare{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;flex-shrink:0}
+#wo .woshare button{flex:1 1 140px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--s1);font:inherit;font-weight:600;color:var(--ink)}
+#wo .woshare button[disabled]{opacity:.6}#wo .woshare small{width:100%;text-align:center;color:var(--mute)}
+#wo .womore{display:grid;gap:8px;width:100%;flex-shrink:0}#wo .womore>b{font-size:15px;text-align:left}
+#wo .womore button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s1);font:inherit;color:var(--ink);text-align:left}
+#wo .womore button small{color:var(--mute);font-size:14px}
+.wo .gfoot .woskip{white-space:nowrap;font-size:15px;padding:0 8px}
+.fossw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:15px}.fossw label{display:flex;align-items:center;gap:6px;font-weight:600}
+.fossw input{min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}.fossw input[type=number]{width:72px}.fossw span{color:var(--mute)}
+#wo .wopreg{margin:0;font-size:14px;flex-shrink:0}
+.wo .gh.wogh{grid-template-columns:48px minmax(0,1fr) auto}
+.wosnd{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font:600 13.5px inherit;color:var(--mute);white-space:nowrap}.wosnd.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#wo .wobring{align-self:stretch;margin:0 16px;box-sizing:border-box;max-width:calc(100% - 32px);overflow-wrap:anywhere}
+#wo .wobody.rest>.wok{align-self:center;padding:4px 12px;border-radius:999px;background:var(--ink);color:#fff;letter-spacing:.04em}
+.pregbox .fossi{margin:8px 0 0;font-size:14px;color:var(--mute);line-height:1.4}.pregbox .fossi b{color:var(--ink)}.pregbox .glink{padding:0 4px;min-height:0}
+.fossw input[type=date]{min-width:0}
+details.fopreg summary{font-weight:400}
+.wo .gfoot:has(.woskip){grid-template-columns:1.25fr 1.6fr}.wo .gfoot .woskip{font-size:14.5px;padding:0 6px}
+#wo .gh b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wo .woshare [data-wo-a=tell]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-height:740px){#wo .woprep .wofeel{display:none}#wo .woprep .wobring{padding:6px 10px;font-size:15px}}

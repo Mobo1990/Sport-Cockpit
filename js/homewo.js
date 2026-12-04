@@ -164,7 +164,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hw]');if
  else if(a==='saverep')homeSaveReps()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-home]');if(!b)return;ev.stopPropagation();homeStart(b.dataset.home)},true);
 /* Anzeige im Timer: „Runde 2 von 3 · Übung 4 von 5“ statt durchgezählt */
-function homeLabel(k,st){const m=st&&st[3];return /^(home|fo)_/.test(k)&&m&&m.rd?`Runde ${m.rd} von ${m.rn} · Übung ${m.ex} von ${m.en}`:''}
+function homeLabel(k,st){const m=st&&st[3];return /^(home|fo)_/.test(k)&&m&&m.rd?`${m.rn>1?`Runde ${m.rd} von ${m.rn} · `:''}Übung ${m.ex} von ${m.en}`:''}
 /* Für Heim-Training: Tagesknöpfe und Überschrift zeigen A/B/C statt Push/Pull/Legs */
 const homeDayName=d=>isHome()&&HOME[d]?HOME[d].n:DAYS[d].n;
 const _renderHeadHome=renderHead;renderHead=function(){_renderHeadHome();if(!isHome())return;

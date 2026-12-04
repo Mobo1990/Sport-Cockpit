@@ -143,21 +143,22 @@ const foSideSplit=(n,s,h,m)=>[[n+' links',s,h,m],[n+' rechts',s,h,m]];
 function foMake(P,ex,w,r,rn){const st=[P.warm];for(let k=1;k<=rn;k++){ex.forEach(([n,h,lr],i)=>{const m={rd:k,rn,ex:i+1,en:ex.length};if(lr)st.push(...foSideSplit(n,w,h,m));else st.push([n,w,h,m]);if(i<ex.length-1)st.push(['Pause',r,'Kurz durchatmen'])});
   if(k<rn)st.push(['Pause',45,`Runde ${k} geschafft – kurz trinken`])}
  P.cool.forEach(c=>c[3]?st.push(...foSideSplit(c[0],c[1],c[2])):st.push(c.slice(0,3)));return st}
-function foSteps(a,lv,len){const P=FO[a],[w,r]=FO_T[lv],ex=P[lv].slice(0,len===20?6:4),T=len*60-PREP,tot=st=>woGaps('fo_',st).reduce((s,x)=>s+x[1],0);let best=null;
- for(let rn=1;rn<=5;rn++)for(let w2=w-15;w2<=w+20;w2+=5){const t=tot(foMake(P,ex,w2,r,rn));if(t>T+30)continue;const sc=Math.abs(t-T)+Math.abs(w2-w)*1.5;if(!best||sc<best.sc)best={sc,rn,w2}}
+function foSteps(a,lv,len){const P=FO[a],[w,r]=FO_T[lv],ex=foPick(a,lv,len===20?6:4),T=len*60-PREP,tot=st=>woGaps('fo_',st).reduce((s,x)=>s+x[1],0);let best=null;
+ for(let rn=1;rn<=5;rn++)for(let w2=w-15;w2<=w+(pregOn()?0:20);w2+=5){/* schwanger: Übungen nicht länger als üblich */const t=tot(foMake(P,ex,w2,r,rn));if(t>T+30)continue;const sc=Math.abs(t-T)+Math.abs(w2-w)*1.5;if(!best||sc<best.sc)best={sc,rn,w2}}
  if(!best)best={rn:1,w2:w-10};return foMake(P,ex,best.w2,r,best.rn)}
 const stepSec=st=>st.reduce((t,x)=>t+x[1],0);
-function foBuild(a){const lv=woLv(),len=foLen(),st=foSteps(a,lv,len);WO['fo_'+a]={n:FO[a].n+' · '+(lv==='f'?'Fortgeschritten':'Anfänger'),min:Math.round(woGaps('fo_'+a,st).reduce((t,x)=>t+x[1],0)/60),steps:st,fo:{a,lv,len},note:a==='pole'?'Stange fest? Hände trocken. Füße bleiben immer am Boden.':''};return WO['fo_'+a]}
+function foBuild(a){const lv=woLv(),len=foLen(),st=foSteps(a,lv,len);WO['fo_'+a]={n:FO[a].n+' · '+(lv==='f'?'Fortgeschritten':'Anfänger'),min:Math.round(woGaps('fo_'+a,st).reduce((t,x)=>t+x[1],0)/60),steps:st,fo:{a,lv,len},note:a==='pole'?'Stange fest? Hände trocken. Füße bleiben immer am Boden.':a==='bauch'&&pregOn()?'Bauch sanft fest, weiteratmen. Wölbt sich die Bauchmitte wie ein Zelt: kleiner machen.':''};return WO['fo_'+a]}
 function foStart(a){if(!FO[a])return;foBuild(a);woStart('fo_'+a,foLen()===10?'wo_fo':null)}
 /* Was brauche ich? (aus den Anleitungen) */
 function woNeed(st){if(wo&&WO[wo.k]&&WO[wo.k].need)return WO[wo.k].need;const t=st.map(x=>x[0]+' '+(x[2]||'')).join(' '),n=['Matte'];
- [[/Rucksack/,'Rucksack'],[/Flasche/,'2 volle Wasserflaschen'],[/Sofa/,'Sofa'],[/Stuhl/,'fester Stuhl'],[/Wand/,'freie Wand'],[/Stufe/,'Treppenstufe'],[/Handtuch/,'Handtuch'],[/Band/,'Band'],[/Stange/,'Pole-Stange']].forEach(([r,l])=>{if(r.test(t))n.push(l)});return n.join(', ')}
+ [[/Rucksack/,'Rucksack (ca. 5 kg)'],[/Flasche/,'2 volle Wasserflaschen'],[/Sofa/,'Sofa'],[/Stuhl/,'fester Stuhl'],[/Wand/,'freie Wand'],[/Stufe/,'Treppenstufe'],[/Handtuch/,'Handtuch'],[/Band/,'Band'],[/Stange/,'Pole-Stange']].forEach(([r,l])=>{if(r.test(t))n.push(l)});return n.join(', ')}
 /* Diese Woche trainierte Bereiche */
 const foWeek=()=>{const m=new Map();(typeof weekDaysIso==='function'?weekDaysIso():[today()]).forEach(d=>((S.nut.days[d]||{}).fo||[]).forEach(a=>m.set(a,(m.get(a)||0)+1)));m.has=k=>(m.get(k)||0)>0;return m};
 const foSuggest=()=>{const w=foWeek();return FO_ORDER.find(a=>!w.has(a))||FO_ORDER.slice().sort((x,y)=>w.get(x)-w.get(y))[0]};
 /* Fertig: Bereich für die Woche merken; 20 min = Krafteinheit (Wochenziel, Serie, Partner sieht es) */
 const FO_DAY={po:'legs',beine:'legs',bauch:'push',arme:'push',ruecken:'pull',nacken:'pull'};
 function foFinish(k){const f=WO[k]&&WO[k].fo;if(!f)return;const d=today(),dd=ND(d);dd.fo=[...(dd.fo||[]),f.a];touch(d);
+ S.prof.fov={...(S.prof.fov||{}),[f.a]:((S.prof.fov||{})[f.a]||0)+1};S.metaT=Date.now();persist();/* nächstes Mal andere Übungen */
  if(f.len===20){const date=Date.now(),s={id:'s_'+date,date,day:FO_DAY[f.a],start:date-WO[k].min*60000,ex:[{id:'fo_'+f.a,name:FO[f.a].n+' (gezielt)',home:true,sets:[{kg:0,reps:1}]}]};
   S.sessions.push(s);putSession(s);try{announce(s,[])}catch(e){}}}
 /* Wiederholungen (freiwillig): pro Tag gespeichert, im Training „Letztes Mal X – schaffst du X+1?“ */
@@ -172,25 +173,26 @@ function foSaveReps(){const d=today(),dd=ND(d),r={...(dd.frep||{})},rec=[];docum
 /* Abschluss: Punkte, Wochenstand, was der Partner sieht */
 function foSumHtml(f){const w=foWeek(),hw=typeof homeWeek==='function'?homeWeek():null,pa=typeof sharePartner==='function'&&sharePartner();
  return `<div class="hwsum"><b class="cond">+${Math.max(0,wo.pts||0)}</b><span>Punkte · ${f.len===20?'zählt als Krafteinheit':'Kurz-Workout'}</span>
- ${hw?`<span>Wochenziel: ${hw.n} von ${hw.g} Krafteinheiten – ${hw.txt}</span>`:''}<span>Diese Woche: ${[...FO_ORDER,'pole'].filter(a=>w.has(a)).map(a=>esc(FO[a].n)+' '+w.get(a)+'×').join(' · ')}</span>
+ ${hw?`<span>${f.len===20?`Wochenziel: ${hw.n} von ${hw.g} Krafteinheiten${hw.n>=hw.g?' – geschafft':''}`:`Krafteinheiten diese Woche: ${hw.n} von ${hw.g} (zählen ab 20 min)`}</span>`:''}<span>Diese Woche: ${[...FO_ORDER,'pole'].filter(a=>w.has(a)).map(a=>esc(FO[a].n)+' '+w.get(a)+'×').join(' · ')}</span>
  ${f.len===20&&pa?`<span>${esc(pa)} sieht: „${esc(S.prof.name||'')} hat ${esc(FO[f.a].n)} trainiert“</span>`:''}</div>`}
 /* Startseite / Training-Tab */
 function foHtml(){const w=foWeek(),sug=foSuggest(),lv=woLv(),len=foLen(),kn=typeof kneeOn==='function'&&kneeOn();
  return `<section class="fo"><h3 class="sh">Muskelaufbau zu Hause <small class="chn">gezielt, ohne Geräte</small></h3>
  <div class="fosw"><div role="group" aria-label="Länge">${[['10','10 min'],['20','20 min']].map(([k,l])=>`<button data-fo-set="flen" data-v="${k}" aria-pressed="${String(len)===k}">${l}</button>`).join('')}</div>
  <div role="group" aria-label="Stufe">${[['a','Anfänger'],['f','Fortgeschritten']].map(([k,l])=>`<button data-fo-set="wlv" data-v="${k}" aria-pressed="${lv===k}">${l}</button>`).join('')}</div></div>
- <button class="primary fogo" data-fo="${sug}"><b>${esc(FO[sug].n)} starten · ${len} min</b><small>${w.has(sug)?'am wenigsten trainiert':'diese Woche noch nicht dran'}</small></button>
+ <button class="primary fogo" data-fo="${sug}"><b>${esc(FO[sug].n)} starten · ${foMinOf(sug)} min</b><small>${w.has(sug)?'am wenigsten trainiert':'diese Woche noch nicht dran'}${pregOn()&&foMinOf(sug)<len?' · kürzer, weil die Pausen länger sind':''}</small></button>
  ${poleOn()?`<button class="fopole${w.has('pole')?' ok':''}" data-fo="pole"><b>Pole-Kraft · ${len} min</b><small>an deiner Pole-Stange · Rücken, Schultern, Griff${w.has('pole')?` · diese Woche ${w.get('pole')}×`:''}</small></button>`:''}
  <div class="fol">${FO_ORDER.filter(a=>a!==sug).map(a=>`<button data-fo="${a}" class="${w.has(a)?'ok':''}"><b>${esc(FO[a].n)}</b><small>${esc(FO[a].w)}</small>${w.has(a)?`<em>diese Woche ${w.get(a)}×</em>`:''}</button>`).join('')}</div>
  <p class="wohint"><b>20 min</b> = Krafteinheit · <b>10 min</b> = +${WO_FREE} Punkte · jede Übung hat eine „Alternative“.</p>
  <div class="foopt"><button class="foprg" data-fo-set="knee" aria-pressed="${kn}">Knieschonend</button><button class="foprg" data-fo-set="preg" aria-pressed="${pregOn()}">Schwanger</button><button class="foprg" data-fo-set="pole" aria-pressed="${!!poleOn()}">${poleOn()?'✓ ':''}Pole-Stange</button></div>
+ ${pregOn()?pregWeekHtml():''}
  ${pregOn()?'<details class="fopreg"><summary>Mit Hebamme oder Ärztin absprechen. Bei Schmerz sofort aufhören. <u>Mehr</u></summary>Angepasst: nichts flach auf Rücken oder Bauch, keine Crunches, keine Sprünge, Stütz erhöht, Stand mit Halt. Auch bei Schwindel oder Blutung sofort aufhören.</details>':''}
  ${!kn&&!pregOn()?'<details class="fopreg"><summary>Was bedeuten die Knöpfe? <u>Mehr</u></summary>Knieschonend: ohne tiefe Kniebeugen und Sprünge. Schwanger: ohne Rücken- und Bauchlage, ohne Crunches. Pole-Stange: zeigt Übungen an deiner Stange.</details>':kn?'<p class="fopreg">Knieschonend an: ohne tiefe Kniebeugen, Ausfallschritte und Sprünge.</p>':''}</section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo]');if(b){ev.stopPropagation();foStart(b.dataset.fo);return}
  const s=ev.target.closest('[data-fo-set]');if(!s)return;const k=s.dataset.foSet;S.prof=S.prof||{};
- if(k==='repopen'){foRepOpen=true;woRender();return}if(k==='saverep'){foSaveReps();return}
+ if(k==='repopen'){foRepOpen=true;woRender();return}if(k==='pedit'||k==='pdate'){pregEdit=k==='pdate'?'d':'w';const bx=s.closest('.pregbox');if(bx){bx.outerHTML=pregWeekHtml();const i=document.querySelector('.pregbox input');if(i)i.focus()}return}if(k==='saverep'){foSaveReps();return}
  if(k==='pole'){S.prof.heq={...(S.prof.heq||{}),pole:poleOn()?0:1}}else if(k==='preg')S.prof.preg=pregOn()?'':'1';else if(k==='knee')S.prof.knee=S.prof.knee==='1'?'':'1';else S.prof[k]=s.dataset.v;S.metaT=Date.now();persist();
- if(wo&&!wo.done){if(k==='preg')wo.preg=pregOn();if(k==='wlv'){wo.lv=woLv();if(/^fo_/.test(wo.k))foBuild(wo.k.slice(3))}woRender()}else render()},true);
+ if(wo&&!wo.done){if(k==='preg'){wo.preg=pregOn();if(/^fo_/.test(wo.k))foBuild(wo.k.slice(3))}if(k==='wlv'){wo.lv=woLv();if(/^fo_/.test(wo.k))foBuild(wo.k.slice(3))}woRender()}else render()},true);
 
 /* Mobility: Varianten statt immer gleich; „Täglich neu“ oder eine feste Lieblingsvariante (S.prof.mv_<k>) */
 WO.mobil={n:'Mobility',min:6,vars:[
@@ -278,3 +280,60 @@ Object.assign(ALT,{'Rudern an der Stange':{n:'Schulterblätter zusammen',r:'ohne
  'Kniebeuge einbeinig an der Stange':{n:'Kniebeuge an der Stange',r:'beide Beine, sicherer Stand',h:'Stange vor dir halten, Po nach hinten.',p:1,k:1},
  'Beinschwung an der Stange':{n:'Muschel',r:'im Liegen, kleinere Bewegung',h:'Seitlich liegen, Knie gebeugt, oberes Knie öffnen.'}});
 const poleOn=()=>typeof homeEq==='function'&&homeEq().pole;
+
+/* Abwechslung: jeder Bereich hat 7–8 Übungen, pro Training werden 4 (10 min) bzw. 6 (20 min) genommen.
+   Nach jedem fertigen Training rückt die Auswahl weiter (S.prof.fov) – so wiederholt sich nichts direkt. */
+function foPool(a,lv){const P=FO[a];return pregOn()&&P.pg?P.pg:P[lv]}
+function foPick(a,lv,n){const L=foPool(a,lv),v=((S.prof&&S.prof.fov)||{})[a]||0,st=L.length>n?(v*n)%L.length:v%L.length;return Array.from({length:Math.min(n,L.length)},(_,i)=>L[(st+i)%L.length])}
+/* Po Anfänger: nur noch Po-Übungen (vorher mit Kniebeugen eher Beine) */
+FO.po.a=[['Po-Heben am Boden','Rückenlage, Füße nah am Po. Hüfte hoch, oben Po fest drücken, langsam ab.'],['Bein nach hinten','Vierfüßler, Knie gebeugt, Fußsohle zur Decke drücken. Rücken bleibt gerade.',1],
+ ['Muschel','Seitlich liegen, Knie gebeugt, Füße zusammen. Oberes Knie öffnen, Becken bleibt still.',1],['Hüftbeugen im Stand','Hände an den Kopf, Po weit nach hinten, Rücken gerade. Beim Aufrichten Po fest.'],
+ ['Po-Heben mit Halten','Rückenlage, Hüfte hoch, oben 3 Sekunden halten und Po fest drücken, langsam ab.'],['Seitliches Beinheben','Seitlich liegen, oberes Bein gestreckt, Fußspitze nach vorn. Langsam heben und senken.',1],
+ ['Bein nach hinten im Stand','An der Wand festhalten, Bein gestreckt nach hinten schieben, Po fest.',1],['Seitliches Beinheben im Stand','An der Wand festhalten, Bein gestreckt zur Seite heben, Oberkörper bleibt aufrecht.',1]];
+FO.po.f.push(['Muschel','Seitlich liegen, oberes Knie öffnen, oben 2 Sekunden halten.',1],['Po-Heben mit Halten','Schultern ans Sofa, Hüfte hoch, oben 3 Sekunden halten.']);
+/* Bauch: mehr Auswahl; in der Schwangerschaft eigene Bauch-Übungen statt allgemeiner Ersatzübungen */
+FO.bauch.a.push(['Bergsteiger am Sofa','Hände aufs Sofa, Körper eine Linie. Knie langsam im Wechsel Richtung Brust.'],['Bauchnabel einziehen','Vierfüßler. Ausatmen, Bauchnabel sanft Richtung Wirbelsäule ziehen, 5 Sekunden halten, lösen.']);
+FO.bauch.f.push(['Vierfüßler-Schweben','Vierfüßler, Knie 2 cm vom Boden heben, Rücken flach, halten.'],['Bauchnabel einziehen','Vierfüßler. Ausatmen, Bauchnabel fest Richtung Wirbelsäule ziehen, 10 Sekunden halten.']);
+FO.bauch.pg=[['Stütz am Sofa','Unterarme aufs Sofa, Körper eine Linie. Bauch sanft fest, ruhig weiteratmen.'],['Bauchnabel einziehen','Vierfüßler. Ausatmen, Bauchnabel sanft Richtung Wirbelsäule ziehen, 5 Sekunden halten, lösen.'],
+ ['Seitstütz auf Knien','Unteres Knie am Boden, Hüfte hoch. Die seitlichen Bauchmuskeln arbeiten.',1],['Vierfüßler-Schweben','Vierfüßler, Bauchnabel sanft rein, Knie 2 cm vom Boden heben und halten. Weiteratmen.'],
+ ['Knie zum Ellbogen im Stand','Im Stand Knie zum Gegen-Ellbogen, Oberkörper leicht eindrehen, im Wechsel.'],['Bergsteiger am Sofa','Hände aufs Sofa, Körper eine Linie. Knie langsam im Wechsel Richtung Brust.'],
+ ['Vierfüßler-Strecken','Vierfüßler, Arm und Gegenbein lang, Becken bleibt ruhig, Bauch fest.']];
+/* Ausfallschritt mit Halt: genauer erklärt */
+{const AH='Großer Schritt, das vordere Bein arbeitet. Eine Hand an Stuhl oder Wand. Hinteres Knie langsam Richtung Boden, vorderes Knie bleibt über dem Fuß. Über die vordere Ferse hochdrücken.';
+ FO.beine.a.forEach(x=>{if(x[0]==='Ausfallschritt mit Halt')x[1]=AH});
+ ['Bulgarische Split-Squats','Ausfallschritt, Fuß auf dem Sofa','Auf die Stufe steigen'].forEach(k=>{if(ALT[k])ALT[k].h=AH})}
+Object.assign(ALT,{'Po-Heben mit Halten':{n:'Po-Heben am Sofa',r:'Oberkörper erhöht statt flach',h:'Schultern erhöht ans Sofa – nicht flach liegen. Hüfte hoch, oben halten.',p:1},
+ 'Bergsteiger am Sofa':{n:'Knie zum Ellbogen im Stand',r:'im Stand, ohne Stütz',h:'Im Stand Knie zum Gegen-Ellbogen, zügig im Wechsel.'},
+ 'Bauchnabel einziehen':{n:'Bauchatmung',r:'im Sitzen',h:'Aufrecht sitzen, beim Ausatmen Bauchnabel sanft nach innen ziehen.'}});
+{const M=MOVES,F=MV_FLOOR,B={head:[160,58],neck:[150,66],hip:[100,94],elbow:[156,80],hand:[160,94],kneeL:[70,108],footL:[40,F],kneeR:[70,108],footR:[40,F]};
+ if(M['Po-Heben am Boden']&&!M['Po-Heben mit Halten'])M['Po-Heben mit Halten']={...M['Po-Heben am Boden'],dur:4};
+ if(M['Beckenboden im Vierfüßler'])M['Bauchnabel einziehen']={...M['Beckenboden im Vierfüßler'],feel:'Tiefe Bauchmuskeln, wie ein Gürtel'};
+ M['Bergsteiger am Sofa']={dur:1.8,props:['150,94 196,94 196,121'],poses:[{...B,kneeR:[124,102],footR:[104,114]},{...B,kneeL:[124,102],footL:[104,114]}],feel:'Bauch, Schultern'}}
+
+/* Schwangerschaft: Woche oder errechneter Termin (S.prof.pdue) -> SSW. Je weiter, desto mehr Zeit zum Umlagern und längere Pausen. */
+const pregDue=()=>(S.prof&&S.prof.pdue)||'';
+const pregDays=()=>{const d=pregDue();return d?280-Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5):-1};
+const pregWeek=()=>{const n=pregDays();return n<0?0:Math.min(42,Math.floor(n/7))};
+const pregTxt=()=>{const n=pregDays();return n<0?'':Math.min(42,Math.floor(n/7))+'+'+(n%7)};
+/* Stufen: ohne Angabe wie 2. Drittel; 1. Drittel +2 s; 2. Drittel Pausen +25 %, Umlagern +4 s; 3. Drittel Pausen +50 %, Umlagern +8 s */
+function pregAdj(){if(!pregOn())return null;const w=pregWeek();return !w||(w>=14&&w<28)?{f:1.25,add:4,t:'Pausen etwas länger, mehr Zeit zum Umlagern'}:w<14?{f:1,add:2,t:'etwas mehr Zeit zwischen den Übungen'}:{f:1.5,add:8,t:'Pausen deutlich länger, viel Zeit zum Umlagern – langsam über die Seite aufstehen'}}
+function pregGaps(st){const a=pregAdj();if(!a)return st;return st.map(x=>x[0]!=='Pause'?x:x[2]==='In Position gehen'||x[2]==='Seite wechseln'?['Pause',x[1]+a.add,x[2]==='In Position gehen'&&a.add>=4?'In Ruhe umlagern':x[2],x[3]]:['Pause',Math.round(x[1]*a.f/5)*5,x[2],x[3]])}
+let pregEdit='';
+const pregDate=()=>{try{return new Date(pregDue()+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}catch(e){return pregDue()}};
+function pregWeekHtml(){const w=pregWeek(),a=pregAdj(),ed=pregEdit||(!w?'w':'');
+ return `<div class="pregbox">${!ed?`<p class="fossi" title="Termin ${esc(pregDate())}"><b>Schwangerschaftswoche ${pregTxt()}</b> · längere Pausen <button class="glink" data-fo-set="pedit">ändern</button></p>`
+ :`<div class="fossw">${ed==='d'?`<label>Errechneter Termin <input type="date" data-preg="due" value="${esc(pregDue())}"></label><button class="glink" data-fo-set="pedit">lieber Woche eintragen</button>`
+  :`<label>Schwangerschaftswoche <input type="number" inputmode="numeric" min="4" max="42" data-preg="w" value="${w||''}" placeholder="z. B. 24"></label><button class="glink" data-fo-set="pdate">oder Termin eintragen</button>`}</div>
+ <p class="fossi">Je weiter die Schwangerschaft, desto längere Pausen und mehr Zeit zum Umlagern.</p>`}</div>`}
+/* Fokus-Startknopf: echte Minuten (im Schwanger-Modus kürzer, weil die Übungen nicht länger werden) */
+const foMinOf=a=>{if(!pregOn())return foLen();const st=foSteps(a,woLv(),foLen());return Math.round(woGaps('fo_'+a,st).reduce((t,x)=>t+x[1],0)/60)};
+document.addEventListener('change',ev=>{const t=ev.target,k=t.dataset&&t.dataset.preg;if(!k)return;S.prof=S.prof||{};
+ if(k==='w'){const v=Math.round(num(t.value)||0);if(v>=1&&v<=42){pregEdit='';const d=new Date(today()+'T12:00');d.setDate(d.getDate()+280-v*7);S.prof.pdue=d.toISOString().slice(0,10)}else if(!t.value)S.prof.pdue=''}
+ else S.prof.pdue=/^\d{4}-\d\d-\d\d$/.test(t.value)?t.value:'';pregEdit='';
+ S.metaT=Date.now();persist();if(wo&&!wo.done&&/^fo_/.test(wo.k)){foBuild(wo.k.slice(3));woRender()}else{const bx=t.closest('.pregbox');if(bx)bx.outerHTML=pregWeekHtml();else render()}});
+
+/* Alternativen auch für die Schwangeren-Bauchübungen */
+for(const [k,v] of Object.entries({'Stütz am Sofa':{n:'Vierfüßler-Schweben',r:'auf allen vieren, leichter',h:'Vierfüßler, Knie 2 cm vom Boden heben und halten. Weiteratmen.'},
+ 'Seitstütz auf Knien':{n:'Knie zum Ellbogen im Stand',r:'im Stand, ohne Stütz',h:'Im Stand Knie zum Gegen-Ellbogen, Oberkörper leicht eindrehen.'},
+ 'Knie zum Ellbogen im Stand':{n:'Bauchnabel einziehen',r:'ruhiger, im Vierfüßler',h:'Vierfüßler. Ausatmen, Bauchnabel sanft Richtung Wirbelsäule ziehen, halten.'},
+ 'Vierfüßler-Strecken':{n:'Bauchnabel einziehen',r:'ruhiger, ohne Strecken',h:'Vierfüßler. Ausatmen, Bauchnabel sanft Richtung Wirbelsäule ziehen, halten.'}}))if(!ALT[k])ALT[k]=v;

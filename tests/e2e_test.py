@@ -199,7 +199,7 @@ try:
         check(pg.locator("#view .woq .wopick [data-wo]").count() == 4 and pg.evaluate("!!(document.querySelector('.woq').compareDocumentPosition(document.querySelector('.weekbox'))&4)"), "Kurz-Workouts immer auf der Startseite, über den Challenges der Woche")
         pg.evaluate("weekly=__wk;render()")
         pg.evaluate("woStart('core','wo_core')"); pg.wait_for_timeout(200)
-        check(pg.is_visible("#wo.on") and "Gleich" in pg.text_content(".won"), "Workout-Timer startet mit Vorbereitung")
+        check(pg.is_visible("#wo.on") and "Als Nächstes" in pg.text_content(".woside") and "Unterarmstütz" in pg.text_content(".won") and pg.text_content(".wosub"), "Workout-Timer startet mit Vorbereitung und zeigt die erste Übung mit Anleitung")
         pg.click("[data-wo-a=skip]"); check("Unterarmstütz" in pg.text_content(".won"), "Erste Übung: Unterarmstütz")
         pg.click("[data-wo-a=pause]"); t1 = pg.text_content("#woT"); pg.wait_for_timeout(1300)
         check(pg.text_content("#woT") == t1, "Pause hält den Timer an")
@@ -376,7 +376,7 @@ try:
         check(pg.evaluate("Object.keys(MOVES).filter(k=>k.includes('|')).length>=30 && Object.entries(CAT).every(([id,c])=>c.v.every(v=>{const m=gymMove({id,v});return m&&moveSvg(m).includes('<animate')})) && gymMove({id:'rudern',v:'Kabelzug sitzend'})!==gymMove({id:'rudern',v:'Langhantel'})"), "Eigene Animation je Ausführung (z. B. Rudern am Kabelzug)")
         check(pg.evaluate("['push','pull','legs'].every(d=>WO['flex_'+d].steps.every(x=>moveFor(x[0])))"), "Dehn-Programme mit Strichmännchen für jede Dehnung")
         g = pg.evaluate("woGaps('flex_legs',WO.flex_legs.steps).filter(x=>x[0]==='Pause').map(x=>x[1]+' '+x[2])")
-        check("5 Seite wechseln" in g and "5 In Position gehen" in g and len(g) == len(pg.evaluate("WO.flex_legs.steps")) - 1, "Dehnen: 5 s zum Seitenwechsel / In Position gehen")
+        check("6 Seite wechseln" in g and "5 In Position gehen" in g and len(g) == len(pg.evaluate("WO.flex_legs.steps")) - 1, "Dehnen: 6 s zum Seitenwechsel / 5 s In Position gehen")
         check(pg.evaluate("['Quadrizepsdehnung links','Brustdehnung rechts','Kindhaltung','Vorbeuge'].every(n=>moveSvg(n).includes('mvhl')&&moveFor(n).m.feel)"), "Dehnen: gedehnte Stelle markiert und benannt")
         check(pg.evaluate("(()=>{const o=clone(S.plan),v=S.planV;S.plan.push=S.plan.push.filter(x=>x.id!=='fly');S.planV=1;const a=planMigrate(),ok=a&&S.plan.push[S.plan.push.length-1].id==='fly'&&S.plan.pull.filter(x=>x.id==='revfly').length===1&&!planMigrate();S.plan=o;S.planV=v;return ok})()"), "7. Übung wird einmalig an bestehende Pläne angehängt")
         check(pg.evaluate("['push','pull','legs'].every(d=>S.plan[d].length===7)"), "Neuer Plan: 7 Übungen pro Tag")
@@ -596,7 +596,7 @@ try:
           homeBuild('legs');const hs=woSteps.call(null,(wo={k:'home_legs',i:0,sw:{}})),hn=hs.map(x=>x[0]);wo=null;out.push(hn.includes('Seitliches Beinheben links')&&hn.includes('Seitliches Beinheben rechts')&&!hn.includes('Seitliches Beinheben'));
           S.prof.knee='1';S.prof.wlv='f';foBuild('beine');foStart('beine');const kn=woSteps().map(x=>x[0]);woClose();out.push(!kn.some(x=>/^(Kniebeugen mit Rucksack|Wandsitzen|Breite Kniebeugen mit Rucksack)$/.test(x)));S.prof.knee='';
           S.prof.wlv='a';foBuild('arme');out.push(FO_ORDER.length===6&&WO.fo_arme.steps.some(x=>x[0]==='Wand-Liegestütze'));
-          S.prof.flen='10';foStart('po');woFinish();foRepOpen=true;woRender();const inp=woEl.querySelector('[data-frep="Po-Heben am Boden"]');if(inp)inp.value='14';foSaveReps();foStart('po');wo.i=woSteps().findIndex(x=>x[0]==='Po-Heben am Boden');woRender();out.push(!!inp&&foReps('Po-Heben am Boden').last===14&&/Letztes Mal 14/.test(woEl.textContent));woClose();
+          S.prof.flen='10';S.prof.fov={};foStart('po');woFinish();foRepOpen=true;woRender();const inp=woEl.querySelector('[data-frep="Po-Heben am Boden"]');if(inp)inp.value='14';foSaveReps();S.prof.fov={};foStart('po');wo.i=woSteps().findIndex(x=>x[0]==='Po-Heben am Boden');woRender();out.push(!!inp&&foReps('Po-Heben am Boden').last===14&&/Letztes Mal 14/.test(woEl.textContent));woClose();
           S.prof={...P};return out.join(',')})()""")
         check(r == ",".join(["true"]*18), "Muskelaufbau zu Hause: 5 Bereiche, 10/20 min, Alternative (gleiche Zeit, zurück), Schwanger-Modus, 20 min = Krafteinheit, Mobility-Varianten, links/rechts getrennt, knieschonend, Arme & Brust, Wiederholungen (" + r + ")")
         pg.evaluate("void(weekly=()=>({k:'s',g:999,t:'x',u:'',s:''}), couple=()=>({k:'s',g:999,m:'sum',t:'x',u:''}), weekDaysIso().forEach(d=>{const x=S.nut.days[d];if(x){delete x.wkc;delete x.cpc}}), render())"); pg.wait_for_timeout(150)
@@ -710,6 +710,34 @@ try:
             mn=Math.min(mn,f?f.getBoundingClientRect().height:0);if(t.top<B.top-1)top=false}woClose();S.prof=P;return Math.round(mn)+','+top})()""")
         pg.set_viewport_size(vp)
         check(int(r.split(",")[0]) >= 90 and r.endswith("true"), "Kleines iPhone (390×664): jede Pole-Übung zeigt ihr Strichmännchen, Titel nicht abgeschnitten (" + r + ")")
+        print("Workout-Ablauf (Pausen-Vorschau, Orga-Zeit, Töne, Abwechslung, Teilen, Schwangerschaftswoche)")
+        r = pg.evaluate("""(()=>{const P={...S.prof},out=[];S.prof.preg='';S.prof.pdue='';S.prof.flen='10';S.prof.wlv='a';S.prof.fov={};S.prof.heq={};
+          foStart('po');let st=woSteps();
+          // 1 Orga-Zeit: zwischen zwei verschiedenen Übungen steht immer eine Pause
+          out.push(st.slice(1).every((x,i,a)=>!a[i+1]||x[0]==='Pause'||a[i+1][0]==='Pause'));
+          // 2 Pause zeigt die nächste Übung mit Anleitung und Figur
+          const pi=st.findIndex(x=>x[2]==='Kurz durchatmen');wo.i=pi;woRender();out.push(woEl.querySelector('.won').textContent===woSide(st[pi+1][0])&&woEl.querySelector('.wosub').textContent===st[pi+1][2]&&!!woEl.querySelector('.wofig')&&/Als Nächstes/.test(woEl.querySelector('.woside').textContent));
+          // 3 Anhalten ist der Hauptknopf, Überspringen unauffällig
+          wo.i=pi+1;woRender();out.push(woEl.querySelector('.gfoot .primary').dataset.woA==='pause'&&!woEl.querySelector('[data-wo-a=skip]').classList.contains('primary'));
+          // 4 Po Anfänger: keine Kniebeugen mehr
+          out.push(!st.some(x=>/Kniebeug/.test(x[0])));
+          // 5 Töne: Start-Signal und Ticken laufen ohne Fehler, Schalter speichert
+          woGo();woRest();woClick(1);out.push(woSnd());localStorage.setItem('sc.wotone','0');out.push(!woSnd());localStorage.removeItem('sc.wotone');
+          // 6 Fertig: Teilen + neues Training, danach andere Übungen
+          const first=st.filter(x=>x[0]!=='Pause').map(x=>x[0]).join();cheerEl.classList.remove('on');woFinish();
+          out.push(!!woEl.querySelector('[data-wo-a=share]')&&!!woEl.querySelector('.womore [data-fo=po]')&&woEl.querySelectorAll('.womore [data-fo]').length===2);woClose();
+          foStart('po');out.push(woSteps().filter(x=>x[0]!=='Pause').map(x=>x[0]).join()!==first);woClose();
+          // 7 Hilfsmittel: Vorbereitung wartet und nennt sie groß
+          S.prof.wlv='f';S.prof.fov={};foStart('po');out.push(wo.paused&&/Rucksack/.test(woEl.querySelector('.wobring').textContent)&&woEl.querySelectorAll('.gfoot button').length===1);woClose();
+          // 8 Schwanger Bauch: eigene Bauch-Übungen
+          S.prof.preg='1';S.prof.wlv='f';foBuild('bauch');const bn=WO.fo_bauch.steps.map(x=>x[0]);out.push(bn.includes('Stütz am Sofa')&&!bn.some(x=>/Crunch|Beinheben$/.test(x)));
+          // 9 SSW: späte Woche = längere Pausen, Übungen nicht länger
+          const pz=w=>{const d=new Date(today()+'T12:00');d.setDate(d.getDate()+280-w*7);S.prof.pdue=d.toISOString().slice(0,10);foStart('bauch');const s=woSteps(),g=s.find(x=>x[2]==='In Ruhe umlagern'||x[2]==='In Position gehen'),p=s.find(x=>x[2]==='Kurz durchatmen');const o=[pregWeek(),g[1],p[1],Math.max(...s.filter(x=>x[0]!=='Pause').map(x=>x[1]))];woClose();return o};
+          const e=pz(10),l=pz(32);out.push(e[0]===10&&l[0]===32&&l[1]>e[1]&&l[2]>e[2]&&l[3]<=50);
+          // 10 SSW-Eingabe auf der Fokus-Karte rechnet den Termin
+          S.prof.pdue='';render();const i=document.querySelector('[data-preg=w]');if(i){i.value='24';i.dispatchEvent(new Event('change',{bubbles:true}))}out.push(pregWeek()===24&&/Schwangerschaftswoche 24\+0/.test(document.body.textContent));
+          S.prof={...P};persist();render();return out.join(',')})()""")
+        check(r == ",".join(["true"]*12), "Workout: Orga-Zeit, Pause zeigt nächste Übung, Anhalten als Hauptknopf, Po ohne Kniebeugen, Töne, Teilen + neues Training, Abwechslung, Hilfsmittel vorab, Schwanger-Bauch, SSW-Pausen (" + r + ")")
         print("Rückblick & Coach")
         pg.click(".nav >> text=Mehr"); pg.click("text=Rückblick"); pg.wait_for_timeout(200)
         check(pg.is_visible(".rvgrid"), "Rückblick zeigt Kennzahlen")
