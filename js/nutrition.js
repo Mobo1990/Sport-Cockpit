@@ -12,10 +12,12 @@ function bmr(w){const P=S.prof,a=P.year?new Date().getFullYear()-P.year:null;if(
 /* Ziele: Kalorien-Zuschlag zum Erhaltungsbedarf. „Fitter werden“ = leichtes Defizit.
    Das Ziel gilt ab dem Tag, an dem es gewählt wurde (S.nut.gh) – frühere Tage behalten ihr altes Ziel und ihre Punkte. */
 const GOAL_ADD={aufbau:300,halten:0,fit:-250,defi:-450},GOAL_N={aufbau:'Muskeln aufbauen',halten:'Gewicht halten',fit:'Fitter werden',defi:'Abnehmen'};
-function goalAt(d){let g=null;for(const x of S.nut.gh||[])if(x.d<=d)g=x.g;return g||S.nut.goal}
+function goalAt(d){let g=null;for(const x of S.nut.gh||[])if(x.d<=d)g=x.g;g=g||S.nut.goal;
+ /* Sopotnia-Tage: kein Defizit – „Fitter werden“/„Abnehmen“ zählen als „Gewicht halten“, das eigentliche Ziel bleibt gespeichert */
+ return typeof sopDayOn==='function'&&sopDayOn(d)&&(g==='fit'||g==='defi')?'halten':g}
 function setGoal(v){const N=S.nut,t=today();if(N.goal===v)return;N.gh=(N.gh||[]).filter(x=>x.d!==t);if(!N.gh.length)N.gh.push({d:'0000-00-00',g:N.goal});N.gh.push({d:t,g:v});N.goal=v;S.metaT=Date.now();persist()}
 /* Bereich für volle Kalorien-Punkte als Hinweis im Essen-Tab */
-function kbandHtml(d,g){if(typeof KCAL_BANDS==='undefined'||d<KCAL_NEW_AB)return '';const b=(KCAL_BANDS[goalAt(d)]||KCAL_BANDS.halten)[0],m=g.kcal-(GOAL_ADD[goalAt(d)]||0);
+function kbandHtml(d,g){if(typeof KCAL_BANDS==='undefined'||d<KCAL_NEW_AB)return '';if(typeof sopFest==='function'&&sopFest(d))return '<p class="kband">Festtag: heute wird nicht gerechnet (+10 gibt es trotzdem).</p>';const m=g.kcal-(GOAL_ADD[goalAt(d)]||0),b=kBands(d,m)[0];
  return `<p class="kband">Volle Punkte (+${b[2]}): ${fmt(Math.round((m+b[0])/10)*10)}–${fmt(Math.round((m+b[1])/10)*10)} kcal · ab 2 Mahlzeiten</p>`}
 function goals(d){const N=S.nut,w=lastWeight(d)||S.prof.weight||80,b=bmr(w),maint=N.maint||(b?Math.round(b*S.prof.act/50)*50:Math.round(w*32/50)*50),G=goalAt(d),add=GOAL_ADD[G]||0;
  const trained=S.sessions.some(s=>iso(s.date)===d&&s.ex.length)||(d===today()&&Object.values(drafts).some(dr=>dr&&dr.ex&&Object.values(dr.ex).some(r=>r.some(x=>x.done))));

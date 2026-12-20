@@ -36,11 +36,11 @@ const CH_BONUS=10;
 const kneeOn=()=>S.prof.knee==='1';
 function dayCh(d){let h=2166136261;for(const c of 'ch'+d)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
  const pick=(arr,n)=>{const a=[...arr],o=[];while(o.length<n&&a.length){h=Math.imul(h^(h>>>15),2246822507)>>>0;o.push(a.splice(h%a.length,1)[0])}return o};
- const ok=c=>!c.ab||d>=c.ab;return [...pick(CH.filter(c=>c.k==='k'&&ok(c)),2),...pick(CH.filter(c=>c.k==='a'&&ok(c)),1)]}
+ const sp=typeof sopDayOn==='function'&&sopDayOn(d),ok=c=>(!c.ab||d>=c.ab)&&(sp?!!c.sop:!c.sop);/* Sopotnia-Tage: eigener Topf (js/sopot.js) */return [...pick(CH.filter(c=>c.k==='k'&&ok(c)),2),...pick(CH.filter(c=>c.k==='a'&&ok(c)),1)]}
 function chDone(d){const list=dayCh(d),done=(S.nut.days[d]||{}).ch||[];return list.filter(c=>done.includes(c.id))}
 function chPoints(d){const dn=chDone(d);return dn.reduce((a,c)=>a+c.pt,0)+(dn.length===3?CH_BONUS:0)}
 function chHtml(){const d=today(),list=dayCh(d),done=chDone(d).map(c=>c.id),n=done.length;
- return `<h3 class="sh">Challenges heute <small class="chn">${n} / 3${n===3?' · Bonus +'+CH_BONUS+' geholt':' · alle 3 = +'+CH_BONUS+' Bonus'}</small></h3><div class="chl">${list.map(c=>{const ok=done.includes(c.id);return `<div class="chi${ok?' ok':''}" data-ch="${c.id}"${c.w&&!ok?'':` role="button" tabindex="0" aria-pressed="${ok}"`}><i aria-hidden="true"></i><div>${c.kn&&kneeOn()?`<b>${esc(c.kn.t)}</b><span>${esc(c.kn.s)}</span><small class="chkn">knieschonende Variante</small>`:`<b>${esc(c.t)}</b><span>${esc(c.s)}</span>${c.kn?`<small class="chkn">Knie schonen: ${esc(c.kn.t)}</small>`:''}`}${c.w&&!ok?`<button class="wogo" data-wo="${c.w}" data-woc="${c.id}">Jetzt starten ›</button>`:''}</div><em>+${c.pt}</em></div>`}).join('')}</div>`}
+ return `<h3 class="sh">Challenges heute <small class="chn">${n} / 3${n===3?' · Bonus +'+CH_BONUS+' geholt':' · alle 3 = +'+CH_BONUS+' Bonus'}</small></h3><div class="chl">${list.map(c=>{const ok=done.includes(c.id);return `<div class="chi${ok?' ok':''}" data-ch="${c.id}"${c.w&&!ok?'':` role="button" tabindex="0" aria-pressed="${ok}"`}><i aria-hidden="true"></i><div>${c.pg&&typeof pregOn==='function'&&pregOn()?`<b>${esc(c.pg.t)}</b><span>${esc(c.pg.s)}</span><small class="chkn">Variante im Schwanger-Modus</small>`:c.kn&&kneeOn()?`<b>${esc(c.kn.t)}</b><span>${esc(c.kn.s)}</span><small class="chkn">knieschonende Variante</small>`:`<b>${esc(c.t)}</b><span>${esc(c.s)}</span>${c.kn?`<small class="chkn">Knie schonen: ${esc(c.kn.t)}</small>`:''}`}${c.w&&!ok?`<button class="wogo" data-wo="${c.w}" data-woc="${c.id}">Jetzt starten ›</button>`:''}</div><em>+${c.pt}</em></div>`}).join('')}</div>`}
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.chi[data-ch]')){ev.preventDefault();ev.target.click()}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ch]');if(!b)return;const d=today(),dd=ND(d),id=b.dataset.ch;
  const before=chDone(d).length;dd.ch=(dd.ch||[]).includes(id)?dd.ch.filter(x=>x!==id):[...(dd.ch||[]),id];touch(d);
@@ -68,12 +68,13 @@ function dGlass(fill){const y=(6+34*(1-Math.min(Math.max(fill,0),1))).toFixed(1)
  return `<svg viewBox="0 0 34 44" aria-hidden="true"><defs><clipPath id="${id}"><path d="M5 4 L29 4 L26 40 L8 40 Z"/></clipPath></defs>${fill>0?`<rect x="0" y="${y}" width="34" height="44" fill="#5FA3E0" clip-path="url(#${id})"/>`:''}<path d="M5 4 L29 4 L26 40 L8 40 Z" fill="none" stroke="${fill>0?'#3F86C9':'#C9C3BA'}" stroke-width="2.2" stroke-linejoin="round"/></svg>`}
 let dRec={d:'',v:0};
 function dRecord(d){if(dRec.d===d)return dRec.v;let v=0;for(let i=1;i<=60;i++){const x=dayShift(d,-i);if(S.nut.days[x]||S.sessions.some(s=>iso(s.date)===x))v=Math.max(v,dayScore(x).pt)}dRec={d,v};return v}
-function duoTodayHtml(sc){const d=today(),g=sc.g,t=sc.t,day=S.nut.days[d]||{},G=goalAt(d),band=(typeof KCAL_BANDS!=='undefined'&&d>=KCAL_NEW_AB)?(KCAL_BANDS[G]||KCAL_BANDS.halten)[0]:null,m=g.kcal-(GOAL_ADD[G]||0);
+function duoTodayHtml(sc){const d=today(),g=sc.g,t=sc.t,day=S.nut.days[d]||{},G=goalAt(d),m=g.kcal-(GOAL_ADD[G]||0),sop=typeof sopDayOn==='function'&&sopDayOn(d),band=(typeof KCAL_BANDS!=='undefined'&&d>=KCAL_NEW_AB)?kBands(d,m)[0]:null;
  const zone=band?[m+band[0],m+band[1]]:null,meals=new Set((day.items||[]).map(i=>i.meal)).size;
- let zh='';if(zone){const zl=fmt(Math.round(zone[0]/10)*10),zu=fmt(Math.round(zone[1]/10)*10);zh=t.kcal<zone[0]?`Gut im Rahmen · Ziel bis heute Abend: ${zl}–${zu} kcal`:t.kcal<=zone[1]?(meals>=2?`Im Ziel · +${band[2]}`:`Im Ziel · +${band[2]} ab 2 Mahlzeiten`):`Über dem Ziel (${zu} kcal)`}
+ let zh='';if(zone){const zl=fmt(Math.round(zone[0]/10)*10),zu=fmt(Math.round(zone[1]/10)*10);zh=sop?(t.kcal<zone[0]?`Urlaubs-Rahmen: ${zl}–${zu} kcal`:t.kcal<=zone[1]?(meals>=2?`Im Urlaubs-Rahmen · +${band[2]}`:`Im Urlaubs-Rahmen · +${band[2]} ab 2 Mahlzeiten`):`Über dem Rahmen. Ist Urlaub, morgen wieder.`):t.kcal<zone[0]?`Gut im Rahmen · Ziel bis heute Abend: ${zl}–${zu} kcal`:t.kcal<=zone[1]?(meals>=2?`Im Ziel · +${band[2]}`:`Im Ziel · +${band[2]} ab 2 Mahlzeiten`):`Über dem Ziel (${zu} kcal)`}
+ if(typeof sopFest==='function'&&sopFest(d))zh='';
  const pDone=t.p>=g.p,st=daySteps(d),sg=stepGoal(),hs=(day.h||{}).st,rec=dRecord(d),w=day.water||0,wg=waterGoal(),n=Math.max(1,Math.ceil(wg/300)),wDone=w>=wg;
  const glasses=Array.from({length:n},(_,i)=>`<button class="wg" data-h="water" data-v="300" aria-label="Glas Wasser, 300 ml">${dGlass(w/300-i)}</button>`).join('');
- return `<div class="dh"><button class="gw" data-a="view" data-v="nut" aria-label="Essen heute, zum Essen-Tab" style="background:none;border:0;box-shadow:none;padding:0;min-height:0">${dGauge(t.kcal,g.kcal,zone)}</button>
+ return `<div class="dh"><button class="gw" data-a="view" data-v="nut" aria-label="Essen heute, zum Essen-Tab" style="background:none;border:0;box-shadow:none;padding:0;min-height:0">${typeof sopFest==='function'&&sopFest(d)?sopFestHtml(t):dGauge(t.kcal,g.kcal,zone)}</button>
  ${zh?`<p class="zh${zone&&t.kcal>=zone[0]&&t.kcal<=zone[1]&&meals>=2?' ok':''}"><i></i>${zh}</p>`:''}
  <div class="mr"><button class="mi" data-a="view" data-v="nut">${dRing(g.p?t.p/g.p:0,'#6F8F7E',fmt(Math.round(t.p)),pDone)}<b>Protein</b><small>${pDone?'geschafft · +20':`noch ${fmt(Math.round(g.p-t.p))} g`}</small></button>
  <button class="mi" data-h="stepin">${dRing(sg?st/sg:0,'#D29A4E',fmt(Math.round(st)),st>=sg)}<b>Schritte</b><small>${st>=sg?'geschafft · +10':`noch ${fmt(Math.round(sg-st))}`}</small></button>
@@ -83,7 +84,7 @@ function duoTodayHtml(sc){const d=today(),g=sc.g,t=sc.t,day=S.nut.days[d]||{},G=
  <div class="wa"><div class="wh"><b>Wasser</b><span class="${wDone?'ok':''}">${fmt(w/1000)} / ${fmt(wg/1000)} l${wDone?' · geschafft +10':` · noch ${fmt((wg-w)/1000)} l`}</span></div>
  <div class="gl">${glasses}</div>
  ${wml?`<div class="wml"><input id="wMl" inputmode="numeric" placeholder="ml" aria-label="Menge in ml"><button class="primary" data-h="wmlok">+ ml</button><button class="ghost" data-h="wml" aria-label="Abbrechen">✕</button></div>`:`<div class="wx"><button data-h="water" data-v="750">+ Flasche</button><button data-h="wml">+ ml</button>${w&&day.wlast?`<button data-h="wundo" aria-label="Letzte Menge zurücknehmen">${fmt(day.wlast)} ml zurück</button>`:''}</div>`}</div>
- <div class="wt"><label for="hW">Gewicht heute</label><input id="hW" inputmode="decimal" placeholder="${lastWeight(d)?fmt(lastWeight(d)):'kg'}" value="${day.w&&day.wsrc!=='prof'?fmt(day.w):''}" aria-label="Gewicht heute in kg"><span>kg</span><button data-h="w">${day.w&&day.wsrc!=='prof'?'✓':'OK'}</button></div></div>`}
+ ${sop?'':`<div class="wt"><label for="hW">Gewicht heute</label><input id="hW" inputmode="decimal" placeholder="${lastWeight(d)?fmt(lastWeight(d)):'kg'}" value="${day.w&&day.wsrc!=='prof'?fmt(day.w):''}" aria-label="Gewicht heute in kg"><span>kg</span><button data-h="w">${day.w&&day.wsrc!=='prof'?'✓':'OK'}</button></div>`}</div>`}
 function goalsHtml(){const d=today(),w=(S.nut.days[d]||{}).water||0,wg=waterGoal(),st=daySteps(d),sg=stepGoal(),hs=((S.nut.days[d]||{}).h||{}).st;
  return `<section class="dgoals"><div class="dg"><div class="tl"><span>Wasser</span><span><b>${fmt(w/1000)}</b> / ${fmt(wg/1000)} l</span></div>${rbar(w,wg,'up')}
   <div class="dgb${wml?'':' wbtn'}">${wml?`<input id="wMl" inputmode="numeric" placeholder="ml" aria-label="Menge in ml"><button class="primary" data-h="wmlok">+ ml</button><button class="ghost" data-h="wml" aria-label="Abbrechen">✕</button>`:`<button data-h="water" data-v="300">+ Glas</button><button data-h="water" data-v="750">+ Flasche</button><button class="ghost wmlb" data-h="wml">+ eigene Menge (ml)</button>`}</div><div class="dgf">${w>=wg?'<small class="ok">Ziel geschafft · +10</small>':`<small>noch ${fmt((wg-w)/1000)} l · +10</small>`}${w&&(S.nut.days[d]||{}).wlast?`<button class="undo" data-h="wundo" aria-label="Letzte Menge zurücknehmen">−${fmt((S.nut.days[d]||{}).wlast)} ml zurück</button>`:''}</div></div>
@@ -121,13 +122,15 @@ const KCAL_NEW_AB='2026-11-25',KCAL_BANDS={fit:[[-400,-100,10,'Leichtes Defizit'
  defi:[[-600,-300,10,'Defizit im Ziel'],[-300,-100,5,'Kleines Defizit'],[-800,-600,5,'Defizit etwas groß']],
  halten:[[-100,100,10,'Kalorien gehalten'],[-250,250,5,'Fast gehalten']],aufbau:[[150,450,10,'Überschuss im Ziel'],[0,150,5,'Kleiner Überschuss'],[450,600,5,'Überschuss etwas groß']]};
 function kcalPts(d,g,t,day){const meals=new Set(((day||{}).items||[]).map(i=>i.meal)).size;if(meals<2)return{p:0};if(g.bmr&&t.kcal<g.bmr)return{p:0,t:'Zu wenig gegessen'};
- const diff=t.kcal-(g.kcal-(GOAL_ADD[goalAt(d)]||0));for(const [lo,hi,p,tx] of KCAL_BANDS[goalAt(d)]||KCAL_BANDS.halten)if(diff>=lo&&diff<=hi)return{p,t:tx};return{p:0}}
+ const diff=t.kcal-(g.kcal-(GOAL_ADD[goalAt(d)]||0));for(const [lo,hi,p,tx] of kBands(d,g.kcal-(GOAL_ADD[goalAt(d)]||0)))if(diff>=lo&&diff<=hi)return{p,t:tx};return{p:0}}
+/* Punkte-Bereiche des Tages; in Sopotnia ein Rahmen von ±20 % statt der Ziel-Zone */
+function kBands(d,m){return typeof sopDayOn==='function'&&sopDayOn(d)&&goalAt(d)==='halten'?sopBands(m):KCAL_BANDS[goalAt(d)]||KCAL_BANDS.halten}
 function dayScore(d){const g=goals(d),t=totals(d),day=S.nut.days[d]||{},ss=S.sessions.filter(s=>iso(s.date)===d);let pt=0;const why=[];
  const tr=ss.find(s=>s.ex.length);if(tr){pt+=30;why.push('Training +30')}
- const c=ss.reduce((a,s)=>a+(s.cardio||[]).reduce((b,x)=>b+x.min,0),0),hh=day.h||{};if(c>=20){pt+=15;why.push('Cardio +15')}else if((hh.tm||0)>=30){pt+=15;why.push('Bewegung (Watch) +15')}
+ const c=ss.reduce((a,s)=>a+(s.cardio||[]).reduce((b,x)=>b+x.min,0),0),hh=day.h||{};if(c>=20){pt+=15;why.push((typeof SOP_WALK!=='undefined'&&ss.some(s=>(s.cardio||[]).some(x=>x.type===SOP_WALK))?'Waldrunde':'Cardio')+' +15')}else if((hh.tm||0)>=30){pt+=15;why.push('Bewegung (Watch) +15')}
  if(daySteps(d)>=stepGoal()){pt+=10;why.push('Schrittziel +10')}
  if(t.kcal>0){if(t.p>=g.p){pt+=20;why.push('Protein +20')}else if(t.p>=g.p*.9){pt+=10;why.push('Protein fast +10')}
-  if(d>=KCAL_NEW_AB){const k=kcalPts(d,g,t,day);if(k.p){pt+=k.p;why.push(k.t+' +'+k.p)}}
+  if(typeof sopFest==='function'&&sopFest(d)){/* Festtag: keine Kalorien-Wertung */}else if(d>=KCAL_NEW_AB){const k=kcalPts(d,g,t,day);if(k.p){pt+=k.p;why.push(k.t+' +'+k.p)}}
   else{const dev=Math.abs(t.kcal-g.kcal)/g.kcal;if(dev<=.1){pt+=20;why.push('Kalorien im Ziel +20')}else if(dev<=.2){pt+=10;why.push('Kalorien nah dran +10')}}}
  if(day.af===1){const n=afStreak(d),p=afDay(d,n);pt+=p;why.push(`Alkoholfrei Tag ${n} +${p}`)}
  const chp=chPoints(d);if(chp){pt+=chp;why.push((chDone(d).length===3?'Alle Challenges +':'Challenges +')+chp)}
@@ -136,6 +139,7 @@ function dayScore(d){const g=goals(d),t=totals(d),day=S.nut.days[d]||{},ss=S.ses
  if(day.w&&day.wsrc!=='prof'){pt+=5;why.push('Gewogen +5')}if((day.water||0)>=waterGoal()){pt+=10;why.push('Wasserziel +10')}
  if(day.wkc){pt+=WK_PTS;why.push('Wochen-Challenge +'+WK_PTS)}if(day.cpc){pt+=CP_PTS;why.push('Paar-Challenge +'+CP_PTS)}
  {const ap=advPoints(d);if(ap){pt+=ap;why.push('Adventstürchen +'+ap)}}
+ if(typeof sopPoints==='function')for(const [p,tx] of sopPoints(d)){pt+=p;why.push(tx+' +'+p)}
  const prn=ss.reduce((a,s)=>a+(s.prn||0),0);if(prn){pt+=10*prn;why.push(prn+'× Bestwert +'+10*prn)}
  return{pt,why,g,t,c,tr:tr?DAYS[tr.day].n:''}}
 function weekScore(){const m=new Date(wk(Date.now()));let sum=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(d.getDate()+i);if(d>new Date())break;sum+=dayScore(iso(d)).pt}return sum}
@@ -147,7 +151,9 @@ let lastPub='',lastTd='';/* Trainingstage (42 Tage) für den Kalender des Partne
 async function publish(){if(!HA.token||!S.prof.name)return;const d=today(),s=dayScore(d);
  const base={d,k:Math.round(s.t.kcal),kz:s.g.kcal,p:Math.round(s.t.p),pz:s.g.p,tr:s.tr,c:Math.round(s.c),pt:s.pt,wp:weekScore(),w:myWeekStats(),tp:myTotal(),af:(S.nut.days[d]||{}).af||0};
  /* Wasser und Schritte von heute (für den Zwischenstand um 22 Uhr) – nur wenn es in 255 Zeichen passt, nie abgeschnittenes JSON */
- const full={...base,wa:(S.nut.days[d]||{}).water||0,wz:waterGoal(),s:daySteps(d),sz:stepGoal()};let v=JSON.stringify(full);if(v.length>255)v=JSON.stringify(base);if(v===lastPub)return;
+ /* Sopotnia: aktive Tage (13 Bits) fürs gemeinsame Waldbild */
+ const sp=typeof sopIn==='function'&&sopIn(d)?{sp:sopMask().toString(36)}:{};
+ const full={...base,...sp,wa:(S.nut.days[d]||{}).water||0,wz:waterGoal(),s:daySteps(d),sz:stepGoal()};let v=JSON.stringify(full);if(v.length>255)v=JSON.stringify({...base,...sp});if(v.length>255)v=JSON.stringify(base);if(v===lastPub)return;
  try{const r=await haCall([{type:'call_service',domain:'input_text',service:'set_value',service_data:{entity_id:'input_text.sport_cockpit_'+slugN(S.prof.name),value:v.slice(0,255)}}]);if(r[0]&&r[0].success)lastPub=v}catch(e){}
  if(typeof tdMine==='function'){const tv=JSON.stringify(tdMine());if(tv!==lastTd){try{const r=await haCall([{type:'call_service',domain:'input_text',service:'set_value',service_data:{entity_id:'input_text.sport_cockpit_'+slugN(S.prof.name)+'_tage',value:tv}}]);if(r[0]&&r[0].success)lastTd=tv}catch(e){}}}
  const dd=S.nut.days[d];if(dd&&s.t.p>=s.g.p&&!dd.pg){dd.pg=1;touch(d);tell('Proteinziel geschafft','💪 '+S.prof.name+' hat heute '+Math.round(s.t.p)+' g Protein gegessen.')}}

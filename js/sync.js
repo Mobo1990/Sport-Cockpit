@@ -67,7 +67,7 @@ let hxState='';
 function haCode(){return 'duo-ha:'+btoa(unescape(encodeURIComponent(JSON.stringify({u:HA.url,t:HA.token}))))}
 function haFromCode(s){const m=String(s||'').match(/duo-ha:([A-Za-z0-9+/=]+)/);if(!m)return null;try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return j.u&&j.t?j:null}catch(e){return null}}
 async function haConnect(u,t){const old={...HA};HA.url=u;if(t)HA.token=t;note('Verbinde …');try{await haCall([]);localStorage.setItem('sc.ha',JSON.stringify(HA));note('Verbunden');render();syncNow();return true}catch(e){HA=old;note(e.message);return false}}
-function renderSettings(){return renderProfile()+`<section class="meal" style="margin-top:24px"><header><h3>Home Assistant</h3><span>${HA.url&&HA.token?'verbunden':'nicht eingerichtet'}</span></header>
+function renderSettings(){return renderProfile()+(typeof sopSettingsHtml==='function'?sopSettingsHtml():'')+`<section class="meal" style="margin-top:24px"><header><h3>Home Assistant</h3><span>${HA.url&&HA.token?'verbunden':'nicht eingerichtet'}</span></header>
  <p class="tip" style="padding:0 0 8px">Deine Daten werden in deinem Home Assistant gespeichert (pro HA-Benutzer). Adresse: deine Nabu-Casa-URL. Token: HA → Profil → Sicherheit → „Langlebiges Zugriffstoken erstellen“.</p>
  <div class="cform"><div class="full"><label for="haUrl">Adresse</label><input id="haUrl" placeholder="https://xxxxxxxx.ui.nabu.casa" value="${esc(HA.url)}" autocapitalize="off" autocorrect="off"></div>
  <div class="full"><label for="haTok">Token</label><input id="haTok" type="password" placeholder="${HA.token?'gespeichert – zum Ändern neu einfügen':'Token einfügen'}" autocapitalize="off" autocorrect="off"></div></div>

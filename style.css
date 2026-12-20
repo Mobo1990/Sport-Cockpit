@@ -1271,3 +1271,91 @@ details.fopreg summary{font-weight:400}
 #wo .gh b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wo .woshare [data-wo-a=tell]{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (max-height:740px){#wo .woprep .wofeel{display:none}#wo .woprep .wobring{padding:6px 10px;font-size:15px}}
+/* ===================== Sopotnia-Modus (js/sopot.js) =====================
+   Marke bleibt: Creme, Terrakotta als einziger Akzent; Tannengrün (--d-saged) nur für Illustration und Modus-Marke. */
+.sopmark{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:10px 0 0;padding:0 14px 0 10px;border-radius:999px;border:1px solid #c9d8cf;background:var(--d-sagel,#E3ECE6);color:var(--d-saged,#3E5A4C);font:700 15px var(--fb);box-shadow:none}
+.sopmark em{font-style:normal;font-size:18px;line-height:1}
+.soptree{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.hero2:has(.sopmark){align-items:flex-start}
+.soptoday,.soppic,.soprecap{background:var(--s1);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:0 0 14px}
+.soph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.soph h3{margin:0;font:800 22px var(--fh);letter-spacing:-.2px}.soph>span{font-size:14px;color:var(--mute);text-align:right}.soph>span b{color:var(--ink);font:800 18px var(--fh)}
+.sopstate{margin:8px 0 4px;padding:9px 12px;border-radius:12px;background:var(--s2);font-size:15px;color:var(--ink)}
+.sopstate.ok{background:var(--d-sagel,#E3ECE6);color:#2c4337;font-weight:600}
+.sopway{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px;border-top:1px solid var(--line)}
+.sopstate+.sopway{border-top:0}
+.sopway.col{flex-direction:column;align-items:stretch;gap:10px}
+.sopwt{display:flex;flex-direction:column;gap:2px;min-width:0}.sopwt b{font:800 19px var(--fh)}.sopwt span{font-size:14px;color:var(--mute);line-height:1.35}
+.sopway .primary{flex:none;min-height:52px;font-size:18px;padding:0 22px}
+.sopok{flex:none;font-style:normal;font-weight:700;font-size:15px;color:#2c4337;background:var(--d-sagel,#E3ECE6);padding:8px 12px;border-radius:999px}
+.soptoday .hwlen{margin:0 0 14px}
+.sopmins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sopmins button{min-height:56px;padding:0;font:800 22px var(--fh);border-radius:14px;background:var(--s1);border:1.5px solid var(--line);color:var(--ink)}
+.sopmins small{font:600 13px var(--fb);color:var(--mute)}
+.soprnd{flex:none;min-height:56px;min-width:104px;border-radius:14px;border:1.5px solid var(--line);background:var(--s1);font:800 18px var(--fh);color:var(--ink)}
+.sopdots{display:flex;gap:6px;margin-top:6px}.sopdots i{width:22px;height:8px;border-radius:4px;background:#d9cfc5;border:1px solid #8c7f78}.sopdots i.on{background:var(--d-saged,#3E5A4C);border-color:var(--d-saged,#3E5A4C)}
+.sopundo{display:block;min-height:44px;padding:0!important;color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+/* Waldbild */
+.sopart{display:block;width:100%;height:auto;margin:10px 0 6px;border-radius:14px;background:linear-gradient(#eef3ef,#f7f2ea)}
+.sopart g{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sopart .g{stroke:var(--d-saged,#3E5A4C);fill:#dbe7df}.sopart .t{stroke-width:1.4;stroke:#6A5E57}.sopart .a{stroke:var(--acc)}.sopart .af{fill:#f3c98b;stroke:none}
+.sopart .s{stroke:none;fill:#8fa69a}
+.sopart g.off{stroke:#b9aea4;stroke-width:1;stroke-dasharray:2 4}.sopart g.off *{stroke:#b9aea4;fill:none;stroke-width:1}.sopart g.off .af,.sopart g.off .s{display:none}
+.sopdays{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.sopdays li{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:8px;background:var(--s2);min-width:0;border:1.5px solid transparent}
+.sopdays b{font:700 13px var(--fh);color:var(--ink)}.sopdays i{font-style:normal;font-size:11px;line-height:1;height:11px;color:#2c4337;font-weight:700;letter-spacing:-1px}
+.sopdays li.on{background:var(--d-sagel,#E3ECE6)}.sopdays li.td{border-color:var(--ink)}.sopdays li.fut b{color:var(--mute)}
+.sopcap{margin:10px 0 0;font-size:14px;color:var(--mute);line-height:1.4}
+.sopnum{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sopnum li{background:var(--s2);border-radius:12px;padding:10px 4px;text-align:center}.sopnum b{display:block;font:800 24px var(--fh)}.sopnum span{font-size:12px;color:var(--mute)}
+/* Essen */
+.sopfood{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;min-height:60px;margin:8px 0 0;padding:10px 14px;text-align:left;border-radius:14px;background:var(--d-sagel,#E3ECE6);border:1px solid #c9d8cf;color:var(--ink)}
+.sopfood b{grid-column:1;font:800 17px var(--fh)}.sopfood span{grid-column:1;font-size:13px;color:#4a5c52;font-weight:500}.sopfood em{grid-column:2;grid-row:1/3;font-style:normal;font-size:22px;color:var(--d-saged,#3E5A4C)}
+.sopfest{display:block;text-align:left;padding:14px 16px;border-radius:16px;background:var(--d-sagel,#E3ECE6);color:var(--ink);font-size:17px;line-height:1.35}.sopfest b{font:800 20px var(--fh)}
+.sopfest small{display:block;margin-top:4px;font-size:14px;color:#4a5c52}
+.sopmore{margin:6px 0 16px;background:var(--s1);border-radius:var(--r);box-shadow:var(--sh);padding:0 16px}
+.sopmore summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 19px var(--fh);cursor:pointer;list-style:none}
+.sopmore summary::-webkit-details-marker{display:none}.sopmore summary::after{content:"›";font-size:22px;color:var(--mute);transform:rotate(90deg)}.sopmore[open] summary::after{transform:rotate(-90deg)}
+.sopmore summary small{font:500 13px var(--fb);color:var(--mute);margin-left:auto}.sopmore[open]{padding-bottom:16px}
+/* Dialoge */
+html.sopopen,html.sopopen body{overflow:hidden}
+.sopdlg{position:fixed;inset:0;z-index:58;display:none;background:rgba(34,28,26,.5)}
+.sopdlg.on{display:flex;align-items:flex-end;justify-content:center}
+.sopdlg.welcome{background:var(--bg);align-items:stretch}
+.sopw{width:100%;max-width:520px;margin:0 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.sopwart{flex:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 0;background:linear-gradient(#dfe9e2,var(--bg))}
+.sopwart .sopart{margin:0;background:none;max-height:30vh}
+.sopwb{padding:6px 22px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column}
+.sopdate{margin:0;font:700 14px var(--fb);letter-spacing:.6px;color:var(--d-saged,#3E5A4C)}
+.sopw h2{margin:2px 0 6px;font:800 clamp(28px,7.4vw,36px)/1.05 var(--fh);letter-spacing:-.5px;outline:0}
+.soplead{margin:0 0 12px;font-size:16px;line-height:1.4;color:var(--ink)}
+.sopl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.sopl li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}
+.sopic{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--d-sagel,#E3ECE6);fill:none;stroke:var(--d-saged,#3E5A4C);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sopl b{display:block;font:800 17px var(--fh)}.sopl span{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.sopw .primary{width:100%;min-height:56px;margin-top:4px}
+.sopw .glink{align-self:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.sopfine{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+.soppreg{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:14px;line-height:1.4;color:var(--ink)}
+.sops{width:100%;max-width:520px;max-height:90vh;max-height:min(90vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s1);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -10px 40px rgba(34,28,26,.2)}
+.sopsh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.sopsh h2{margin:0;font:800 24px var(--fh);outline:0}
+.sopx{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--s2);font-size:17px;color:var(--ink)}
+.sops h3{margin:14px 0 6px;font:800 17px var(--fh)}
+.sopul{margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.45;color:var(--ink)}.sopul li{margin:0 0 4px}
+.sopact{display:flex;gap:10px;margin-top:16px}.sopact button{flex:1;min-height:52px}.sopact .primary{font-size:18px;padding:0 12px}
+.ghostb{background:var(--s1);border:1.5px solid var(--line);color:var(--ink);font-weight:700}
+.sopsize{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.sopsize button{min-height:48px;font:800 16px var(--fh)}.sopsize button[aria-pressed=true]{background:var(--dark,#3E5A4C);border-color:var(--dark,#3E5A4C);color:#fff}
+.soplast{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;padding:6px 12px;border-radius:12px;background:var(--d-sagel,#E3ECE6);font-size:14px;font-weight:600;color:#2c4337}
+.soplast .glink{min-height:40px;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.sopfl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.sopfl button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 14px;text-align:left;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.sopfl li:first-child button{background:var(--d-sagel,#E3ECE6);border-color:#c9d8cf}
+.sopfl b{display:block;font:700 16px var(--fb)}.sopfl small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.sopfl em{flex:none;font-style:normal;text-align:right;font:800 16px var(--fh);white-space:nowrap}
+.sopset .actions{margin:0}
+#sop button:focus-visible,.sopmark:focus-visible,.soptoday button:focus-visible,.sopfood:focus-visible,.sopmore summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* einmaliger, kurzer Schneefall nur im Willkommen; bei „Bewegung reduzieren“ gar nicht */
+@media (prefers-reduced-motion:no-preference){.sopart.sopfall .s circle{animation:sopsnow 4.5s ease-in 1 both}.sopart.sopfall .s circle:nth-child(2n){animation-duration:3.6s}.sopart.sopfall .s circle:nth-child(3n){animation-delay:.5s}}
+@keyframes sopsnow{from{transform:translateY(-70px);opacity:0}25%{opacity:1}to{transform:translateY(0);opacity:1}}
+@media(max-width:360px){.sopdays{gap:2px}.sopdays b{font-size:12px}.sopway .primary{padding:0 16px}}

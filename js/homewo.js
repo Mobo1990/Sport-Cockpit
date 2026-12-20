@@ -4,7 +4,8 @@
    Ein geschafftes Heim-Training zählt wie eine Krafteinheit (Training +30, Wochenziel, Serie).
    Steigerung: alle 3 geschafften Einheiten eines Tages länger arbeiten / kürzer pausieren. */
 'use strict';
-const isHome=()=>!!S.prof&&S.prof.loc==='home';
+const sopHut=()=>typeof sopOn==='function'&&sopOn();/* Sopotnia-Modus: Hütten-Training für alle (js/sopot.js) */
+const isHome=()=>sopHut()||(!!S.prof&&S.prof.loc==='home');
 /* Neue Strichmännchen (Gelenke wie in moves.js; Boden y=122) */
 {const M=MOVES,POLE=x=>`${x},-10 ${x},122`,FEET_BAND=[[96,MV_FLOOR,'handL'],[104,MV_FLOOR,'handR']];
  const strip=(k,o)=>{const b={...M[k]};delete b.load;return{...b,...o}};
@@ -65,7 +66,7 @@ MOVES['Seitliches Beinheben']=MOVES['Seitliches Beinheben']||{dur:2.2,poses:[
  {head:[46,108],neck:[58,112],hip:[100,116],elbowL:[60,120],handL:[50,121],elbowR:[80,112],handR:[96,114],kneeL:[126,118],footL:[152,119],kneeR:[124,104],footR:[148,92]}]};
 /* Übung: [Name, Kurz-Anleitung (1 Satz), Leichter]. Standard: ohne Geräte – Band und Stange nur, wenn vorhanden. */
 const WARM_Q=['Seitschritte im Stand',40,'Leise warm werden, Arme mit.'];
-const HOME={
+const HOME_STD={
  push:{n:'Ganzkörper A',k:'A',sub:'Beine · Rücken · Brust · Po · Bauch',warm:[WARM_Q,['Katze-Kuh',40,'Rücken rund und hohl.']],
   circ:[['Kniebeugen mit Rucksack',`${RUCK} vor die Brust. Po nach hinten.`,'Ohne Rucksack, nur bis zum Stuhl.'],
    ['Rudern mit Wasserflaschen','Vorgebeugt, Rücken gerade, volle Flaschen zum Bauch ziehen.','Kleinere Flaschen.'],
@@ -90,6 +91,8 @@ const HOME={
    ['Seitliches Beinheben','Seitlich liegen, oberes Bein heben.','Kleinere Bewegung.'],
    ['Rücken heben in Bauchlage','Arme und Beine leicht anheben, kurz halten.','Nur Arme oder nur Beine.']],
   cool:[['Vorbeuge',40,'Knie leicht gebeugt, locker hängen lassen.'],['Hüftbeuger links',30,'Ausfallschritt, Hüfte nach vorn.'],['Hüftbeuger rechts',30,'Ausfallschritt, Hüfte nach vorn.']]}};
+/* Aktives Programm: zu Hause Ganzkörper A/B/C, in Sopotnia die Hütten-Trainings */
+const HOME=new Proxy(HOME_STD,{get:(t,k)=>(sopHut()&&typeof SOP_HOME!=='undefined'?SOP_HOME:t)[k]});
 /* Mit Band oder Stange: stärkerer Zug fürs Rücken- und Schultertraining (statt der Flaschen-Übungen) */
 const HOME_PLUS={push:{1:{need:'pole',x:['Rudern an der Stange','Stange greifen, schräg nach hinten lehnen, Brust zur Stange.','Aufrechter stehen.']},4:{need:'band',x:['Band zum Gesicht ziehen','Band auf Kopfhöhe an der Stange, Ellbogen hoch und weit.','Band lockerer.']}},
  pull:{1:{need:'band',x:['Band nach unten ziehen','Band oben befestigt, auf einen festen Stuhl setzen, Ellbogen zu den Hüften.','Band lockerer.']},4:{need:'band',x:['Arme beugen mit Band','Auf das Band stellen, Hände zu den Schultern.','Band lockerer.']}},
@@ -99,7 +102,7 @@ const HOME_KNEE={'Kniebeugen mit Rucksack':['Kniebeugen bis zum Stuhl','Nur bis 
  'Ausfallschritt, Fuß auf dem Sofa':['Po-Heben am Sofa','Schultern ans Sofa, Hüfte hoch, oben Po fest.','Flach auf dem Boden.'],
  'Auf die Stufe steigen':['Po-Heben am Boden','Rückenlage, Füße nah am Po, Hüfte hoch.','Kleinere Bewegung.']};
 const homeEq=()=>{const e=(S.prof&&S.prof.heq)||{};return{band:e.band===1,pole:e.pole===1}};
-const homeCirc=d=>{const eq=homeEq(),P=HOME_PLUS[d]||{},kn=typeof kneeOn==='function'&&kneeOn();return HOME[d].circ.map((c,i)=>{const p=P[i];let x=p&&eq[p.need]?p.x:c;if(kn&&HOME_KNEE[x[0]])x=HOME_KNEE[x[0]];return x})};
+const homeCirc=d=>{if(sopHut())return sopCirc(d);const eq=homeEq(),P=HOME_PLUS[d]||{},kn=typeof kneeOn==='function'&&kneeOn();return HOME[d].circ.map((c,i)=>{const p=P[i];let x=p&&eq[p.need]?p.x:c;if(kn&&HOME_KNEE[x[0]])x=HOME_KNEE[x[0]];return x})};
 /* Länge: kurz (≈10 min) / normal / lang. Stufe: nach 3 Einheiten länger arbeiten, kürzer pausieren – „zu leicht“ beschleunigt, „zu schwer“ bremst */
 const HOME_LEN={k:{n:'Kurz',r:2,e:4},n:{n:'Normal',r:3,e:6},l:{n:'Lang',r:4,e:6}};/* Runden, Übungen pro Runde */
 const HOME_LV=[[40,20],[45,20],[50,15]];/* Übung s, Pause s */
@@ -114,7 +117,7 @@ function homeSteps(d){const P=HOME[d],[w,r]=HOME_LV[homeLv(d)],L=homeLen(),C=hom
   if(k<L.r)st.push(['Pause',45,`Runde ${k} geschafft – kurz trinken`])}
  return [...st,...(L.e<6?P.cool.slice(0,2):P.cool)]}
 const homeMin=d=>Math.round(woGaps('home_'+d,homeSteps(d)).reduce((a,x)=>a+x[1],0)/60);
-function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+x[1],0)/60),steps:st,home:d};return WO['home_'+d]}
+function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+x[1],0)/60),steps:st,home:d,...(sopHut()?{need:sopNeed(st)}:{})};return WO['home_'+d]}
 function homeStart(d){if(!HOME[d])d='push';homeBuild(d);woStart('home_'+d)}
 /* Länge im Training-Tab: Schritte inkl. „Seite wechseln“ */
 /* Nächster Tag laut Plan (A → B → C) */
@@ -128,7 +131,7 @@ function homeFinish(k){const d=k.slice(5);if(!HOME[d])return;const date=Date.now
 /* Abschluss: Punkte + Wochenstand zuerst, dann eine Frage „Wie war's?“, Wiederholungen nur auf Wunsch */
 let homeRepOpen=false;
 function homeDoneHtml(){if(!homeLast)return '';const s=S.sessions.find(x=>x.id===homeLast.id),pts=dayScore(today()).pt-homeLast.p0,w=homeWeek(),C=homeCirc(homeLast.d).slice(0,homeLen().e).filter(([n])=>!HOME_HOLD.test(n));
- return `<div class="hwsum"><b class="cond">+${Math.max(30,pts)}</b><span>Punkte · zählt wie Studio-Training</span><span>Diese Woche ${w.n} von ${w.g} – ${w.txt}</span>${typeof sharePartner==='function'&&sharePartner()?`<span>${esc(sharePartner())} sieht: „${esc(S.prof.name||'')} hat ${esc(HOME[homeLast.d].n)} (zu Hause) trainiert“</span>`:''}</div>
+ return `<div class="hwsum"><b class="cond">+${Math.max(30,pts)}</b><span>Punkte · zählt wie Studio-Training</span>${sopHut()?`<span>Heute aktiv – Teil ${sopNo(today())} vom Waldbild ist gemalt</span>`:''}<span>Diese Woche ${w.n} von ${w.g} – ${w.txt}</span>${typeof sharePartner==='function'&&sharePartner()?`<span>${esc(sharePartner())} sieht: „${esc(S.prof.name||'')} hat ${esc(HOME[homeLast.d].n)}${sopHut()?'':' (zu Hause)'} trainiert“</span>`:''}</div>
  <div class="hwfeel"><b>Wie war's?</b><div>${[['l','Zu leicht'],['m','Passt'],['h','Zu schwer']].map(([k,l])=>`<button data-hw="feel" data-v="${k}" aria-pressed="${s&&s.feel===k}">${l}</button>`).join('')}</div>
  ${s&&s.feel?`<small>${s.feel==='l'?'Gut – beim nächsten Mal wird es schneller etwas länger.':s.feel==='h'?'Okay – wir steigern langsamer. Nimm ruhig die leichtere Variante.':'Prima, genau richtig.'}</small>`:''}</div>
  ${homeRepOpen?`<div class="hwrep"><b>Wiederholungen der letzten Runde</b><small>Freiwillig. Leer lassen, was du nicht weißt.</small>
@@ -148,12 +151,12 @@ const homeLenHtml=d=>`<div class="hwlen" role="group" aria-label="Länge">${Obje
 function homeTrainHtml(){const d=HOME[day]?day:'push',P=HOME[d],w=homeBuild(d),lv=homeLv(d),[ws,rs]=HOME_LV[lv],C=homeCirc(d).slice(0,homeLen().e),eq=homeEq(),wk_=homeWeek(),nx=homeNext();
  const all=C.map(c=>c[0]+c[1]).join(),need=[];if(/Rucksack/.test(all))need.push('Rucksack (ca. 5 kg)');if(/Flasche/.test(all))need.push('2 volle Wasserflaschen');if(/Sofa/.test(all))need.push('Sofa');if(/Stuhl/.test(all))need.push('fester Stuhl');if(/Handtuch/.test(all))need.push('Handtuch');if(/Stufe/.test(all))need.push('Treppenstufe');if(/Band/.test(all))need.push('Band');if(/Stange/.test(all))need.push('Stange');
  return `<section class="hwo"><p class="hwwk"><b>Diese Woche ${wk_.n} von ${wk_.g}</b> – ${wk_.txt}${nx!==d?`<br>Du hast ${esc(P.n)} gewählt – laut Plan wäre <button class="glink" data-a="day" data-d="${nx}">${esc(HOME[nx].n)}</button> dran. Beides ist okay.`:`<br>Heute dran: ${esc(P.n)}`}</p>
- <small>Zu Hause · ohne Studio · leise</small><h2>${esc(P.n)}</h2><p>${esc(P.sub)}</p>
+ <small>${sopHut()?'Sopotnia · Treppe, Stuhl, 10-kg-Scheibe':'Zu Hause · ohne Studio · leise'}</small><h2>${esc(P.n)}</h2><p>${esc(P.sub)}</p>
  ${homeLenHtml(d)}
  <ol class="hwl">${C.map(([x,h])=>{const r=homeReps(x);return `<li>${moveSvg(x,'hwfig',x)}<div><b>${esc(x)}</b><span>${esc(h)}</span>${HOME_HOLD.test(x)?'':r.best?`<i class="hwrec">Rekord: ${r.best} Wiederholungen</i>`:'<i class="hwnew">Neu – noch kein Rekord</i>'}</div></li>`}).join('')}</ol>
- <p class="hwnote"><b>Heute brauchst du:</b> Matte${need.length?', '+need.join(', '):''}.</p>
- <p class="hwnote">Die letzten 2–3 Wiederholungen jeder Übung sollen schwer sein. Bei Schmerz: aufhören. Jetzt ${ws} s pro Übung, ${rs} s Pause – nach 3 Trainings wird's etwas länger. Fortschritt misst Duo über deine Wiederholungen, nicht übers Rucksack-Gewicht.</p>
- <div class="hweq"><span>Hast du auch:</span><button data-hw="eq" data-v="band" aria-pressed="${eq.band}">Fitnessband</button><button data-hw="eq" data-v="pole" aria-pressed="${eq.pole}">feste Stange</button><button data-hw="say" aria-pressed="${homeSayOn()}">Übungen ansagen</button></div>
+ <p class="hwnote"><b>Heute brauchst du:</b> ${sopHut()?esc(sopNeed(C.map(c=>[c[0],0,c[1]]))):'Matte'+(need.length?', '+need.join(', '):'')}.</p>
+ <p class="hwnote">Die letzten 2–3 Wiederholungen jeder Übung sollen schwer sein. Bei Schmerz: aufhören. Jetzt ${ws} s pro Übung, ${rs} s Pause – nach 3 Trainings wird's etwas länger. ${sopHut()?'Eine Scheibe für zwei: nacheinander trainieren oder abwechseln. Fortschritt misst Duo über deine Wiederholungen.':'Fortschritt misst Duo über deine Wiederholungen, nicht übers Rucksack-Gewicht.'}</p>
+ <div class="hweq">${sopHut()?'':`<span>Hast du auch:</span><button data-hw="eq" data-v="band" aria-pressed="${eq.band}">Fitnessband</button><button data-hw="eq" data-v="pole" aria-pressed="${eq.pole}">feste Stange</button>`}<button data-hw="say" aria-pressed="${homeSayOn()}">Übungen ansagen</button></div>
  <button class="primary hwgo" data-home="${d}">Training starten · ${w.min} min</button></section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hw]');if(!b)return;const a=b.dataset.hw;
  if(a==='len'){S.prof.hlen=b.dataset.v;S.metaT=Date.now();persist();render()}
@@ -168,7 +171,7 @@ function homeLabel(k,st){const m=st&&st[3];return /^(home|fo)_/.test(k)&&m&&m.rd
 /* Für Heim-Training: Tagesknöpfe und Überschrift zeigen A/B/C statt Push/Pull/Legs */
 const homeDayName=d=>isHome()&&HOME[d]?HOME[d].n:DAYS[d].n;
 const _renderHeadHome=renderHead;renderHead=function(){_renderHeadHome();if(!isHome())return;
- document.querySelectorAll('[data-a=day]').forEach(b=>{const d=b.dataset.d;if(HOME[d])b.textContent=HOME[d].n.replace('Ganzkörper ','Tag ')});
+ document.querySelectorAll('[data-a=day]').forEach(b=>{const d=b.dataset.d;if(HOME[d])b.textContent=HOME[d].n.replace(/^(Ganzkörper|Hütten-Training) /,'Tag ')});
  if(HOME[day]){$('dayName').textContent=HOME[day].n;$('daySub').textContent=HOME[day].sub}
  const nx=document.getElementById('nextDay');if(nx){const n=homeNext();nx.textContent=n===day?'Heute dran':`Laut Plan wäre ${HOME[n].n} dran`}};
 
