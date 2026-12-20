@@ -65,15 +65,15 @@ const SOP_HARD={'Kniebeugen mit Scheibe':['Kniebeuge einbeinig zum Stuhl','Auf e
  'Liegestütze':['Liegestütze, Füße auf dem Stuhl','Füße auf den Stuhl, Stuhl an die Wand. 3 Sekunden runter, Brust knapp über den Boden.'],
  'Hüftbeugen mit Scheibe':['Hüftbeugen einbeinig mit Scheibe','Ein Bein nach hinten lang, Rücken gerade, 3 Sekunden runter. Freie Hand an Stuhl oder Wand.'],
  'Scheibe über Kopf drücken':['Liegestütze mit Po hoch, Füße auf dem Stuhl','Füße auf den Stuhl, Stuhl an die Wand. Po hoch wie ein umgedrehtes V. Kopf Richtung Boden, hochdrücken.'],
- 'Ausfallschritt, Fuß auf dem Stuhl':['Ausfallschritt, Fuß auf dem Stuhl','Scheibe vor die Brust. 3 Sekunden runter, unten kurz halten. Das vordere Bein arbeitet.'],
+ 'Ausfallschritt, Fuß auf dem Stuhl':['Ausfallschritt, Fuß auf dem Stuhl','Stuhl an die Wand, Scheibe vor die Brust. 3 Sekunden runter, unten kurz halten.'],
  'Stütz mit Schulter-Tippen':['Unterarmstütz','Füße auf den Stuhl, Stuhl an die Wand. Körper eine Linie, bis zum Ende halten.'],
- 'Stuhl-Stütz':['Stuhl-Stütz','Füße weit weg, Beine gestreckt. 3 Sekunden runter, bis die Oberarme waagerecht sind.'],
+ 'Stuhl-Stütz':['Stuhl-Stütz','Stuhl an die Wand, Beine gestreckt. 3 Sekunden runter, bis die Oberarme waagerecht sind.'],
  'Po-Heben mit Scheibe':['Po-Heben einbeinig','Rückenlage, Scheibe auf die Hüfte, ein Bein in die Luft. Oben 1 Sekunde halten.'],
  'Arme beugen mit Scheibe':['Arme beugen mit Scheibe','Zügig hoch, 5 Sekunden ablassen. Ellbogen bleiben am Körper.'],
  'Auf die Stufe steigen':['Auf den Stuhl steigen','Stuhl an die Wand, Scheibe vor die Brust. Ganz aufrichten, 3 Sekunden runter.'],
  'Wadenheben an der Stufe':['Wadenheben einbeinig an der Stufe','Ein Fußballen auf der Kante, Hand am Geländer. Ganz hoch, 3 Sekunden tief.'],
  'Vierfüßler-Strecken':['Kniebeugen mit Scheibe','Scheibe vor die Brust. 4 Sekunden runter, unten 1 Sekunde halten, zügig hoch.'],
- 'Y-Heben vorgebeugt':['Stütz mit Schulter-Tippen','Liegestütz-Position, Füße eng. Hand zur anderen Schulter, Hüfte bleibt ruhig.']};
+ 'Y-Heben vorgebeugt':['Stütz mit Schulter-Tippen','Füße auf den Stuhl, Stuhl an die Wand. Hand zur anderen Schulter, Hüfte bleibt ruhig.']};
 const SOP_HARD_T=[50,25];
 /* Knieschonend: keine tiefe Kniebeuge, kein Ausfallschritt, keine Stufe */
 const SOP_KNEE={'Kniebeugen mit Scheibe':['Kniebeugen bis zum Stuhl','Nur bis zum Stuhl absetzen, Knie zeigen Richtung Zehen.','Höherer Stuhl oder Kissen.'],
@@ -144,7 +144,7 @@ const SOP_OUT=20,SOP_ST=3,SOP_ST_PT=10;
 const sopPreg=()=>typeof pregOn==='function'&&pregOn();
 const sopHard=()=>!sopPreg()&&typeof woLv==='function'&&woLv()==='f';
 /* Eine Fassung der Abbruchzeichen – am Trainingsplan und am Workout-Start */
-const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
+const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz. Bei Brustschmerz, Atemnot oder starker Blutung: Notruf 112. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
 /* Was hat den Tag aktiv gemacht (für Text) – leer = noch nichts */
 function sopWhy(d){return sopTrained(d)?'Training':sopOutMin(d)>=SOP_OUT?'draußen':sopStairs(d)>=SOP_ST?'Treppe':sopShort(d)?'Kurz-Workout':''}
 const sopActive=d=>!!sopWhy(d);
@@ -186,8 +186,8 @@ const SOP_CH=[
  {id:'sp_ruder',k:'k',t:'15× Rudern mit der Scheibe',s:'Vorgebeugt, Rücken gerade, zum Bauch ziehen.',pt:5,pg:{t:'15× Wandengel',s:'Rücken an die Wand, Arme von W nach Y.'},hd:{t:'2 × 12 Rudern einarmig je Seite',s:'Hand auf den Stuhl, 5 Sekunden ablassen.'}},
  {id:'sp_nach',k:'a',t:'10 Minuten raus nach dem Essen',s:'Einmal ums Haus reicht.',pt:5},
  {id:'sp_licht',k:'a',t:'Vor 12 Uhr ans Tageslicht',s:'10 Minuten draußen, auch bei Grau.',pt:5},
- {id:'sp_tee',k:'a',t:'Ein Becher Tee im Warmen',s:'In Ruhe. Ohne Zucker schmeckt er auch.',pt:5},
- {id:'sp_teller',k:'a',t:'Erst Fisch und Gemüse auf den Teller',s:'Dann der Rest. Die Reihenfolge reicht.',pt:5},
+ {id:'sp_tee',k:'a',t:'Ein Becher Tee im Warmen',s:'In Ruhe, mit Blick nach draußen.',pt:5},
+ {id:'sp_teller',k:'a',t:'Erst Fisch und Gemüse auf den Teller',s:'Dann der Rest. Die Reihenfolge reicht.',pt:5,pg:{t:'Erst Gemüse auf den Teller',s:'Dann der Rest. Die Reihenfolge reicht.'}},
  {id:'sp_wasser',k:'a',t:'Zu jeder Mahlzeit ein Glas Wasser',s:'Steht eh auf dem Tisch.',pt:5},
  {id:'sp_dehn',k:'a',t:'5 Minuten dehnen im Warmen',s:'Brust, Hüfte, Beinrückseite.',pt:5},
  {id:'sp_tisch',k:'a',t:'Süßes am Tisch genießen',s:'Im Sitzen schmeckt es besser als nebenbei.',pt:5},
@@ -260,7 +260,7 @@ function sopPicHtml(){const P=sopPieces(),n=P.filter(p=>p.on).length,pa=sopPartn
  return `<section class="soppic" aria-labelledby="sopPicH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopPicH">Euer Waldbild</h3><span><b>${n}</b> von ${SOP_DAYS.length} Teilen</span></div></div>
  ${sopArt(false)}
  <ol class="sopdays" role="list" aria-label="Die 13 Tage">${P.map(p=>`<li class="${p.on?'on':''}${p.today?' td':''}${p.fut?' fut':''}"${p.today?' aria-current="date"':''}><span class="sr">${p.today?'Heute, ':''}${sopDm(p.d)} ${SOP_PART[p.i]}: ${txt(p)}</span><b aria-hidden="true">${new Date(p.d+'T12:00').getDate()}</b><i aria-hidden="true">${p.fut?'':p.gift?'★':p.me&&p.pa?'✓✓':p.on?'✓':p.today?'':'–'}</i></li>`).join('')}</ol>
- <p class="sopcap">${td?`${td.on?'Heute gemalt':'Heute zu holen'}: <b>${SOP_PART[td.i]}</b>. `:''}${pa?'✓ einer, ✓✓ beide, ★ geschenkt.':'✓ aktiv, ★ geschenkt.'}</p></section>`}
+ <p class="sopcap">${td?`${td.on?'Heute gemalt':'Heute zu holen'}: <b>${SOP_PART[td.i]}</b>. `:''}${pa?'<span aria-hidden="true">✓ einer, ✓✓ beide, ★ geschenkt.</span>':'<span aria-hidden="true">✓ aktiv, ★ geschenkt.</span>'}</p></section>`}
 
 /* ===================== STARTSEITE ===================== */
 function sopMarkHtml(){const no=sopNo(today());return `<button class="sopmark" data-sop="info" aria-haspopup="dialog">${SOP_TREE}<span>Sopotnia · Tag ${no} von ${SOP_DAYS.length}</span><em aria-hidden="true">›</em></button>`}
@@ -269,7 +269,7 @@ function sopWaysHtml(){const d=today(),nx=typeof homeNext==='function'?homeNext(
  return `<div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${min} Minuten · mit dem, was da ist${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
   ${tr?`<em class="sopok">erledigt ✓</em>`:`<button class="primary" data-home="${nx}" aria-label="${esc(P.n)} starten, ${min} Minuten">Starten</button>`}</div>
  <div class="sopway col"><div class="sopwt"><b>Waldrunde</b><span>${out?`${out} Minuten heute${out>=SOP_OUT?' ✓':` · noch ${SOP_OUT-out}, dann zählt der Tag`}`:`ab ${SOP_OUT} Minuten`} · ${esc(sopLight())}</span></div>
-  <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${[20,40,60].map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} Minuten Waldrunde eintragen">${m}<small>&nbsp;min</small></button>`).join('')}</div></div>
+  <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${[20,40,60].map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} min Waldrunde eintragen">${m}<small>&nbsp;min</small></button>`).join('')}</div></div>
  <div class="sopway"><div class="sopwt"><b>Treppe</b><span>${preg?'Gehtempo, Hand am Geländer':'1 Minute zügig rauf und runter'} · ${st>=SOP_ST?`${st} Runden ✓`:st?`noch ${SOP_ST-st}, dann zählt der Tag`:`${SOP_ST} Runden über den Tag`}</span>
   <span class="sopdots" role="img" aria-label="${st} von ${SOP_ST} Treppen-Runden">${Array.from({length:Math.max(SOP_ST,st)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}</span></div>
   <button class="soprnd" data-sop="stair" aria-label="Eine Treppen-Runde eintragen, bisher ${st}">+ Runde</button></div>
@@ -308,10 +308,10 @@ const sopIc=k=>`<svg class="sopic" viewBox="0 0 24 24" aria-hidden="true">${SOP_
 /* Schwanger-Modus: was beim Bewegen gilt, mit den üblichen Abbruchzeichen */
 function sopPregHtml(long){if(!sopPreg())return '';
  return `<p class="soppreg"><b>Schwanger-Modus bleibt an.</b> Treppe im Gehtempo mit Hand am Geländer, nichts über Kopf, nichts flach auf dem Rücken, die Scheibe ist nie Pflicht.${long?' So anstrengen, dass du noch in ganzen Sätzen sprechen kannst. Trinken, nicht überhitzen. Sofort aufhören und ärztlich abklären bei Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz oder starkem Kopfschmerz. Die App ersetzt nicht die Absprache mit Hebamme oder Ärztin.':' Mit Hebamme oder Ärztin absprechen.'}</p>`}
-function sopWelcomeHtml(){return `<div class="sopw">${sopLights()}<div class="sopwart"><img src="icons/sopotnia.webp" width="900" height="734" alt="Verschneites Blockhaus mit Lichterkette. Davor eine graue Katze mit Weihnachtsmütze und ein Hund mit Rentiergeweih."><div class="sopflakes" aria-hidden="true">${[...Array(14)].map((_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i*.23%1.6).toFixed(2)}s"></i>`).join('')}</div></div>
+function sopWelcomeHtml(){return `<div class="sopw">${sopLights()}<div class="sopwart"><img src="icons/sopotnia.webp" width="900" height="585" alt="Verschneites Blockhaus mit Lichterkette. Davor eine graue Katze mit Weihnachtsmütze und ein Hund mit Rentiergeweih."><div class="sopflakes" aria-hidden="true">${[...Array(14)].map((_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i*.23%1.6).toFixed(2)}s"></i>`).join('')}</div></div>
  <div class="sopwb"><p class="sopdate">22.12. – 03.01.</p><h2 id="sopT" tabindex="-1">Willkommen in Sopotnia${S.prof&&S.prof.name?', '+esc(S.prof.name):''}</h2>
  <p class="soplead">Duo ist auf Hütte umgestellt. Eins am Tag reicht.</p>
- <ul class="sopl" role="list"><li>${sopIc('dumb')}<div><b>Training mit dem, was da ist</b><span>Treppe, Stuhl, 10-kg-Scheibe. ${sopRange()}.</span></div></li>
+ <ul class="sopl" role="list"><li>${sopIc('dumb')}<div><b>Training mit dem, was da ist</b><span>${sopPreg()?'Treppe, Stuhl, Wand':'Treppe, Stuhl, 10-kg-Scheibe'}. ${sopRange()}.</span></div></li>
  <li>${sopIc('tree')}<div><b>Der Wald zählt</b><span>20 Minuten draußen sind ein aktiver Tag.</span></div></li>
  <li>${sopIc('eat')}<div><b>Feiertage ohne Rechnen</b><span>Festessen mit einem Tipp. Festtage sind frei.</span></div></li>
  <li>${sopIc('pic')}<div><b>Ein Bild für euch zwei</b><span>Jeder aktive Tag malt ein Stück. Mit Smartie und Nero.</span></div></li></ul>
@@ -334,7 +334,7 @@ function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today()),preg=so
 function sopFoodHtml(){const sz=sopSheet.size,k=(SOP_SIZE.find(x=>x[0]===sz)||SOP_SIZE[1])[2],preg=sopPreg(),fest=sopFest(today());
  return `<div class="sops"><div class="sopsh">${sopLights()}<h2 id="sopT" tabindex="-1">Festessen eintragen</h2><button class="sopx" data-sop="close" aria-label="Schließen">✕</button></div>
  <p class="soplead">Antippen trägt ein. Grobe Schätzwerte${fest?' – heute ist Festtag, gewertet wird nichts':''}.</p>
- ${preg?`<p class="soppreg"><b>Im Schwanger-Modus:</b> Fisch und Pilze durchgegart, kein Alkohol. Hinweise stehen an den Gerichten. Im Zweifel Hebamme oder Ärztin fragen.</p>`:''}
+ ${preg?`<p class="soppreg"><b>Im Schwanger-Modus:</b> Fisch, Fleisch und Pilze durchgegart, kein Alkohol. Rohwurst, rohen Schinken, Räucherfisch und Rohmilchkäse besser auslassen. Hinweise stehen an den Gerichten. Im Zweifel Hebamme oder Ärztin fragen.</p>`:''}
  <div class="sopsize" role="group" aria-label="Portion">${SOP_SIZE.map(([v,l])=>`<button data-sop="size" data-v="${v}" aria-pressed="${sz===v}">${l}</button>`).join('')}</div>
  <p class="soplast"${sopSheet.last?'':' hidden'}><span>${sopSheet.last?esc(sopSheet.last.name)+' eingetragen.':''}</span><button class="glink" data-sop="foodundo">Zurücknehmen</button></p>
  <ul class="sopfl" role="list">${SOP_FOOD.map(f=>{const pg=preg&&SOP_FOOD_PG[f[0]];return `<li><button data-sop="eat" data-v="${f[0]}"><span><b${f[8]?' lang="pl"':''}>${esc(f[1])}</b><small>${esc(f[2])}${k===1?'':k<1?', kleiner':', größer'}</small>${pg?`<small class="soppg">${esc(pg)}</small>`:''}</span><em><span aria-hidden="true">≈ ${fmt(Math.round(f[4]*k))} kcal</span><span class="sr">, etwa ${Math.round(f[4]*k)} Kilokalorien, </span><small>${Math.round(f[5]*k)} g Eiweiß</small><span class="sr">, eintragen</span></em></button></li>`}).join('')}</ul>
@@ -349,8 +349,8 @@ document.addEventListener('keydown',ev=>{if(!sopSheet)return;if(ev.key==='Escape
 document.addEventListener('click',ev=>{if(ev.target===sopEl&&sopSheet&&sopSheet.kind!=='welcome'){sopClose();return}const b=ev.target.closest('[data-sop]');if(!b)return;const a=b.dataset.sop;
  if(a==='info'||a==='food')sopOpen(a);
  else if(a==='close'||a==='go')sopClose();
- else if(a==='off'){sopSet('sopoff',today());if(!S.prof.sopw)S.prof.sopw=1;sopSheet=null;sopRender();if(typeof homeNext==='function')day=lastDay()?DAYS[lastDay()].nx:'push';render();toast('Sopotnia-Modus ist aus','Wieder einschalten: Mehr → Sopotnia-Modus');sopSay('Sopotnia-Modus ist aus. Wieder einschalten unter Mehr.');sopFocus('.sopset [data-sop=on], main h1')}
- else if(a==='on'){sopSet('sopoff',undefined);sopSheet=null;sopRender();render();toast('Sopotnia-Modus ist an','Bis zum 03.01.');sopSay('Sopotnia-Modus ist an.');sopFocus('.sopset [data-sop=off], .sopmark')}
+ else if(a==='off'){sopSet('sopoff',today());if(!S.prof.sopw)S.prof.sopw=1;sopSheet=null;sopRender();if(typeof homeNext==='function')day=lastDay()?DAYS[lastDay()].nx:'push';render();toast('Sopotnia-Modus ist aus','Wieder einschalten: Mehr → Sopotnia-Modus');sopFocus('.sopset [data-sop=on], main h1')}
+ else if(a==='on'){sopSet('sopoff',undefined);sopSheet=null;sopRender();render();toast('Sopotnia-Modus ist an','Bis zum 03.01.');sopFocus('.sopset [data-sop=off], .sopmark')}
  else if(a==='walk')sopWalk(+b.dataset.v);
  else if(a==='stair')sopStair();
  else if(a==='undo')sopUndoLast();

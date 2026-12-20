@@ -19,6 +19,7 @@ Live: https://mobo1990.github.io/Sport-Cockpit/ (GitHub Pages, Branch `main`, Or
   Skript `script.sport_cockpit_meldung` (Push an Partner), Liste `todo.sport_cockpit_geteiltes_essen` (geteiltes Essen, Beschreibung = JSON),
   `rest_command.sport_cockpit_food_search` (Lebensmittelsuche), `rest_command.sport_cockpit_rezepte` / `sport_cockpit_rezept` (Chefkoch-Suche/-Rezept, `js/recipes.js`), `input_text.sport_cockpit_<name>_tage` (Trainingstage für den Partner-Kalender), Kalender `calendar.unterwegs` (Unterwegs-Einträge), `script.sport_cockpit_health` (Apple-Health-Werte),
   `script.sport_cockpit_sprache` (Siri-Diktat -> To-do-Liste, {kind:"say"}), Automation „Sport Cockpit – Tagesauswertung 22 Uhr“.
+- **Sopotnia-Modus** (`js/sopot.js`, nach `away.js` geladen): Urlaubs-Modus 22.12.2026–03.01.2027, schaltet sich nach Datum selbst ein und aus (`sopOn()`), abschaltbar über `S.prof.sopoff`. Hütten-Training (Treppe, Stuhl, 10-kg-Scheibe) ersetzt per `HOME`-Proxy in `js/homewo.js` das Heim-Training; dazu Waldrunde, Treppen-Runden (`S.nut.days[d].tr`), Festessen-Schnellwahl, Festtage ohne Kalorien-Wertung, Waldbild (13 Teile, Partner-Stand im Feld `sp`), Willkommen (`S.prof.sopw`) und Rückblick. Nach dem 10.01.2027 kann die Datei samt Einbindungen entfernt werden.
 - Service Worker `sw.js`: bei jeder Änderung an ausgelieferten Dateien `VERSION` hochzählen und neue Dateien in `SHELL` eintragen.
 
 ## Arbeitsweise

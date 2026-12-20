@@ -1372,7 +1372,7 @@ html.sopopen,html.sopopen body{overflow:hidden}
 .soplast .glink{min-height:44px;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .sopfl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
 .sopfl button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 14px;text-align:left;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
-.sopfl li:first-child button{border-width:2px;border-color:var(--xg1)}
+
 .sopfl b{display:block;font:700 16px var(--fb)}.sopfl small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .sopfl em{flex:none;font-style:normal;text-align:right;font:800 16px var(--fh);white-space:nowrap}
 .sopset .actions{margin:0}
@@ -1380,7 +1380,7 @@ html.sopopen,html.sopopen body{overflow:hidden}
 /* auf hellem Grund: dunkler Ring mit goldenem Rand; auf dem dunklen Grün: goldener Ring */
 .sopmark:focus-visible,.sopfood:focus-visible{outline:3px solid var(--ink)!important;outline-offset:2px;box-shadow:0 0 0 2px var(--xgold)}
 .sopw button:focus-visible,.sopband button:focus-visible,.sopsh button:focus-visible{outline:3px solid var(--xgold)!important;outline-offset:2px}
-#sopTodayH:focus,#sopT:focus{outline:0}
+#sopT:focus{outline:0}#sopTodayH:focus-visible{outline:3px solid var(--xgold);outline-offset:3px;border-radius:4px}
 /* einmaliger, kurzer Schneefall nur im Willkommen; bei „Bewegung reduzieren“ gar nicht */
 @media (prefers-reduced-motion:no-preference){.sopflakes i{animation:sopsnow 3.2s linear 1 both}.sopflakes i:nth-child(2n){animation-duration:4.4s;width:4px;height:4px}.sopflakes i:nth-child(3n){animation-duration:3.8s}}
 @keyframes sopsnow{0%{transform:translateY(0);opacity:0}15%{opacity:.9}85%{opacity:.9}100%{transform:translateY(36vh);opacity:0}}

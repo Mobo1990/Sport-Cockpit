@@ -74,7 +74,7 @@ function duoTodayHtml(sc){const d=today(),g=sc.g,t=sc.t,day=S.nut.days[d]||{},G=
  if(sop&&(sopFest(d)||sopPreg()))zh='';
  const fest=typeof sopFest==='function'&&sopFest(d),pDone=t.p>=g.p,st=daySteps(d),sg=stepGoal(),hs=(day.h||{}).st,rec=dRecord(d),w=day.water||0,wg=waterGoal(),n=Math.max(1,Math.ceil(wg/300)),wDone=w>=wg;
  const glasses=Array.from({length:n},(_,i)=>`<button class="wg" data-h="water" data-v="300" aria-label="Glas Wasser, 300 ml">${dGlass(w/300-i)}</button>`).join('');
- return `<div class="dh"><button class="gw" data-a="view" data-v="nut" aria-label="Essen heute, zum Essen-Tab" style="background:none;border:0;box-shadow:none;padding:0;min-height:0">${fest?sopFestHtml():sop&&sopPreg()?sopEatHtml(t):dGauge(t.kcal,g.kcal,zone)}</button>
+ return `<div class="dh"><button class="gw" data-a="view" data-v="nut"${fest||(sop&&sopPreg())?'':' aria-label="Essen heute, zum Essen-Tab"'} style="background:none;border:0;box-shadow:none;padding:0;min-height:0">${fest?sopFestHtml():sop&&sopPreg()?sopEatHtml(t):dGauge(t.kcal,g.kcal,zone)}</button>
  ${zh?`<p class="zh${zone&&t.kcal>=zone[0]&&t.kcal<=zone[1]&&meals>=2?' ok':''}"><i></i>${zh}</p>`:''}
  ${fest?`<details class="sopfree sopvals"${w||st||stepEd||ptsOpen||wml?' open':''}><summary>Eiweiß, Schritte, Wasser – wer mag</summary>`:''}<div class="mr"><button class="mi" data-a="view" data-v="nut">${dRing(g.p?t.p/g.p:0,'#6F8F7E',fmt(Math.round(t.p)),pDone)}<b>Protein</b><small>${pDone?'geschafft · +20':fest?'Gramm':`noch ${fmt(Math.round(g.p-t.p))} g`}</small></button>
  <button class="mi" data-h="stepin">${dRing(sg?st/sg:0,'#D29A4E',fmt(Math.round(st)),st>=sg)}<b>Schritte</b><small>${st>=sg?'geschafft · +10':fest?'heute':`noch ${fmt(Math.round(sg-st))}`}</small></button>
