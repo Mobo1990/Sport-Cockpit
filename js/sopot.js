@@ -190,34 +190,38 @@ function sopBands(m){return [[-Math.round(m*.2),Math.round(m*.2),10,'Im Urlaubs-
 /* Zusatzpunkte eines Sopotnia-Tages: [Punkte, Text][] */
 function sopPoints(d){const o=[];if(!sopDayOn(d))return o;if(sopStairs(d)>=SOP_ST)o.push([SOP_ST_PT,'Treppe 3 Runden']);if(SOP_FEST.includes(d))o.push([10,'Festtag']);return o}
 
-/* ===================== BILD: Haus im Wald, 13 Teile ===================== */
-/* Jedes Teil ist eine Gruppe; Linien in Tinte/Tannengrün, wenige Akzente. Teil 3 (24.12.) = Stern, Teil 10 (31.12.) = Feuerwerk. */
+/* ===================== BILD: Blockhaus in der Schneenacht, 13 Teile ===================== */
+/* Weihnachtlich wie Michells Vorlage: Blockhaus mit Lichterkette, Kranz und Girlande, Schneenacht, Smartie mit Mütze, Nero mit Geweih.
+   Jedes Teil ist eine Gruppe. Teil 3 (24.12.) = Stern, Teil 10 (31.12.) = Feuerwerk. Klassen: w Holz, sn Schnee, g Tanne, lt Licht, r Rot, gd Gold. */
+const SOP_BULB=(pts)=>pts.map(([x,y],i)=>`<circle class="b${i%4}" cx="${x}" cy="${y}" r="2.6"/>`).join('');
 const SOP_ART=[
- /* 1 Schneehügel und Weg */ '<path d="M0 150 C40 138 86 142 128 147 S226 156 320 140"/><path class="t" d="M150 180 C158 168 150 160 162 151"/><path class="t" d="M176 180 C182 168 174 161 184 152"/>',
- /* 2 Haus */ '<path d="M150 150 V112 H214 V150"/><path d="M142 114 L182 84 L222 114"/><path d="M172 150 V128 H186 V150"/><rect x="196" y="122" width="11" height="11"/>',
- /* 3 Stern (Heiligabend) */ '<path class="a" d="M182 34 l4.2 9.4 10.2 .9 -7.7 6.8 2.3 10 -9-5.3 -9 5.3 2.3-10 -7.7-6.8 10.2-.9z"/>',
- /* 4 große Tanne links */ '<path class="g" d="M70 58 L52 88 H62 L44 114 H56 L38 142 H102 L84 114 H96 L78 88 H88 Z"/><path class="g" d="M70 142 V154"/>',
- /* 5 Tannen rechts */ '<path class="g" d="M262 84 L248 108 H256 L242 132 H282 L268 108 H276 Z"/><path class="g" d="M262 132 V142"/><path class="g" d="M296 100 L286 118 H292 L282 136 H310 L300 118 H306 Z"/><path class="g" d="M296 136 V143"/>',
- /* 6 Berge */ '<path class="t" d="M0 118 L46 74 L74 98 L118 52 L160 96"/><path class="t" d="M204 92 L242 60 L286 96 L320 78"/><path class="t" d="M108 62 L118 52 L128 62"/>',
- /* 7 Rauch und Licht im Fenster */ '<path d="M204 100 V90 H212 V106"/><path class="t" d="M208 84 c-6-6 6-10 0-16 s6-10 0-16"/><rect class="af" x="196" y="122" width="11" height="11"/><path d="M201.5 122 V133 M196 127.5 H207"/>',
- /* 8 Zaun */ '<path d="M228 150 V136 M240 151 V137 M252 152 V138 M222 142 H258 M222 147 H258"/>',
- /* 9 Schneemann */ '<circle cx="118" cy="140" r="9"/><circle cx="118" cy="125" r="6.5"/><path d="M112 118 H124 M114 118 V111 H122 V118"/><path class="a" d="M118 126 l7 1.5"/><path d="M109 136 L99 130 M127 136 L137 130"/>',
- /* 10 Feuerwerk (Silvester) */ '<path class="a" d="M276 34 v-12 M276 34 v12 M276 34 h-12 M276 34 h12 M276 34 l-8.5-8.5 M276 34 l8.5 8.5 M276 34 l-8.5 8.5 M276 34 l8.5-8.5"/><path class="a" d="M236 22 v-7 M236 22 v7 M236 22 h-7 M236 22 h7"/>',
- /* 11 Mond und Sterne */ '<path d="M40 30 a15 15 0 1 0 14 22 a12 12 0 1 1 -14 -22z"/><path class="t" d="M84 22 v6 M81 25 h6 M128 28 v5 M125.5 30.5 h5 M22 70 v5 M19.5 72.5 h5"/>',
- /* 12 Ihr zwei */ '<g transform="translate(86 -9)"><circle cx="142" cy="158" r="4.2"/><path d="M142 162.5 V174 M142 166 L136 171 M142 166 L149 169 M142 174 L138 180 M142 174 L146 180"/><circle cx="156" cy="160" r="3.8"/><path d="M156 164 V174 M156 167 L149 169 M156 167 L162 171 M156 174 L152 180 M156 174 L160 180"/></g>',
- /* 13 Schneefall */ '<g class="s"><circle cx="24" cy="100" r="1.6"/><circle cx="96" cy="40" r="1.6"/><circle cx="150" cy="60" r="1.6"/><circle cx="200" cy="44" r="1.6"/><circle cx="238" cy="96" r="1.6"/><circle cx="300" cy="58" r="1.6"/><circle cx="170" cy="20" r="1.6"/><circle cx="60" cy="126" r="1.6"/><circle cx="312" cy="112" r="1.6"/><circle cx="134" cy="96" r="1.6"/></g>'];
-/* Zeichen-Reihenfolge: Hintergrund (Berge, Mond) zuerst, Vordergrund zuletzt */
-const SOP_Z_ORDER=[5,10,0,3,4,1,6,2,7,8,9,11,12];
-const SOP_PART=['Schneehügel und Weg','Haus','Stern','große Tanne','Tannen am Hang','Berge','Rauch und Licht im Fenster','Zaun','Schneemann','Feuerwerk','Mond und Sterne','ihr zwei','Schneefall'];
+ /* 1 Schneelandschaft */ '<path class="sn" d="M0 152 C50 138 104 144 160 148 S262 154 320 140 V200 H0Z"/><path class="sh" d="M146 200 C152 184 148 172 158 152 M178 200 C182 184 176 172 184 153"/>',
+ /* 2 Blockhaus */ '<path class="w" d="M116 150 V112 H208 V150Z"/><path class="wl" d="M116 121.5 H208 M116 131 H208 M116 140.5 H208"/><path class="w" d="M104 114 L162 74 L220 114Z"/><path class="sn" d="M100 116 L162 70 L224 116 L214 116 L162 82 L110 116Z"/><path class="wd" d="M153 150 V124 H171 V150Z"/><circle class="gd" cx="167.5" cy="138" r="1.3"/><rect class="wf" x="126" y="120" width="16" height="16" rx="1"/><rect class="wf" x="182" y="120" width="16" height="16" rx="1"/>',
+ /* 3 Stern (Heiligabend) */ '<path class="gd glow" d="M162 26 l5.6 12.6 13.6 1.2 -10.3 9.1 3.1 13.4 -12-7.1 -12 7.1 3.1-13.4 -10.3-9.1 13.6-1.2z"/>',
+ /* 4 Lichterkette am Dach */ '<path class="wire" d="M108 112 L162 78 L216 112"/>'+SOP_BULB([[114,110],[124,103.5],[134,97],[144,90.5],[154,84],[170,84],[180,90.5],[190,97],[200,103.5],[210,110]]),
+ /* 5 große Tanne */ '<path class="g" d="M52 60 L34 92 H44 L24 122 H36 L16 152 H88 L68 122 H80 L60 92 H70 Z"/><path class="tr" d="M52 152 V164"/><path class="sn" d="M52 60 L44 76 q8 -5 16 0z M38 98 q14 -8 28 0 l-4 -6 h-20z M28 128 q24 -10 48 0 l-6 -6 h-36z"/>',
+ /* 6 Tannen am Hang */ '<path class="g" d="M268 80 L254 106 H262 L246 132 H290 L274 106 H282 Z"/><path class="tr" d="M268 132 V142"/><path class="sn" d="M268 80 L262 92 q6 -4 12 0z M256 112 q12 -7 24 0 l-4 -6 h-16z"/><path class="g" d="M302 100 L292 118 H298 L288 138 H316 L306 118 H312 Z"/><path class="tr" d="M302 138 V144"/><path class="sn" d="M302 100 L297 110 q5 -3 10 0z"/>',
+ /* 7 Licht in den Fenstern, Rauch */ '<rect class="lt glow" x="127.5" y="121.5" width="13" height="13"/><rect class="lt glow" x="183.5" y="121.5" width="13" height="13"/><path class="wl" d="M134 121.5 V134.5 M127.5 128 H140.5 M190 121.5 V134.5 M183.5 128 H196.5"/><path class="w" d="M190 96 V84 H199 V102"/><path class="sn" d="M188.5 84 h12 v-3 h-12z"/><path class="smoke" d="M194.5 76 c-6 -6 6 -10 0 -16 s6 -10 0 -16"/>',
+ /* 8 Kranz und Girlande */ '<circle class="wreath" cx="162" cy="134" r="5.2"/><path class="r" d="M159 139 l3 -2 3 2 -1 4 -2 -2 -2 2z"/><path class="garl" d="M116 114 q7.6 7 15.3 0 t15.3 0 15.3 0 15.3 0 15.3 0 15.5 0"/>'+SOP_BULB([[123.6,117.5],[139,117.5],[154.3,117.5],[169.6,117.5],[185,117.5],[200.3,117.5]]),
+ /* 9 Smartie mit Mütze */ '<path class="cat" d="M58 196 C52 172 62 160 80 160 C98 160 108 172 102 196Z"/><path class="cat" d="M67 141 L64 129 L75 135Z M93 141 L96 129 L85 135Z"/><circle class="cat" cx="80" cy="148" r="15"/><circle class="eye" cx="74" cy="148" r="2.3"/><circle class="eye" cx="86" cy="148" r="2.3"/><path class="face" d="M71.5 144.5 l5 1.6 M88.5 144.5 l-5 1.6 M77 155.5 q3 -2.2 6 0 M80 152 v1.6"/><path class="r" d="M66 139 C68 120 88 116 96 130 L106 140 L96 141 Z"/><path class="sn" d="M64 137 h32 a3 3 0 0 1 0 6 h-32 a3 3 0 0 1 0 -6z"/><circle class="sn" cx="107" cy="141" r="4"/><path class="tag" d="M76 164 h8 l2 4 -6 3 -6 -3z"/>',
+ /* 10 Feuerwerk (Silvester) */ '<path class="gd fw" d="M270 40 v-15 M270 40 v15 M270 40 h-15 M270 40 h15 M270 40 l-10.6 -10.6 M270 40 l10.6 10.6 M270 40 l-10.6 10.6 M270 40 l10.6 -10.6"/><path class="r fw" d="M232 24 v-8 M232 24 v8 M232 24 h-8 M232 24 h8 M232 24 l-5.6 -5.6 M232 24 l5.6 5.6 M232 24 l-5.6 5.6 M232 24 l5.6 -5.6"/><path class="b2 fw" d="M300 66 v-6 M300 66 v6 M300 66 h-6 M300 66 h6"/>',
+ /* 11 Nero mit Geweih */ '<path class="ant" d="M229 128 C226 118 221 113 216 105 M223.5 117 l-7 1 M220 111 l3 -8 M247 128 C250 118 255 113 260 105 M252.5 117 l7 1 M256 111 l-3 -8"/><path class="dog" d="M216 196 C212 170 222 156 238 156 C254 156 264 170 260 196Z"/><path class="tan" d="M230 196 C229 182 232 172 238 172 C244 172 247 182 246 196Z"/><path class="dog" d="M226 133 L221 120 L232 127Z M250 133 L255 120 L244 127Z"/><path class="dog" d="M225 138 C225 124 251 124 251 138 L248 154 C245 161 231 161 228 154Z"/><ellipse class="tan" cx="238" cy="150" rx="7.5" ry="6.5"/><ellipse class="nose" cx="238" cy="146.5" rx="2.6" ry="1.9"/><path class="tongue" d="M235 152.5 h6 v2.6 a3 3 0 0 1 -6 0z"/><circle class="eye" cx="232" cy="138.5" r="1.9"/><circle class="eye" cx="244" cy="138.5" r="1.9"/><path class="tanl" d="M229.5 134.5 l4 1 M246.5 134.5 l-4 1"/><path class="col" d="M228.5 159.5 q9.5 4 19 0"/>',
+ /* 12 Ihr zwei */ '<g transform="translate(13 2)"><circle class="pp" cx="142" cy="158" r="4.6"/><path class="pl" d="M142 163 V176 M142 167 L135.5 172 M142 167 L149.5 170 M142 176 L137.5 184 M142 176 L146.5 184"/><path class="r" d="M137.6 155.6 q4.4 -6.6 8.8 0z"/><circle class="pp" cx="157" cy="160" r="4.2"/><path class="pl" d="M157 164.5 V176 M157 168 L149.5 170 M157 168 L163.5 172.5 M157 176 L152.5 184 M157 176 L161.5 184"/><path class="gdf" d="M153 157.8 q4 -6.2 8 0z"/></g>',
+ /* 13 Mond und Schneefall */ '<path class="moon glow" d="M40 22 a16 16 0 1 0 15 23 a13 13 0 1 1 -15 -23z"/><g class="s"><circle cx="20" cy="86" r="1.8"/><circle cx="96" cy="38" r="1.8"/><circle cx="132" cy="58" r="1.5"/><circle cx="206" cy="46" r="1.8"/><circle cx="240" cy="92" r="1.5"/><circle cx="304" cy="30" r="1.8"/><circle cx="118" cy="20" r="1.5"/><circle cx="12" cy="130" r="1.5"/><circle cx="310" cy="120" r="1.8"/><circle cx="84" cy="100" r="1.5"/><circle cx="228" cy="64" r="1.5"/><circle cx="176" cy="16" r="1.8"/><circle cx="60" cy="14" r="1.5"/><circle cx="282" cy="10" r="1.5"/></g>'];
+/* Zeichen-Reihenfolge: Hintergrund zuerst, die Tiere ganz vorn */
+const SOP_Z_ORDER=[12,4,5,0,1,6,3,7,2,9,11,8,10];
+const SOP_PART=['Schneelandschaft','Blockhaus','Weihnachtsstern','Lichterkette am Dach','große Tanne','Tannen am Hang','Licht in den Fenstern','Kranz und Girlande','Smartie mit Mütze','Feuerwerk','Nero mit Geweih','ihr zwei','Mond und Schneefall'];
 /* all=true: fertiges Bild (Willkommen); sonst nach Stand */
 function sopArt(all,cls=''){const P=all?SOP_DAYS.map((d,i)=>({i,on:true})):sopPieces(),n=P.filter(p=>p.on).length;
- return `<svg class="sopart ${cls}" viewBox="0 0 320 184" role="img" aria-label="${all?'Waldbild: Haus im verschneiten Wald':`Waldbild, ${n} von ${SOP_DAYS.length} Teilen gemalt`}">${SOP_Z_ORDER.map(i=>P[i]).map(p=>`<g class="${p.on?'on':'off'}">${SOP_ART[p.i]}</g>`).join('')}</svg>`}
+ return `<svg class="sopart ${cls}" viewBox="0 0 320 200" role="img" aria-label="${all?'Waldbild: Blockhaus in der Schneenacht':`Waldbild, ${n} von ${SOP_DAYS.length} Teilen gemalt`}">${SOP_Z_ORDER.map(i=>P[i]).map(p=>`<g class="${p.on?'on':'off'}">${SOP_ART[p.i]}</g>`).join('')}</svg>`}
+/* Lichterkette als Schmuck (steht still – nichts blinkt dauerhaft) */
+const sopLights=()=>`<div class="soplts" aria-hidden="true">${[...Array(11)].map((_,i)=>`<i class="b${i%4}"></i>`).join('')}</div>`;
 const SOP_TREE='<svg class="soptree" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L7 10 H9.5 L5 16.5 H19 L14.5 10 H17 Z"/><path d="M12 16.5 V21"/></svg>';
 const sopDm=d=>{const x=new Date(d+'T12:00');return x.getDate()+'.'+(x.getMonth()+1)+'.'};
 /* Sammelkarte auf der Startseite: Bild + 13 Tage als Zeile (Stand immer auch als Text) */
 function sopPicHtml(){const P=sopPieces(),n=P.filter(p=>p.on).length,pa=sopPartner(),me=S.prof.name||'Ich',td=P.find(p=>p.today);
  const txt=p=>p.fut?'kommt noch':p.gift?'Festtag, geschenkt':p.me&&p.pa?'ihr beide aktiv':p.me?`${me} aktiv`:p.pa?`${pa.name} aktiv`:p.today?'heute noch offen':'Ruhetag';
- return `<section class="soppic" aria-labelledby="sopPicH"><div class="soph"><h3 id="sopPicH">Euer Waldbild</h3><span><b>${n}</b> von ${SOP_DAYS.length} Teilen</span></div>
+ return `<section class="soppic" aria-labelledby="sopPicH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopPicH">Euer Waldbild</h3><span><b>${n}</b> von ${SOP_DAYS.length} Teilen</span></div></div>
  ${sopArt(false)}
  <ol class="sopdays" aria-label="Die 13 Tage">${P.map(p=>`<li class="${p.on?'on':''}${p.today?' td':''}${p.fut?' fut':''}"><span class="sr">${sopDm(p.d)} ${SOP_PART[p.i]}: ${txt(p)}</span><b aria-hidden="true">${new Date(p.d+'T12:00').getDate()}</b><i aria-hidden="true">${p.fut?'':p.gift&&!p.me&&!p.pa?'★':p.me&&p.pa?'✓✓':p.on?'✓':p.today?'':'–'}</i></li>`).join('')}</ol>
  <p class="sopcap">${td&&td.on?`Heute gemalt: ${SOP_PART[td.i]}.`:td?`Heute zu holen: ${SOP_PART[td.i]}.`:''} ${pa?`✓ einer von euch, ✓✓ beide.`:'Ein aktiver Tag malt ein Teil.'} ★ Festtag, geschenkt.</p></section>`}
@@ -228,7 +232,7 @@ function sopMarkHtml(){const no=sopNo(today());return `<button class="sopmark" d
 function sopTodayHtml(){const d=today(),why=sopWhy(d),nx=typeof homeNext==='function'?homeNext():'push',P=SOP_HOME[nx]||SOP_HOME.push,tr=sopTrained(d),out=sopOutMin(d),st=sopStairs(d),preg=typeof pregOn==='function'&&pregOn();
  const run=typeof wo!=='undefined'&&wo&&!wo.done,min=typeof homeMin==='function'?homeMin(nx):0,fest=SOP_FEST.includes(d);
  const ok=t=>`<em class="sopok">${t}</em>`;
- return `<section class="soptoday" aria-labelledby="sopTodayH"><div class="soph"><h3 id="sopTodayH">Heute bewegen</h3><span>${why?'geschafft':fest?'Festtag: alles kann, nichts muss':'eins davon reicht'}</span></div>
+ return `<section class="soptoday" aria-labelledby="sopTodayH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopTodayH">Heute bewegen</h3><span>${why?'geschafft':fest?'Festtag: alles kann, nichts muss':'eins davon reicht'}</span></div></div>
  <p class="sopstate${why?' ok':''}">${why?`Heute aktiv (${why}). Teil ${sopNo(d)} vom Waldbild ist gemalt.`:fest?`Teil ${sopNo(d)} vom Waldbild ist heute geschenkt.`:`Noch offen. Ein Weg reicht für Teil ${sopNo(d)} vom Waldbild.`}</p>
  <div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>Treppe, Stuhl, Scheibe · ${min} min · +30</span></div>
   ${tr?ok('erledigt ✓'):`<button class="primary" data-home="${nx}" aria-label="${esc(P.n)} starten, ${min} Minuten">Starten</button>`}</div>
@@ -246,7 +250,7 @@ function sopFestHtml(t){return `<div class="sopfest"><b>Festtag.</b> Heute wird 
 /* Letzter Tag und danach: Rückblick */
 function sopStats(){const ds=SOP_DAYS.filter(d=>d<=today());return{act:ds.filter(sopActive).length,tr:ds.reduce((a,d)=>a+(sopTrained(d)?1:0),0),out:ds.reduce((a,d)=>a+sopOutMin(d),0),st:ds.reduce((a,d)=>a+sopStairs(d),0),pt:ds.reduce((a,d)=>a+dayScore(d).pt,0),n:sopPieces().filter(p=>p.on).length}}
 function sopRecapHtml(){const td=today(),last=td===SOP_Z&&sopOn(),after=td>SOP_Z&&td<=dayShift(SOP_Z,7)&&!(S.prof&&S.prof.sopr)&&!sopOffAt();if(!last&&!after)return '';const s=sopStats();if(after&&!s.n)return '';
- return `<section class="soprecap" aria-labelledby="sopRecH"><div class="soph"><h3 id="sopRecH">${last?'Letzter Tag in Sopotnia':'Das war Sopotnia'}</h3>${after?`<button class="glink" data-sop="recapok">Ausblenden</button>`:''}</div>
+ return `<section class="soprecap" aria-labelledby="sopRecH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopRecH">${last?'Letzter Tag in Sopotnia':'Das war Sopotnia'}</h3>${after?`<button class="glink" data-sop="recapok">Ausblenden</button>`:''}</div></div>
  ${sopArt(false)}<ul class="sopnum"><li><b>${s.act}</b><span>aktive Tage</span></li><li><b>${s.tr}</b><span>Hütten-Trainings</span></li><li><b>${fmt(s.out)}</b><span>Minuten draußen</span></li><li><b>${s.st}</b><span>Treppen-Runden</span></li></ul>
  <p class="sopcap">${s.n} von ${SOP_DAYS.length} Teilen gemalt · ${fmt(s.pt)} Punkte in den zwei Wochen. ${last?'Ab morgen läuft Duo wieder wie zu Hause: dein Ziel, dein Plan, alles noch da.':'Duo läuft wieder wie vorher: dein Ziel, dein Plan, alles noch da.'}</p></section>`}
 
@@ -259,19 +263,19 @@ const SOP_IC={dumb:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',tree:'<pat
  plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',pic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 5"/>'};
 const sopIc=k=>`<svg class="sopic" viewBox="0 0 24 24" aria-hidden="true">${SOP_IC[k]}</svg>`;
 function sopPregHtml(){return typeof pregOn==='function'&&pregOn()?`<p class="soppreg"><b>Schwanger-Modus bleibt an.</b> Treppe im Gehtempo mit Hand am Geländer, die Scheibe nie über Kopf, nichts flach auf dem Rücken. Bei Glätte drinnen bleiben. Bei Schwindel, Schmerz oder Blutung sofort aufhören. Mit Hebamme oder Ärztin absprechen.</p>`:''}
-function sopWelcomeHtml(){return `<div class="sopw"><div class="sopwart">${sopArt(true,'sopfall')}</div>
+function sopWelcomeHtml(){return `<div class="sopw">${sopLights()}<div class="sopwart"><img src="icons/sopotnia.webp" width="900" height="895" alt="Verschneites Blockhaus mit Lichterkette. Davor eine graue Katze mit Weihnachtsmütze und ein Hund mit Rentiergeweih."><div class="sopflakes" aria-hidden="true">${[...Array(14)].map((_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i*.23%1.6).toFixed(2)}s"></i>`).join('')}</div></div>
  <div class="sopwb"><p class="sopdate">22.12. – 03.01.</p><h2 id="sopT" tabindex="-1">Willkommen in Sopotnia${S.prof&&S.prof.name?', '+esc(S.prof.name):''}</h2>
  <p class="soplead">Ich habe Duo für das Haus im Wald umgestellt. Eins am Tag reicht.</p>
  <ul class="sopl"><li>${sopIc('dumb')}<div><b>Training mit dem, was da ist</b><span>Treppe, Stuhl, 10-kg-Scheibe. ${sopRange()}.</span></div></li>
  <li>${sopIc('tree')}<div><b>Der Wald zählt</b><span>20 Minuten draußen sind ein aktiver Tag.</span></div></li>
  <li>${sopIc('plate')}<div><b>Feiertage ohne Rechnen</b><span>Festessen mit einem Tipp. An Festtagen zählt nichts.</span></div></li>
- <li>${sopIc('pic')}<div><b>Ein Bild für euch zwei</b><span>Jeder aktive Tag malt ein Stück.</span></div></li></ul>
+ <li>${sopIc('pic')}<div><b>Ein Bild für euch zwei</b><span>Jeder aktive Tag malt ein Stück. Mit Smartie und Nero.</span></div></li></ul>
  ${sopPregHtml()}
  <button class="primary" data-sop="go" data-focus>Los geht's</button>
  <button class="glink" data-sop="off">Lieber wie immer</button>
  <p class="sopfine">Nichts geht verloren. Ab dem 04.01. läuft alles wie vorher.</p></div></div>`}
 function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today());
- return `<div class="sops"><div class="sopsh"><h2 id="sopT" tabindex="-1">Sopotnia-Modus</h2><button class="sopx" data-sop="close" aria-label="Schließen" data-focus>✕</button></div>
+ return `<div class="sops">${sopLights()}<div class="sopsh"><h2 id="sopT" tabindex="-1">Sopotnia-Modus</h2><button class="sopx" data-sop="close" aria-label="Schließen" data-focus>✕</button></div>
  <p class="soplead">${on?(left>0?`Noch ${left} ${left===1?'Tag':'Tage'}, bis zum 03.01.`:'Heute ist der letzte Tag.'):'Der Modus ist aus.'} Danach läuft Duo von selbst wieder wie zu Hause.</p>
  <h3>Das ist anders</h3><ul class="sopul"><li>Training: drei Hütten-Trainings mit Treppe, Stuhl und 10-kg-Scheibe. Zählt wie Studio (+30).</li>
  <li>Aktiver Tag: Training, ${SOP_OUT} Minuten draußen, ${SOP_ST} Treppen-Runden oder ein Kurz-Workout. Eins reicht.</li>
@@ -282,7 +286,7 @@ function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today());
  ${sopPregHtml()}
  <div class="sopact">${on?`<button class="ghostb" data-sop="off">Modus beenden</button>`:sopIn(today())?`<button class="primary" data-sop="on">Modus wieder einschalten</button>`:''}<button class="primary" data-sop="close">Schließen</button></div></div>`}
 function sopFoodHtml(){const sz=sopSheet.size,k=(SOP_SIZE.find(x=>x[0]===sz)||SOP_SIZE[1])[2],preg=typeof pregOn==='function'&&pregOn(),fest=sopFest(today());
- return `<div class="sops"><div class="sopsh"><h2 id="sopT" tabindex="-1">Festessen eintragen</h2><button class="sopx" data-sop="close" aria-label="Schließen">✕</button></div>
+ return `<div class="sops">${sopLights()}<div class="sopsh"><h2 id="sopT" tabindex="-1">Festessen eintragen</h2><button class="sopx" data-sop="close" aria-label="Schließen">✕</button></div>
  <p class="soplead">Antippen trägt ein. Die Werte sind grobe Schätzungen${fest?' – heute ist Festtag, es wird nichts gewertet':''}.</p>
  <div class="sopsize" role="group" aria-label="Portion">${SOP_SIZE.map(([v,l])=>`<button data-sop="size" data-v="${v}" aria-pressed="${sz===v}"${v==='n'?' data-focus':''}>${l}</button>`).join('')}</div>
  ${sopSheet.last?`<p class="soplast" role="status"><span>${esc(sopSheet.last.name)} eingetragen.</span><button class="glink" data-sop="foodundo">Zurücknehmen</button></p>`:''}

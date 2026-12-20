@@ -26,7 +26,7 @@ function renderHome(){weeklyCheck();const sop=typeof sopOn==='function'&&sopOn()
  ${sop?sopFoodBtn():''}
  ${isDuo()?'':goalsHtml()}
  ${chHtml()}
- ${afHtml()}
+ ${sop&&typeof pregOn==='function'&&pregOn()?'':afHtml()}
  </section>
  ${sop?`<details class="sopmore"><summary>Weitere Workouts <small>Kurz-Workouts und Muskelaufbau</small></summary>${woQuickHtml()}${foHtml()}</details>`:woQuickHtml()+'\n '+foHtml()}
  <section class="weekbox">${weeklyHtml()}${rwLineHtml()}</section>
