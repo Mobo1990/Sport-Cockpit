@@ -226,10 +226,11 @@ function sopFoodAdd(id){const f=SOP_FOOD.find(x=>x[0]===id);if(!f)return;const k
 function sopFoodUndo(){if(!sopSheet||!sopSheet.last)return;const d=today(),dd=ND(d);dd.items=(dd.items||[]).filter(i=>i.id!==sopSheet.last.id);touch(d);sopSheet.last=null;render();sopRender();sopSay('Zurückgenommen.')}
 
 /* ===================== WERTUNG (wird von game.js / nutrition.js / away.js aufgerufen) ===================== */
-/* Kalorien: Rahmen ±20 % um den Erhaltungsbedarf statt Ziel-Zone – für alle Ziele. Im Schwanger-Modus ohne Untergrenze
+/* Kalorien: enger Rahmen am Erhaltungsbedarf (siehe sopBands) – für alle Ziele. Im Schwanger-Modus ohne Untergrenze
    (kein belohntes „wenig essen“). Festtage ohne Kalorien-Wertung, dafür pauschal +10. */
-function sopBands(m,d){const fest=!!d&&SOP_FEST.includes(d),hi=Math.round(m*.2),up=fest?Math.round(m*.4):hi,nm=fest?'Im Festtags-Rahmen':'Im Urlaubs-Rahmen';/* Festtage: gezählt wird weiter, nach oben gibt es einen Bonus (+40 % statt +20 %) */
- return sopPreg()?[[-m,up,10,nm]]:[[-hi,up,10,nm],[-Math.round(m*.3),Math.round(m*(fest?.5:.3)),5,'Fast im Rahmen']]}
+function sopBands(m,d){const fest=!!d&&SOP_FEST.includes(d),lo=Math.round(m*.1),bonus=Math.round(m*.1),nm=fest?'Im Festtags-Rahmen':'Im Urlaubs-Rahmen';
+ /* Eng am Ziel: 10 % darunter bis zum Ziel. Festtage: gezählt wird weiter, Bonus bis 10 % über dem Ziel – mehr nicht. Schwanger-Modus: keine Untergrenze, bis 10 % darüber. */
+ return sopPreg()?[[-m,bonus,10,nm]]:[[-lo,fest?bonus:0,10,nm],[-Math.round(m*.15),fest?Math.round(m*.15):Math.round(m*.05),5,'Fast im Rahmen']]}
 /* Zusatzpunkte eines Sopotnia-Tages: [Punkte, Text][] */
 function sopPoints(d){const o=[];if(!sopDayOn(d))return o;if(sopStairs(d)>=sopStG())o.push([SOP_ST_PT,`Treppe ${sopStG()} Runden`]);if(sopStrong(d))o.push([10,'Tagesziel geschafft']);return o}
 /* Wochenziel in den Sopotnia-Wochen: höchstens 3 Krafteinheiten, damit die Serie über die Feiertage nicht reißt */
@@ -376,7 +377,7 @@ function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today()),preg=so
  <h3>Das ist anders</h3><ul class="sopul"><li>Training: drei Hütten-Trainings mit Treppe, Stuhl und 10-kg-Scheibe${preg?' – für dich ohne Scheibe':''}. Zählt wie Studio.</li>
  <li>Aktiver Tag: Schritte-Ziel, Training, ${sopOutG()} Minuten draußen oder ${sopStG()} Treppen-Runden – eins malt das Bild. Tagesziel: ${sopGoalTxt()} (+10). Die Schritte kommen von der Uhr. Ein Kurz-Workout zählt wie ein Training.</li>
  <li>${preg?'Dein Training bleibt im gleichen Takt, der Sprechtest gilt.':'Ab dem 29.12. läuft Woche 2: länger arbeiten, kürzer pausieren.'}</li>
- <li>Essen: Kalorien zählen weiter. ${preg?'Dein Rahmen hat keine Untergrenze.':'Rahmen ±20 % statt Ziel-Zone.'} Am 24., 25., 26. und 31.12. gibt es einen Festtags-Bonus (bis +40 %).</li>
+ <li>Essen: Kalorien zählen weiter. ${preg?'Dein Rahmen: bis 10 % über dem Ziel, ohne Untergrenze.':'Rahmen: 10 % unter dem Ziel bis zum Ziel. Am 24., 25., 26. und 31.12. gibt es einen Festtags-Bonus von 10 % obendrauf.'}</li>
  <li>${preg?'Serien: Ruhetage kosten nichts.':'Serien: Das Wochenziel bleibt, Hütten-Trainings zählen wie Studio. Festtage unterbrechen die Alkoholfrei-Serie nicht.'}</li>
  <li>Waldbild: Ein aktiver Tag von einem von euch malt ein Teil. 24.12. und 31.12. sind geschenkt.</li></ul>
  <h3>Draußen</h3><ul class="sopul"><li>Heute hell von ${sopHm(s.up)} bis ${sopHm(s.down)} Uhr. Im Tal wird es früher dunkel.</li><li>Feste Sohle, Mütze, Handschuhe. Handy geladen mitnehmen.</li>
