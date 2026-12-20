@@ -64,8 +64,9 @@ const SOP_HARD={'Kniebeugen mit Scheibe':['Kniebeuge einbeinig zum Stuhl','Auf e
  'Rudern mit Scheibe':['Rudern einarmig mit Scheibe','Freie Hand auf den Stuhl. Scheibe am Rand greifen, zur Hüfte ziehen, 5 Sekunden ablassen.'],
  'Liegestütze':['Liegestütze, Füße auf dem Stuhl','Füße auf den Stuhl, Stuhl an die Wand. 3 Sekunden runter, Brust knapp über den Boden.'],
  'Hüftbeugen mit Scheibe':['Hüftbeugen einbeinig mit Scheibe','Ein Bein nach hinten lang, Rücken gerade, 3 Sekunden runter. Freie Hand an Stuhl oder Wand.'],
- 'Scheibe über Kopf drücken':['Liegestütze mit Po hoch, Füße auf dem Stuhl','Füße auf den Stuhl, Po hoch wie ein umgedrehtes V. Kopf Richtung Boden, hochdrücken.'],
+ 'Scheibe über Kopf drücken':['Liegestütze mit Po hoch, Füße auf dem Stuhl','Füße auf den Stuhl, Stuhl an die Wand. Po hoch wie ein umgedrehtes V. Kopf Richtung Boden, hochdrücken.'],
  'Ausfallschritt, Fuß auf dem Stuhl':['Ausfallschritt, Fuß auf dem Stuhl','Scheibe vor die Brust. 3 Sekunden runter, unten kurz halten. Das vordere Bein arbeitet.'],
+ 'Stütz mit Schulter-Tippen':['Unterarmstütz','Füße auf den Stuhl, Stuhl an die Wand. Körper eine Linie, bis zum Ende halten.'],
  'Stuhl-Stütz':['Stuhl-Stütz','Füße weit weg, Beine gestreckt. 3 Sekunden runter, bis die Oberarme waagerecht sind.'],
  'Po-Heben mit Scheibe':['Po-Heben einbeinig','Rückenlage, Scheibe auf die Hüfte, ein Bein in die Luft. Oben 1 Sekunde halten.'],
  'Arme beugen mit Scheibe':['Arme beugen mit Scheibe','Zügig hoch, 5 Sekunden ablassen. Ellbogen bleiben am Körper.'],
@@ -141,6 +142,9 @@ const sopTrained=d=>sopSess(d).some(s=>s.ex&&s.ex.length);
 const sopShort=d=>((S.nut.days[d]||{}).ch||[]).some(x=>/^wo_/.test(x));
 const SOP_OUT=20,SOP_ST=3,SOP_ST_PT=10;
 const sopPreg=()=>typeof pregOn==='function'&&pregOn();
+const sopHard=()=>!sopPreg()&&typeof woLv==='function'&&woLv()==='f';
+/* Eine Fassung der Abbruchzeichen – am Trainingsplan und am Workout-Start */
+const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
 /* Was hat den Tag aktiv gemacht (für Text) – leer = noch nichts */
 function sopWhy(d){return sopTrained(d)?'Training':sopOutMin(d)>=SOP_OUT?'draußen':sopStairs(d)>=SOP_ST?'Treppe':sopShort(d)?'Kurz-Workout':''}
 const sopActive=d=>!!sopWhy(d);
@@ -152,7 +156,7 @@ function sopPieces(){const td=today(),pa=sopPartner();return SOP_DAYS.map((d,i)=
 /* ===================== WALDRUNDE & TREPPE ===================== */
 let sopUndo=null;/* {kind:'walk',id} | {kind:'stair'} – letzte Eingabe zurücknehmen statt nachfragen */
 /* Nach dem Neuzeichnen den Fokus zurück auf denselben Knopf (sonst landet er bei Tastatur/VoiceOver am Seitenanfang) */
-function sopFocus(sel){const e=document.querySelector(sel);if(e)try{e.focus({preventScroll:true})}catch(x){}}
+function sopFocus(sel){const e=document.querySelector(sel);if(!e)return;if(!/^(BUTTON|A|INPUT|SUMMARY)$/.test(e.tagName)&&!e.hasAttribute('tabindex'))e.setAttribute('tabindex','-1');try{e.focus({preventScroll:true})}catch(x){}}
 function sopWalk(min){const date=Date.now(),kg=wpKg(),d=today(),was=sopActive(d),p0=dayScore(d).pt;
  const s={id:'s_'+date,date,day:'cardio',start:date-min*60000,ex:[],cardio:[{type:SOP_WALK,min,kcal:Math.round(SOP_MET*kg*min/60),lvl:'m'}]};
  S.sessions.push(s);putSession(s);sopUndo={kind:'walk',id:s.id};render();sopFocus(`[data-sop=walk][data-v="${min}"]`);sopAfterMove(d,was,p0,`${min} Minuten draußen`);
@@ -198,9 +202,9 @@ function chVar(c){if(c.pg&&sopPreg())return{...c.pg,l:'Variante im Schwanger-Mod
 /* ===================== FESTESSEN: SCHNELLWAHL ===================== */
 /* Grobe Schätzwerte pro üblicher Portion: [id, Name, Portion, g, kcal, Eiweiß, KH, Fett, polnisch?]. Lieber etwas zu hoch als zu niedrig geschätzt. */
 const SOP_FOOD=[['fest','Festessen, ganzer Teller','Vorspeise, Hauptgang, Nachtisch',800,1500,55,170,66,0],
- ['barszcz','Barszcz mit Uszka','1 Teller',250,180,5,28,5,1],['pierogi','Pierogi','6 Stück',240,400,12,58,13,1],['karp','Karpfen, paniert','1 Stück',150,400,28,14,25,0],
+ ['barszcz','Barszcz mit Uszka','1 Teller',250,180,5,28,5,1],['pierogi','Pierogi','6 Stück',240,450,13,64,15,1],['karp','Karpfen, paniert','1 Stück',150,400,28,14,25,0],
  ['hering','Hering in Öl','1 Portion',100,250,14,2,21,0],['bigos','Bigos','1 Teller',250,350,18,14,24,1],['golabki','Gołąbki mit Soße','2 Stück',300,420,20,34,22,1],
- ['salat','Sałatka jarzynowa','1 Portion',150,250,4,14,20,1],['kutia','Kutia','1 Schälchen',100,400,9,56,15,1],['makowiec','Makowiec','1 Stück',80,300,6,38,13,1],
+ ['salat','Sałatka jarzynowa','1 Portion',150,250,4,14,20,1],['kutia','Kutia','1 Schälchen',100,400,9,56,15,1],['makowiec','Makowiec','1 Stück',80,350,7,44,16,1],
  ['sernik','Sernik','1 Stück',120,380,12,36,21,1],['piernik','Piernik','1 Stück',60,220,3,40,5,1],['suess','Plätzchen und Süßes','1 Handvoll',40,200,3,26,9,0],['kompot','Kompot','1 Glas',250,100,0,25,0,1]];
 /* Hinweise im Schwanger-Modus direkt am Gericht (üblich: roher/gereifter Fisch, rohes Ei, viel Mohn, Alkohol meiden) */
 const SOP_FOOD_PG={hering:'Roh gereift – im Schwanger-Modus besser auslassen.',salat:'Mit Mayonnaise – nach rohem Ei fragen.',kutia:'Viel Mohn, manchmal mit Alkohol – nachfragen, kleine Portion.',makowiec:'Viel Mohn – kleine Portion.',piernik:'Manchmal mit Alkohol getränkt – nachfragen.'};
@@ -255,19 +259,18 @@ function sopPicHtml(){const P=sopPieces(),n=P.filter(p=>p.on).length,pa=sopPartn
  const txt=p=>p.fut?'kommt noch':p.gift?'Festtag, geschenkt':p.me&&p.pa?'ihr beide aktiv':p.me?`${me} aktiv`:p.pa?`${pa.name} aktiv`:p.today?'heute noch offen':'Ruhetag';
  return `<section class="soppic" aria-labelledby="sopPicH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopPicH">Euer Waldbild</h3><span><b>${n}</b> von ${SOP_DAYS.length} Teilen</span></div></div>
  ${sopArt(false)}
- <ol class="sopdays" role="list" aria-label="Die 13 Tage">${P.map(p=>`<li class="${p.on?'on':''}${p.today?' td':''}${p.fut?' fut':''}"><span class="sr">${sopDm(p.d)} ${SOP_PART[p.i]}: ${txt(p)}</span><b aria-hidden="true">${new Date(p.d+'T12:00').getDate()}</b><i aria-hidden="true">${p.fut?'':p.gift?'★':p.me&&p.pa?'✓✓':p.on?'✓':p.today?'':'–'}</i></li>`).join('')}</ol>
+ <ol class="sopdays" role="list" aria-label="Die 13 Tage">${P.map(p=>`<li class="${p.on?'on':''}${p.today?' td':''}${p.fut?' fut':''}"${p.today?' aria-current="date"':''}><span class="sr">${p.today?'Heute, ':''}${sopDm(p.d)} ${SOP_PART[p.i]}: ${txt(p)}</span><b aria-hidden="true">${new Date(p.d+'T12:00').getDate()}</b><i aria-hidden="true">${p.fut?'':p.gift?'★':p.me&&p.pa?'✓✓':p.on?'✓':p.today?'':'–'}</i></li>`).join('')}</ol>
  <p class="sopcap">${td?`${td.on?'Heute gemalt':'Heute zu holen'}: <b>${SOP_PART[td.i]}</b>. `:''}${pa?'✓ einer, ✓✓ beide, ★ geschenkt.':'✓ aktiv, ★ geschenkt.'}</p></section>`}
 
 /* ===================== STARTSEITE ===================== */
 function sopMarkHtml(){const no=sopNo(today());return `<button class="sopmark" data-sop="info" aria-haspopup="dialog">${SOP_TREE}<span>Sopotnia · Tag ${no} von ${SOP_DAYS.length}</span><em aria-hidden="true">›</em></button>`}
 /* Die drei Wege (Training, Waldrunde, Treppe) */
 function sopWaysHtml(){const d=today(),nx=typeof homeNext==='function'?homeNext():'push',P=SOP_HOME[nx]||SOP_HOME.push,tr=sopTrained(d),out=sopOutMin(d),st=sopStairs(d),preg=sopPreg(),min=typeof homeMin==='function'?homeMin(nx):0,w=typeof homeWeek==='function'?homeWeek():null;
- return `<div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>Treppe, Stuhl, Scheibe · ${min} min · +30${w&&!preg?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
+ return `<div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${min} Minuten · mit dem, was da ist${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
   ${tr?`<em class="sopok">erledigt ✓</em>`:`<button class="primary" data-home="${nx}" aria-label="${esc(P.n)} starten, ${min} Minuten">Starten</button>`}</div>
- ${tr?'':typeof homeLenHtml==='function'?homeLenHtml(nx):''}
- <div class="sopway col"><div class="sopwt"><b>Waldrunde</b><span>${out?`${out} min heute${out>=SOP_OUT?' · +15 ✓':` · noch ${SOP_OUT-out} bis +15`}`:`ab ${SOP_OUT} Minuten · +15`} · ${esc(sopLight())}</span></div>
-  <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${[20,40,60].map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} Minuten Waldrunde eintragen">${m}<small> min</small></button>`).join('')}</div></div>
- <div class="sopway"><div class="sopwt"><b>Treppe</b><span>${preg?'Gehtempo, Hand am Geländer':'1 Minute zügig rauf und runter'} · ${SOP_ST} Runden · +${SOP_ST_PT}</span>
+ <div class="sopway col"><div class="sopwt"><b>Waldrunde</b><span>${out?`${out} Minuten heute${out>=SOP_OUT?' ✓':` · noch ${SOP_OUT-out}, dann zählt der Tag`}`:`ab ${SOP_OUT} Minuten`} · ${esc(sopLight())}</span></div>
+  <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${[20,40,60].map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} Minuten Waldrunde eintragen">${m}<small>&nbsp;min</small></button>`).join('')}</div></div>
+ <div class="sopway"><div class="sopwt"><b>Treppe</b><span>${preg?'Gehtempo, Hand am Geländer':'1 Minute zügig rauf und runter'} · ${st>=SOP_ST?`${st} Runden ✓`:st?`noch ${SOP_ST-st}, dann zählt der Tag`:`${SOP_ST} Runden über den Tag`}</span>
   <span class="sopdots" role="img" aria-label="${st} von ${SOP_ST} Treppen-Runden">${Array.from({length:Math.max(SOP_ST,st)},(_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}</span></div>
   <button class="soprnd" data-sop="stair" aria-label="Eine Treppen-Runde eintragen, bisher ${st}">+ Runde</button></div>
  ${sopUndo?`<button class="glink sopundo" data-sop="undo">Letzte Eingabe zurücknehmen</button>`:''}`}
@@ -281,15 +284,19 @@ function sopTodayHtml(){const d=today(),why=sopWhy(d),fest=SOP_FEST.includes(d),
 const sopFoodBtn=()=>`<button class="sopfood" data-sop="food" aria-haspopup="dialog"><b>Festessen eintragen</b><span>Schnellwahl · ein Tipp</span><em aria-hidden="true">›</em></button>`;
 /* Festtag: statt Kalorien-Tacho eine ruhige Zeile – ohne Zahlen */
 function sopFestHtml(){return `<div class="sopfest"><b>Festtag.</b> Heute wird nicht gerechnet.</div>`}
+const sopEatHtml=t=>`<div class="sopfest eat"><b>Essen nach Hunger.</b> ${t.kcal?`Eingetragen: ${fmt(Math.round(t.kcal))} kcal, ${fmt(Math.round(t.p))} g Eiweiß.`:'Eintragen, wenn du magst.'}</div>`;
 /* Letzter Tag und danach: Rückblick. Danach ist das Bild als Erinnerung ganz ausgemalt. */
 function sopStats(){const ds=SOP_DAYS.filter(d=>d<=today());return{act:ds.filter(sopActive).length,tr:ds.reduce((a,d)=>a+(sopTrained(d)?1:0),0),out:ds.reduce((a,d)=>a+sopOutMin(d),0),st:ds.reduce((a,d)=>a+sopStairs(d),0),pt:ds.reduce((a,d)=>a+dayScore(d).pt,0),n:sopPieces().filter(p=>p.on).length}}
 function sopRecapHtml(){const td=today(),last=td===SOP_Z&&sopOn(),after=td>SOP_Z&&td<=dayShift(SOP_Z,7)&&!(S.prof&&S.prof.sopr)&&!sopOffAt();if(!last&&!after)return '';const s=sopStats(),pa=sopPartner();if(after&&!s.n)return '';
  return `<section class="soprecap" aria-labelledby="sopRecH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopRecH">${last?'Letzter Tag in Sopotnia':'Das war Sopotnia'}</h3>${after?`<button class="glink" data-sop="recapok">Ausblenden</button>`:''}</div></div>
  ${sopArt(after)}<ul class="sopnum" role="list"><li><b>${s.act}</b><span>aktive Tage</span></li><li><b>${s.tr}</b><span>Hütten-Trainings</span></li><li><b>${fmt(s.out)}</b><span>Minuten draußen</span></li><li><b>${s.st}</b><span>Treppen-Runden</span></li></ul>
- <p class="sopcap">${pa?`${esc(S.prof.name||'Du')} ${s.act} aktive Tage, ${esc(pa.name)} ${pa.n}. `:''}${s.n} von ${SOP_DAYS.length} Teilen selbst gemalt · ${fmt(s.pt)} Punkte. ${last?'Ab morgen läuft Duo wieder wie zu Hause. Ziel, Plan und Serie sind noch da.':'Duo läuft wieder wie zu Hause. Ziel, Plan und Serie sind noch da.'}</p></section>`}
+ <p class="sopcap">${after?`Zusammen ${s.n} von ${SOP_DAYS.length} Teilen gemalt. `:''}${last?'Ab morgen läuft Duo wieder wie zu Hause.':'Duo läuft wieder wie zu Hause.'} Ziel, Plan und Serie sind noch da.</p></section>`}
 
 /* ===================== DIALOGE: Willkommen, Info, Festessen ===================== */
-const sopEl=(()=>{const d=document.createElement('div');d.id='sop';d.className='sopdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);return d})();
+const sopEl=(()=>{const d=document.createElement('div');d.id='sop';d.className='sopdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div id="sopBody"></div><div id="sopDlgLive" class="sr" role="status" aria-live="polite"></div>';document.body.appendChild(d);return d})();
+const sopBody=sopEl.firstElementChild;
+/* Hintergrund für Screenreader und Tastatur stilllegen, solange der Dialog offen ist */
+function sopInert(on){[...document.body.children].forEach(e=>{if(e===sopEl||e.tagName==='SCRIPT')return;if(on){if(!e.inert){e.inert=true;e.dataset.sopi='1'}}else if(e.dataset.sopi){e.inert=false;delete e.dataset.sopi}})}
 let sopBack='';/* Selektor des Auslösers – der Knopf selbst wird beim Neuzeichnen ersetzt */
 function sopOpen(kind){sopBack=kind==='food'?'.sopfood':'.sopmark';sopSheet={kind,size:'n',last:null};sopRender();
  /* Überschrift fokussieren, ohne zu scrollen: VoiceOver liest von oben, auf kleinen Geräten bleibt das Bild sichtbar */
@@ -315,10 +322,10 @@ function sopWelcomeHtml(){return `<div class="sopw">${sopLights()}<div class="so
 function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today()),preg=sopPreg();
  return `<div class="sops"><div class="sopsh">${sopLights()}<h2 id="sopT" tabindex="-1">Sopotnia-Modus</h2><button class="sopx" data-sop="close" aria-label="Schließen">✕</button></div>
  <p class="soplead">${on?(left>0?`Noch ${left} ${left===1?'Tag':'Tage'}, bis zum 03.01.`:'Heute ist der letzte Tag.'):'Der Modus ist aus.'} Danach läuft Duo von selbst wieder wie zu Hause.</p>
- <h3>Das ist anders</h3><ul class="sopul"><li>Training: drei Hütten-Trainings mit Treppe, Stuhl und 10-kg-Scheibe. Zählt wie Studio (+30).</li>
+ <h3>Das ist anders</h3><ul class="sopul"><li>Training: drei Hütten-Trainings mit Treppe, Stuhl und 10-kg-Scheibe${preg?' – für dich ohne Scheibe':''}. Zählt wie Studio.</li>
  <li>Aktiver Tag: Training, ${SOP_OUT} Minuten draußen, ${SOP_ST} Treppen-Runden oder ein Kurz-Workout. Eins reicht.</li>
- <li>${preg?'Essen: nach Hunger, ohne Rechnen-Druck.':'Essen: ein weiter Rahmen (±20 %) statt Ziel-Zone.'} Am 24., 25., 26. und 31.12. wird nicht gerechnet (+10 gibt es trotzdem).</li>
- <li>Serien: Das Wochenziel liegt bei höchstens 3 Krafteinheiten, Hütten-Trainings zählen. Ruhetage kosten nichts${preg?'':', Festtage unterbrechen die Alkoholfrei-Serie nicht'}.</li>
+ <li>${preg?'Essen: nach Hunger, ohne Rechnen.':'Essen: ein weiter Rahmen (±20 %) statt Ziel-Zone.'} Am 24., 25., 26. und 31.12. wird nicht gerechnet (+10 gibt es trotzdem).</li>
+ <li>${preg?'Serien: Ruhetage kosten nichts.':'Serien: Das Wochenziel liegt bei höchstens 3 Krafteinheiten, Hütten-Trainings zählen. Ruhetage kosten nichts, Festtage unterbrechen die Alkoholfrei-Serie nicht.'}</li>
  <li>Waldbild: Ein aktiver Tag von einem von euch malt ein Teil. 24.12. und 31.12. sind geschenkt.</li></ul>
  <h3>Draußen</h3><ul class="sopul"><li>Heute hell von ${sopHm(s.up)} bis ${sopHm(s.down)} Uhr. Im Tal wird es früher dunkel.</li><li>Feste Sohle, Mütze, Handschuhe. Handy geladen mitnehmen.</li>
  <li>Zu zweit gehen oder sagen, wohin. Umkehrzeit ausmachen.</li><li>Bei Glatteis drinnen bleiben: Treppe oder Hütten-Training.</li></ul>
@@ -330,11 +337,11 @@ function sopFoodHtml(){const sz=sopSheet.size,k=(SOP_SIZE.find(x=>x[0]===sz)||SO
  ${preg?`<p class="soppreg"><b>Im Schwanger-Modus:</b> Fisch und Pilze durchgegart, kein Alkohol. Hinweise stehen an den Gerichten. Im Zweifel Hebamme oder Ärztin fragen.</p>`:''}
  <div class="sopsize" role="group" aria-label="Portion">${SOP_SIZE.map(([v,l])=>`<button data-sop="size" data-v="${v}" aria-pressed="${sz===v}">${l}</button>`).join('')}</div>
  <p class="soplast"${sopSheet.last?'':' hidden'}><span>${sopSheet.last?esc(sopSheet.last.name)+' eingetragen.':''}</span><button class="glink" data-sop="foodundo">Zurücknehmen</button></p>
- <ul class="sopfl" role="list">${SOP_FOOD.map(f=>{const pg=preg&&SOP_FOOD_PG[f[0]];return `<li><button data-sop="eat" data-v="${f[0]}" aria-label="${esc(f[1])}, ${esc(f[2])}, etwa ${Math.round(f[4]*k)} Kilokalorien, ${Math.round(f[5]*k)} Gramm Eiweiß${pg?'. Hinweis: '+esc(pg):''}, eintragen"><span><b${f[8]?' lang="pl"':''}>${esc(f[1])}</b><small>${esc(f[2])}${k===1?'':k<1?', kleiner':', größer'}</small>${pg?`<small class="soppg">${esc(pg)}</small>`:''}</span><em>≈ ${fmt(Math.round(f[4]*k))} kcal<small>${Math.round(f[5]*k)} g Eiweiß</small></em></button></li>`}).join('')}</ul>
+ <ul class="sopfl" role="list">${SOP_FOOD.map(f=>{const pg=preg&&SOP_FOOD_PG[f[0]];return `<li><button data-sop="eat" data-v="${f[0]}"><span><b${f[8]?' lang="pl"':''}>${esc(f[1])}</b><small>${esc(f[2])}${k===1?'':k<1?', kleiner':', größer'}</small>${pg?`<small class="soppg">${esc(pg)}</small>`:''}</span><em><span aria-hidden="true">≈ ${fmt(Math.round(f[4]*k))} kcal</span><span class="sr">, etwa ${Math.round(f[4]*k)} Kilokalorien, </span><small>${Math.round(f[5]*k)} g Eiweiß</small><span class="sr">, eintragen</span></em></button></li>`}).join('')}</ul>
  <div class="sopact"><button class="primary" data-sop="close">Fertig</button></div></div>`}
-function sopRender(){if(!sopSheet){sopEl.className='sopdlg';sopEl.innerHTML='';document.documentElement.classList.remove('sopopen');return}
- const k=sopSheet.kind,sc=sopEl.firstElementChild?sopEl.firstElementChild.scrollTop:0;sopEl.className='sopdlg on '+k;sopEl.setAttribute('aria-labelledby','sopT');document.documentElement.classList.add('sopopen');
- sopEl.innerHTML=(k==='welcome'?sopWelcomeHtml():k==='food'?sopFoodHtml():sopInfoHtml())+'<div id="sopDlgLive" class="sr" role="status" aria-live="polite"></div>';if(sopEl.firstElementChild)sopEl.firstElementChild.scrollTop=sc}
+function sopRender(){if(!sopSheet){sopEl.className='sopdlg';sopBody.innerHTML='';document.documentElement.classList.remove('sopopen');sopInert(false);return}
+ const k=sopSheet.kind,sc=sopBody.firstElementChild?sopBody.firstElementChild.scrollTop:0;sopEl.className='sopdlg on '+k;sopEl.setAttribute('aria-labelledby','sopT');document.documentElement.classList.add('sopopen');sopInert(true);
+ sopBody.innerHTML=k==='welcome'?sopWelcomeHtml():k==='food'?sopFoodHtml():sopInfoHtml();if(sopBody.firstElementChild)sopBody.firstElementChild.scrollTop=sc}
 /* Fokus bleibt im Dialog; Escape schließt */
 document.addEventListener('keydown',ev=>{if(!sopSheet)return;if(ev.key==='Escape'){ev.preventDefault();sopClose();return}if(ev.key!=='Tab')return;
  const f=[...sopEl.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')].filter(e=>!e.disabled&&e.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
@@ -342,7 +349,7 @@ document.addEventListener('keydown',ev=>{if(!sopSheet)return;if(ev.key==='Escape
 document.addEventListener('click',ev=>{if(ev.target===sopEl&&sopSheet&&sopSheet.kind!=='welcome'){sopClose();return}const b=ev.target.closest('[data-sop]');if(!b)return;const a=b.dataset.sop;
  if(a==='info'||a==='food')sopOpen(a);
  else if(a==='close'||a==='go')sopClose();
- else if(a==='off'){sopSet('sopoff',today());if(!S.prof.sopw)S.prof.sopw=1;sopSheet=null;sopRender();if(typeof homeNext==='function')day=lastDay()?DAYS[lastDay()].nx:'push';render();toast('Sopotnia-Modus ist aus','Wieder einschalten: Mehr → Sopotnia-Modus');sopSay('Sopotnia-Modus ist aus. Wieder einschalten unter Mehr.');sopFocus('main h1, .hero2 h2')}
+ else if(a==='off'){sopSet('sopoff',today());if(!S.prof.sopw)S.prof.sopw=1;sopSheet=null;sopRender();if(typeof homeNext==='function')day=lastDay()?DAYS[lastDay()].nx:'push';render();toast('Sopotnia-Modus ist aus','Wieder einschalten: Mehr → Sopotnia-Modus');sopSay('Sopotnia-Modus ist aus. Wieder einschalten unter Mehr.');sopFocus('.sopset [data-sop=on], main h1')}
  else if(a==='on'){sopSet('sopoff',undefined);sopSheet=null;sopRender();render();toast('Sopotnia-Modus ist an','Bis zum 03.01.');sopSay('Sopotnia-Modus ist an.');sopFocus('.sopset [data-sop=off], .sopmark')}
  else if(a==='walk')sopWalk(+b.dataset.v);
  else if(a==='stair')sopStair();
@@ -350,7 +357,7 @@ document.addEventListener('click',ev=>{if(ev.target===sopEl&&sopSheet&&sopSheet.
  else if(a==='size'){sopSheet.size=b.dataset.v;sopRender();sopFocus(`#sop [data-sop=size][data-v="${b.dataset.v}"]`)}
  else if(a==='eat'){const v=b.dataset.v;sopFoodAdd(v);sopFocus(`#sop [data-sop=eat][data-v="${v}"]`)}
  else if(a==='foodundo'){sopFoodUndo();sopFocus('#sop [data-sop=size][aria-pressed=true]')}
- else if(a==='recapok'){sopSet('sopr',1);render()}});
+ else if(a==='recapok'){sopSet('sopr',1);render();sopFocus('main h1')}});
 /* Einstellungen (Mehr): Schalter, sichtbar ab jetzt bis kurz nach der Reise */
 function sopSettingsHtml(){const td=today();if(td>dayShift(SOP_Z,7))return '';const on=sopDayOn(td),before=td<SOP_A;
  return `<section class="meal sopset" style="margin-top:24px"><header><h3>Sopotnia-Modus</h3><span>${before?(sopOffAt()?'abgewählt':'startet am 22.12.'):on?'an bis 03.01.':sopIn(td)?'aus':'vorbei'}</span></header>

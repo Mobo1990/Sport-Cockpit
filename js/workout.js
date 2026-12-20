@@ -62,7 +62,7 @@ function woPrepHtml(W,st){const ch=(k,a,on,l)=>`<button class="${a==='knee'?'wok
  if(W.lv)h+=`<div class="wochips" role="group" aria-label="Stufe">${ch('a','lv',wo.lv==='a','Anfänger')}${ch('f','lv',wo.lv==='f','Fortgeschritten')}</div>`;
  if(woHasKnee(wo.k))h+=`<div class="wochips">${ch('','knee',!!wo.knee,wo.knee?'Knieschonend an':'Knieschonend')}</div>`;
  if(typeof woNeed==='function'&&!woExtra().length)h+=`<p class="woneed"><b>Bereitlegen:</b> ${esc(woNeed(st.slice(1)))}</p>`;
- if(W.note)h+=`<p class="woneed">${esc(W.note)}</p>`;
+ if(W.note)h+=`<p class="woneed wonote">${esc(W.note)}</p>`;
  return h}
 const woSndBtn=()=>{const on=woSnd(),say=on&&typeof homeSayOn==='function'&&homeSayOn();return `<button class="wosnd${on?' on':''}" data-wo-a="snd" aria-label="Ton: ${on?say?'Töne und Ansage':'Töne an':'aus'} – tippen zum Ändern">${on?say?'Ton: an + Ansage':'Ton: an':'Ton: aus'}</button>`};
 /* Was außer der Matte gebraucht wird – steht dann groß oben und die Vorbereitung wartet auf „Los geht’s“ */
@@ -89,7 +89,7 @@ function woRender(){if(!wo){woEl.classList.remove('on');woEl.innerHTML='';return
  woEl.innerHTML=`<div class="gh wogh"><button class="gx" data-wo-a="close" aria-label="Abbrechen">✕</button><div><b>${esc(W.fo?FO[W.fo.a].n:woTitle())}</b><small id="woTotal"></small></div>${woSndBtn()}</div>
  <div class="gprog">${st.slice(1).map((x,i)=>`<i class="${i+1<wo.i?'d':i+1===wo.i?'c':''}${x[0]==='Pause'?' p':''}"></i>`).join('')}</div>
  <div class="wobody${isP?' rest':''}${wo.i===0?' woprep':''}${W.home?' wohome':''}"><small class="wok">${esc(lab)}</small>
-  ${need.length?`<p class="wobring"><b>Erst bereitlegen:</b> ${esc(need.join(', '))}</p>`:''}${wo.i===0&&wo.preg&&!W.calm?`<p class="woneed wopreg"><b>Schwanger-Modus an${typeof pregTxt==='function'&&pregTxt()?' · Woche '+pregTxt():''}</b> · mehr Zeit zum Umlagern. Bei Schmerz oder Schwindel aufhören.</p>`:''}
+  ${need.length?`<p class="wobring"><b>Erst bereitlegen:</b> ${esc(need.join(', '))}</p>`:''}${wo.i===0&&wo.preg&&!W.calm?`<p class="woneed wopreg"><b>Schwanger-Modus an${typeof pregTxt==='function'&&pregTxt()?' · Woche '+pregTxt():''}</b> · mehr Zeit zum Umlagern.${W.note?'':' Bei Schmerz oder Schwindel aufhören.'}</p>`:''}
   ${pv?`<p class="woside">Als Nächstes${side(ex[0])?' · '+side(ex[0])+' Seite':''}</p>`:side(cur[0])?`<p class="woside">${side(cur[0])==='linke'?'Linke':'Rechte'} Seite</p>`:''}
   <h2 class="won${title.length>20?' long':''}">${esc(title)}</h2>${m.orig?`<p class="woswp">${m.force||'Alternative'} statt ${esc(m.orig)}</p>`:''}${isEx&&ex[2]&&ex[0]!=='Pause'?`<p class="wosub">${esc(ex[2])}</p>`:''}${m.easy?`<p class="woeasy"><b>Leichter:</b> ${esc(m.easy)} · <b>Schmerz?</b> Aufhören.</p>`:''}${!pv&&/^fo_/.test(wo.k)&&m.rd&&foReps(woSide(cur[0])).last?`<p class="wolast">Letztes Mal ${foReps(woSide(cur[0])).last} Wiederholungen – schaffst du ${foReps(woSide(cur[0])).last+1}?</p>`:''}${!pv&&m.rd&&typeof homeReps==='function'&&!HOME_HOLD.test(cur[0])&&homeReps(cur[0]).last?`<p class="wolast">Letztes Mal ${homeReps(cur[0]).last} Wiederholungen – schaffst du ${homeReps(cur[0]).last+1}?</p>`:''}
   ${(()=>{const fn=isEx?ex[0]:(nx?nx[0]:'');if(!fn||fn==='Pause')return '';const mf=moveFor(fn),fe=cur[0]==='Pause'&&W.calm?'Alles weich lassen, ausatmen':mf&&mf.m.feel;return moveSvg(fn,'wofig'+(isP?' soon':''))+(fe?`<p class="wofeel">Spürst du hier: <b>${esc(fe)}</b></p>`:'')})()}

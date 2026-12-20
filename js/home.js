@@ -17,7 +17,7 @@ function renderHome(){weeklyCheck();const sop=typeof sopOn==='function'&&sopOn()
   <button class="tile big" data-gym="1" data-d="${run?run[0]:nx}"><small>${run?'Training läuft':'Als Nächstes'}</small><b>${typeof homeDayName==='function'?homeDayName(run?run[0]:nx):DAYS[run?run[0]:nx].n}</b><span>${run?runSets+' Sätze erledigt – weiter':typeof isHome==='function'&&isHome()&&HOME[nx]?HOME[nx].sub+' · ca. '+homeBuild(nx).min+' min':DAYS[nx].sub}</span><em>${run?'Fortsetzen':'Training starten'} ›</em></button>
   </section>${typeof isHome==='function'&&isHome()&&HOME[nx]&&!run?homeLenHtml(nx):''}`)}
  ${advHtml()}
- <section class="todaybox"><div class="tbh"><b>Heute</b><span>${sc.pt} Punkte</span></div>
+ <section class="todaybox"><div class="tbh"><b>Heute</b>${fest?'':`<span>${sc.pt} Punkte</span>`}</div>
  ${isDuo()?duoTodayHtml(sc):` <button class="eatday" data-a="view" data-v="nut" aria-label="Essen heute, zum Essen-Tab"><div class="trow">
   <div><div class="tl"><span>Kalorien</span><span><b>${fmt(Math.round(t.kcal))}</b> / ${fmt(g.kcal)}</span></div>${rbar(t.kcal,g.kcal,'eat')}</div>
   <div><div class="tl"><span>Protein</span><span><b>${fmt(Math.round(t.p))}</b> / ${g.p} g</span></div>${rbar(t.p,g.p,'up')}</div></div>
