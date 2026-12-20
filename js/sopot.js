@@ -149,11 +149,12 @@ const sopHard=()=>!sopPreg()&&typeof woLv==='function'&&woLv()==='f';
 /* Eine Fassung der Abbruchzeichen – am Trainingsplan und am Workout-Start */
 const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz. Bei Brustschmerz, Atemnot oder starker Blutung: Notruf 112. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
 /* Was hat den Tag aktiv gemacht (für Text) – leer = noch nichts */
-function sopWhy(d){return sopTrained(d)?'Training':sopOutMin(d)>=sopOutG()?'draußen':sopStairs(d)>=sopStG()?'Treppe':sopShort(d)?'Kurz-Workout':''}
+const sopStepsOk=d=>stepGoal()>0&&daySteps(d)>=stepGoal();
+function sopWhy(d){return sopTrained(d)?'Training':sopOutMin(d)>=sopOutG()?'draußen':sopStairs(d)>=sopStG()?'Treppe':sopShort(d)?'Kurz-Workout':sopStepsOk(d)?'Schritte':''}
 const sopActive=d=>!!sopWhy(d);
-/* Wie viele der drei Wege heute geschafft sind (Training, draußen, Treppe). Zwei = Tagesziel, gibt +10. */
-const sopCount=d=>(sopTrained(d)||sopShort(d)?1:0)+(sopOutMin(d)>=sopOutG()?1:0)+(sopStairs(d)>=sopStG()?1:0);
-const SOP_GOAL=2,sopStrong=d=>sopCount(d)>=SOP_GOAL;
+/* Wie viele der vier Wege heute geschafft sind (Schritte, Training, draußen, Treppe). Tagesziel: drei von vier (Schwanger-Modus: zwei), gibt +10. */
+const sopCount=d=>(sopStepsOk(d)?1:0)+(sopTrained(d)||sopShort(d)?1:0)+(sopOutMin(d)>=sopOutG()?1:0)+(sopStairs(d)>=sopStG()?1:0);
+const sopGoalN=()=>typeof pregOn==='function'&&pregOn()?2:3,sopGoalTxt=()=>`${['','eins','zwei','drei'][sopGoalN()]} von vier`,sopStrong=d=>sopCount(d)>=sopGoalN();
 /* Bild-Teil eines Tages: selbst aktiv, Partner aktiv oder geschenkter Festtag (24.12., 31.12.) */
 function sopPartner(){const p=(typeof partners!=='undefined'?partners:[]).find(x=>x.name);if(!p)return null;const m=parseInt(p.sp||'0',36)||0;return{name:p.name,has:i=>!!(m&(1<<i)),n:SOP_DAYS.filter((d,i)=>m&(1<<i)).length}}
 const sopStrongN=()=>SOP_DAYS.filter(d=>d<=today()&&sopStrong(d)).length;
@@ -171,7 +172,7 @@ function sopWalk(min){const date=Date.now(),kg=wpKg(),d=today(),was=sopActive(d)
 function sopStair(){const d=today(),dd=ND(d),was=sopActive(d),p0=dayScore(d).pt;if((dd.tr||0)>=9)return;dd.tr=(dd.tr||0)+1;touch(d);sopUndo={kind:'stair'};render();sopFocus('[data-sop=stair]');sopAfterMove(d,was,p0,`Treppen-Runde ${dd.tr}`)}
 /* Eine Rückmeldung reicht: großer Moment (cheer sagt es an) oder leise Ansage */
 function sopAfterMove(d,was,p0,sub){const now=sopActive(d),pts=dayScore(d).pt-p0;
- if(sopCount(d)===SOP_GOAL&&pts>=10){cheer({big:true,title:'Tagesziel geschafft',sub:`${sub} · zwei von drei`,pts});return}
+ if(sopCount(d)===sopGoalN()&&pts>=10){cheer({big:true,title:'Tagesziel geschafft',sub:`${sub} · ${sopGoalTxt()}`,pts});return}
  if(now&&!was)cheer({big:true,title:'Heute aktiv',sub:`${sub} · ${SOP_PART[sopNo(d)-1]} ist gemalt`,pts});else if(pts>0)cheer({title:sub,sub:'eingetragen',pts});else sopSay(`${sub} eingetragen.`)}
 function sopUndoLast(){const d=today();if(!sopUndo)return;if(sopUndo.kind==='walk')dropSession(sopUndo.id);
  else{const dd=ND(d);dd.tr=Math.max(0,(dd.tr||0)-1);touch(d)}sopUndo=null;render();sopFocus('#sopTodayH');sopSay('Zurückgenommen.')}
@@ -227,9 +228,10 @@ function sopFoodUndo(){if(!sopSheet||!sopSheet.last)return;const d=today(),dd=ND
 /* ===================== WERTUNG (wird von game.js / nutrition.js / away.js aufgerufen) ===================== */
 /* Kalorien: Rahmen ±20 % um den Erhaltungsbedarf statt Ziel-Zone – für alle Ziele. Im Schwanger-Modus ohne Untergrenze
    (kein belohntes „wenig essen“). Festtage ohne Kalorien-Wertung, dafür pauschal +10. */
-function sopBands(m){const hi=Math.round(m*.2);return sopPreg()?[[-m,hi,10,'Gut gegessen']]:[[-hi,hi,10,'Im Urlaubs-Rahmen'],[-Math.round(m*.3),Math.round(m*.3),5,'Fast im Rahmen']]}
+function sopBands(m,d){const fest=!!d&&SOP_FEST.includes(d),hi=Math.round(m*.2),up=fest?Math.round(m*.4):hi,nm=fest?'Im Festtags-Rahmen':'Im Urlaubs-Rahmen';/* Festtage: gezählt wird weiter, nach oben gibt es einen Bonus (+40 % statt +20 %) */
+ return sopPreg()?[[-m,up,10,nm]]:[[-hi,up,10,nm],[-Math.round(m*.3),Math.round(m*(fest?.5:.3)),5,'Fast im Rahmen']]}
 /* Zusatzpunkte eines Sopotnia-Tages: [Punkte, Text][] */
-function sopPoints(d){const o=[];if(!sopDayOn(d))return o;if(sopStairs(d)>=sopStG())o.push([SOP_ST_PT,`Treppe ${sopStG()} Runden`]);if(sopStrong(d))o.push([10,'Tagesziel: zwei geschafft']);if(SOP_FEST.includes(d))o.push([10,'Festtag']);return o}
+function sopPoints(d){const o=[];if(!sopDayOn(d))return o;if(sopStairs(d)>=sopStG())o.push([SOP_ST_PT,`Treppe ${sopStG()} Runden`]);if(sopStrong(d))o.push([10,'Tagesziel geschafft']);return o}
 /* Wochenziel in den Sopotnia-Wochen: höchstens 3 Krafteinheiten, damit die Serie über die Feiertage nicht reißt */
 function sopWeekGoal(mon,g){const a=new Date(mon),days=[...Array(7)].map((_,i)=>{const x=new Date(a);x.setDate(x.getDate()+i);return iso(x)});return g}/* Wochenziel bleibt, wie es ist – ihr wollt fitter zurückkommen */
 
@@ -313,7 +315,9 @@ function sopPicHtml(){const P=sopPieces(),n=P.filter(p=>p.on).length,pa=sopPartn
 function sopMarkHtml(){const no=sopNo(today());return `<button class="sopmark" data-sop="info" aria-haspopup="dialog">${SOP_TREE}<span>Sopotnia · Tag ${no} von ${SOP_DAYS.length}</span><em aria-hidden="true">›</em></button>`}
 /* Die drei Wege (Training, Waldrunde, Treppe) */
 function sopWaysHtml(){const d=today(),nx=typeof homeNext==='function'?homeNext():'push',P=SOP_HOME[nx]||SOP_HOME.push,tr=sopTrained(d),out=sopOutMin(d),st=sopStairs(d),preg=sopPreg(),min=typeof homeMin==='function'?homeMin(nx):0,w=typeof homeWeek==='function'?homeWeek():null;
- return `<div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${min} Minuten · mit dem, was da ist${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
+ const sn=daySteps(d),sg=stepGoal();
+ return `<div class="sopway col"><div class="sopwt"><b>Schritte</b><span>${fmt(sn)} von ${fmt(sg)}${sn>=sg?' <span aria-hidden="true">✓</span>':` · noch ${fmt(sg-sn)}`} · kommen von der Uhr</span></div><div class="sopbar" role="img" aria-label="Schritte: ${Math.min(100,Math.round(sn/Math.max(1,sg)*100))} Prozent vom Tagesziel"><i style="width:${Math.min(100,sn/Math.max(1,sg)*100).toFixed(1)}%"></i></div></div>
+ <div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${min} Minuten · mit dem, was da ist${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
   ${tr?`<em class="sopok">erledigt <span aria-hidden="true">✓</span></em>`:`<button class="primary" data-home="${nx}" aria-label="${esc(P.n)} starten, ${min} Minuten">Starten</button>`}</div>
  <div class="sopway col"><div class="sopwt"><b>Waldrunde</b><span>${out?`${out} Minuten heute${out>=sopOutG()?' <span aria-hidden="true">✓</span>':` · noch ${sopOutG()-out}, dann zählt die Runde`}`:`ab ${sopOutG()} Minuten`} · ${esc(sopLight())}</span></div>
   <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${(preg?[20,40,60]:[30,45,60]).map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} min Waldrunde eintragen">${m}<small>&nbsp;min</small></button>`).join('')}</div></div>
@@ -323,8 +327,8 @@ function sopWaysHtml(){const d=today(),nx=typeof homeNext==='function'?homeNext(
  ${sopUndo?`<button class="glink sopundo" data-sop="undo">Letzte Eingabe zurücknehmen</button>`:''}`}
 /* Karte „Heute bewegen“: drei Wege, einer reicht. An Festtagen eingeklappt – frei ist frei. */
 function sopTodayHtml(){const d=today(),why=sopWhy(d),n=sopCount(d),free=SOP_JOKER.includes(d),part=SOP_PART[sopNo(d)-1];
- const head=`<div class="sopband">${sopLights()}<div class="soph"><h3 id="sopTodayH" tabindex="-1">Heute bewegen</h3><span>${n>=SOP_GOAL?'Tagesziel geschafft':free&&!n?'Festtag. Frei.':`${n} von ${SOP_GOAL} geschafft`}</span></div></div>`;
- const done=n>=SOP_GOAL?`<p class="sopstate ok">Tagesziel geschafft, +10. Gemalt: ${part}.</p>`:why?`<p class="sopstate ok">Heute aktiv (${why}), gemalt: ${part}. Noch eins, dann steht das Tagesziel.</p>`:free?`<p class="sopstate ok">Heute geschenkt: ${part}.</p>`:`<p class="sopstate">Ziel: zwei von drei. ${sopPreg()?'An müden Tagen reicht eins.':'Eins malt schon das Bild.'}</p>`;
+ const head=`<div class="sopband">${sopLights()}<div class="soph"><h3 id="sopTodayH" tabindex="-1">Heute bewegen</h3><span>${n>=sopGoalN()?'Tagesziel geschafft':free&&!n?'Festtag. Frei.':`${n} von ${sopGoalN()} geschafft`}</span></div></div>`;
+ const done=n>=sopGoalN()?`<p class="sopstate ok">Tagesziel geschafft, +10. Gemalt: ${part}.</p>`:why?`<p class="sopstate ok">Heute aktiv (${why}), gemalt: ${part}. Noch eins, dann steht das Tagesziel.</p>`:free?`<p class="sopstate ok">Heute geschenkt: ${part}.</p>`:`<p class="sopstate">Ziel: ${sopGoalTxt()}. ${sopPreg()?'An müden Tagen reicht eins.':'Eins malt schon das Bild.'}</p>`;
  if(free)return `<section class="soptoday fest" aria-labelledby="sopTodayH">${head}${done}<details class="sopfree"${why||sopUndo?' open':''}><summary>Trotzdem bewegen</summary>${sopWaysHtml()}</details></section>`;
  return `<section class="soptoday" aria-labelledby="sopTodayH">${head}${done}${sopWaysHtml()}</section>`}
 /* Zeile unter den Mahlzeiten: Festessen-Schnellwahl */
@@ -359,8 +363,8 @@ function sopWelcomeHtml(){return `<div class="sopw">${sopLights()}<div class="so
  <div class="sopwb"><p class="sopdate">22.12. – 03.01.</p><h2 id="sopT" tabindex="-1">Willkommen in Sopotnia${S.prof&&S.prof.name?', '+esc(S.prof.name):''}</h2>
  <p class="soplead">Duo ist auf Hütte umgestellt. Das Ziel: fitter zurückkommen.</p>
  <ul class="sopl" role="list"><li>${sopIc('dumb')}<div><b>Training mit dem, was da ist</b><span>${sopPreg()?'Treppe, Stuhl, Wand':'Treppe, Stuhl, 10-kg-Scheibe'}. ${sopRange()}.</span></div></li>
- <li>${sopIc('tree')}<div><b>Zwei von drei am Tag</b><span>Training, ${sopOutG()} Minuten Wald, ${sopStG()} Treppen-Runden. ${sopPreg()?'In deinem Tempo.':'In Woche 2 zieht das Training an.'}</span></div></li>
- <li>${sopIc('eat')}<div><b>Feiertage ohne Rechnen</b><span>Festessen mit einem Tipp. Festtage sind frei.</span></div></li>
+ <li>${sopIc('tree')}<div><b>${sopGoalTxt().replace(/^./,c=>c.toUpperCase())} am Tag</b><span>Schritte von der Uhr, Training, ${sopOutG()} Minuten Wald, ${sopStG()} Treppen-Runden. ${sopPreg()?'In deinem Tempo.':'In Woche 2 zieht das Training an.'}</span></div></li>
+ <li>${sopIc('eat')}<div><b>Essen im Blick</b><span>Kalorien zählen weiter, mit Urlaubs-Rahmen. An Festtagen gibt es einen Bonus. Festessen mit einem Tipp.</span></div></li>
  <li>${sopIc('pic')}<div><b>Ein Bild für euch zwei</b><span>Jeder aktive Tag malt ein Stück. Mit Smartie und Nero.</span></div></li></ul>
  ${sopPregHtml(false)}
  <button class="primary" data-sop="go">Los geht's</button>
@@ -370,9 +374,9 @@ function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today()),preg=so
  return `<div class="sops"><div class="sopsh">${sopLights()}<h2 id="sopT" tabindex="-1">Sopotnia-Modus</h2><button class="sopx" data-sop="close" aria-label="Schließen">✕</button></div>
  <p class="soplead">${on?(left>0?`Noch ${left} ${left===1?'Tag':'Tage'}, bis zum 03.01.`:'Heute ist der letzte Tag.'):'Der Modus ist aus.'} Danach läuft Duo von selbst wieder wie zu Hause.</p>
  <h3>Das ist anders</h3><ul class="sopul"><li>Training: drei Hütten-Trainings mit Treppe, Stuhl und 10-kg-Scheibe${preg?' – für dich ohne Scheibe':''}. Zählt wie Studio.</li>
- <li>Aktiver Tag: Training, ${sopOutG()} Minuten draußen, ${sopStG()} Treppen-Runden – das malt das Bild. Tagesziel sind zwei davon (+10). Ein Kurz-Workout zählt wie ein Training.</li>
+ <li>Aktiver Tag: Schritte-Ziel, Training, ${sopOutG()} Minuten draußen oder ${sopStG()} Treppen-Runden – eins malt das Bild. Tagesziel: ${sopGoalTxt()} (+10). Die Schritte kommen von der Uhr. Ein Kurz-Workout zählt wie ein Training.</li>
  <li>${preg?'Dein Training bleibt im gleichen Takt, der Sprechtest gilt.':'Ab dem 29.12. läuft Woche 2: länger arbeiten, kürzer pausieren.'}</li>
- <li>${preg?'Essen: nach Hunger, ohne Rechnen.':'Essen: ein weiter Rahmen (±20 %) statt Ziel-Zone.'} Am 24., 25., 26. und 31.12. wird nicht gerechnet (+10 gibt es trotzdem).</li>
+ <li>Essen: Kalorien zählen weiter. ${preg?'Dein Rahmen hat keine Untergrenze.':'Rahmen ±20 % statt Ziel-Zone.'} Am 24., 25., 26. und 31.12. gibt es einen Festtags-Bonus (bis +40 %).</li>
  <li>${preg?'Serien: Ruhetage kosten nichts.':'Serien: Das Wochenziel bleibt, Hütten-Trainings zählen wie Studio. Festtage unterbrechen die Alkoholfrei-Serie nicht.'}</li>
  <li>Waldbild: Ein aktiver Tag von einem von euch malt ein Teil. 24.12. und 31.12. sind geschenkt.</li></ul>
  <h3>Draußen</h3><ul class="sopul"><li>Heute hell von ${sopHm(s.up)} bis ${sopHm(s.down)} Uhr. Im Tal wird es früher dunkel.</li><li>Feste Sohle, Mütze, Handschuhe. Handy geladen mitnehmen.</li>
@@ -381,7 +385,7 @@ function sopInfoHtml(){const on=sopOn(),left=sopLeft(),s=sopSun(today()),preg=so
  <div class="sopact">${on?`<button class="ghostb" data-sop="off">Modus beenden</button>`:sopIn(today())?`<button class="primary" data-sop="on">Modus wieder einschalten</button>`:''}<button class="primary" data-sop="close">Schließen</button></div></div>`}
 function sopFoodHtml(){const sz=sopSheet.size,k=(SOP_SIZE.find(x=>x[0]===sz)||SOP_SIZE[1])[2],preg=sopPreg(),fest=sopFest(today());
  return `<div class="sops"><div class="sopsh">${sopLights()}<h2 id="sopT" tabindex="-1">Festessen eintragen</h2><button class="sopx" data-sop="close" aria-label="Schließen">✕</button></div>
- <p class="soplead">Antippen trägt ein. Grobe Schätzwerte${fest?' – heute ist Festtag, gewertet wird nichts':''}.</p>
+ <p class="soplead">Antippen trägt ein. Grobe Schätzwerte${fest?' – heute gilt der Festtags-Rahmen':''}.</p>
  ${preg?`<p class="soppreg"><b>Im Schwanger-Modus:</b> Fisch, Fleisch und Pilze durchgegart, kein Alkohol. Rohwurst, rohen Schinken, Räucherfisch und Rohmilchkäse besser auslassen. Hinweise stehen an den Gerichten. Im Zweifel Hebamme oder Ärztin fragen.</p>`:''}
  <div class="sopsize" role="group" aria-label="Portion">${SOP_SIZE.map(([v,l])=>`<button data-sop="size" data-v="${v}" aria-pressed="${sz===v}">${l}</button>`).join('')}</div>
  <p class="soplast"${sopSheet.last?'':' hidden'}><span>${sopSheet.last?esc(sopSheet.last.name)+' eingetragen.':''}</span><button class="glink" data-sop="foodundo">Zurücknehmen</button></p>

@@ -1412,3 +1412,4 @@ html.sopopen,html.sopopen body{overflow:hidden}
 .sopart .ln{fill:none}
 .sopart g.off *{fill:rgba(120,150,138,.17)!important;stroke:none!important;opacity:1!important;filter:none!important}
 .sopart g.off .ln,.sopart g.off .dt,.sopart g.off defs{display:none!important}
+.sopbar{height:10px;border-radius:6px;background:#e6ded4;overflow:hidden}.sopbar i{display:block;height:100%;border-radius:6px;background:var(--xg1)}

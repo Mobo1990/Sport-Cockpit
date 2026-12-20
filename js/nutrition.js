@@ -17,7 +17,7 @@ function goalAt(d){let g=null;for(const x of S.nut.gh||[])if(x.d<=d)g=x.g;g=g||S
  return typeof sopDayOn==='function'&&sopDayOn(d)&&(g==='fit'||g==='defi')?'halten':g}
 function setGoal(v){const N=S.nut,t=today();if(N.goal===v)return;N.gh=(N.gh||[]).filter(x=>x.d!==t);if(!N.gh.length)N.gh.push({d:'0000-00-00',g:N.goal});N.gh.push({d:t,g:v});N.goal=v;S.metaT=Date.now();persist()}
 /* Bereich für volle Kalorien-Punkte als Hinweis im Essen-Tab */
-function kbandHtml(d,g){if(typeof KCAL_BANDS==='undefined'||d<KCAL_NEW_AB)return '';if(typeof sopFest==='function'&&sopFest(d))return '<p class="kband">Festtag: heute wird nicht gerechnet (+10 gibt es trotzdem).</p>';const m=g.kcal-(GOAL_ADD[goalAt(d)]||0),b=kBands(d,m)[0];
+function kbandHtml(d,g){if(typeof KCAL_BANDS==='undefined'||d<KCAL_NEW_AB)return '';const m=g.kcal-(GOAL_ADD[goalAt(d)]||0),b=kBands(d,m)[0];
  return `<p class="kband">Volle Punkte (+${b[2]}): ${fmt(Math.round((m+b[0])/10)*10)}–${fmt(Math.round((m+b[1])/10)*10)} kcal · ab 2 Mahlzeiten</p>`}
 function goals(d){const N=S.nut,w=lastWeight(d)||S.prof.weight||80,b=bmr(w),maint=N.maint||(b?Math.round(b*S.prof.act/50)*50:Math.round(w*32/50)*50),G=goalAt(d),add=GOAL_ADD[G]||0;
  const trained=S.sessions.some(s=>iso(s.date)===d&&s.ex.length)||(d===today()&&Object.values(drafts).some(dr=>dr&&dr.ex&&Object.values(dr.ex).some(r=>r.some(x=>x.done))));
