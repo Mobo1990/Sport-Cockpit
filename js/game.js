@@ -40,12 +40,12 @@ function dayCh(d){let h=2166136261;for(const c of 'ch'+d)h=Math.imul(h^c.charCod
 function chDone(d){const list=dayCh(d),done=(S.nut.days[d]||{}).ch||[];return list.filter(c=>done.includes(c.id))}
 function chPoints(d){const dn=chDone(d);return dn.reduce((a,c)=>a+c.pt,0)+(dn.length===3?CH_BONUS:0)}
 function chHtml(){const d=today(),list=dayCh(d),done=chDone(d).map(c=>c.id),n=done.length;
- return `<h3 class="sh">Challenges heute <small class="chn">${n} / 3${n===3?' · Bonus +'+CH_BONUS+' geholt':' · alle 3 = +'+CH_BONUS+' Bonus'}</small></h3><div class="chl">${list.map(c=>{const ok=done.includes(c.id);return `<div class="chi${ok?' ok':''}" data-ch="${c.id}"${c.w&&!ok?'':` role="button" tabindex="0" aria-pressed="${ok}"`}><i aria-hidden="true"></i><div>${c.pg&&typeof pregOn==='function'&&pregOn()?`<b>${esc(c.pg.t)}</b><span>${esc(c.pg.s)}</span><small class="chkn">Variante im Schwanger-Modus</small>`:c.kn&&kneeOn()?`<b>${esc(c.kn.t)}</b><span>${esc(c.kn.s)}</span><small class="chkn">knieschonende Variante</small>`:`<b>${esc(c.t)}</b><span>${esc(c.s)}</span>${c.kn?`<small class="chkn">Knie schonen: ${esc(c.kn.t)}</small>`:''}`}${c.w&&!ok?`<button class="wogo" data-wo="${c.w}" data-woc="${c.id}">Jetzt starten ›</button>`:''}</div><em>+${c.pt}</em></div>`}).join('')}</div>`}
+ return `<h3 class="sh">Challenges heute <small class="chn">${n} / 3${n===3?' · Bonus +'+CH_BONUS+' geholt':' · alle 3 = +'+CH_BONUS+' Bonus'}</small></h3><div class="chl">${list.map(c=>{const ok=done.includes(c.id);return `<div class="chi${ok?' ok':''}" data-ch="${c.id}"${c.w&&!ok?'':` role="button" tabindex="0" aria-pressed="${ok}"`}><i aria-hidden="true"></i><div>${c.sop&&chVar(c)?(v=>`<b>${esc(v.t)}</b><span>${esc(v.s)}</span><small class="chkn">${v.l}</small>`)(chVar(c)):c.kn&&kneeOn()?`<b>${esc(c.kn.t)}</b><span>${esc(c.kn.s)}</span><small class="chkn">knieschonende Variante</small>`:`<b>${esc(c.t)}</b><span>${esc(c.s)}</span>${c.kn?`<small class="chkn">Knie schonen: ${esc(c.kn.t)}</small>`:''}`}${c.w&&!ok?`<button class="wogo" data-wo="${c.w}" data-woc="${c.id}">Jetzt starten ›</button>`:''}</div><em>+${c.pt}</em></div>`}).join('')}</div>`}
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.chi[data-ch]')){ev.preventDefault();ev.target.click()}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ch]');if(!b)return;const d=today(),dd=ND(d),id=b.dataset.ch;
  const before=chDone(d).length;dd.ch=(dd.ch||[]).includes(id)?dd.ch.filter(x=>x!==id):[...(dd.ch||[]),id];touch(d);
  const after=chDone(d).length;if(after===3&&before<3)tell(`${S.prof.name||'Jemand'} hat alle Challenges geschafft`,`Heute alle 3 Coach-Challenges erledigt (+${chPoints(d)} Punkte). Und du?`);
- if(after>before){const c=CH.find(x=>x.id===id);if(after===3)cheer({big:true,title:'Alle 3 geschafft!',sub:'Challenges heute erledigt',pts:(c?c.pt:0)+CH_BONUS});else if(c)cheer({title:cheerWord(),sub:(c.kn&&kneeOn()?c.kn.t:c.t),pts:c.pt})}
+ if(after>before){const c=CH.find(x=>x.id===id);if(after===3)cheer({big:true,title:'Alle 3 geschafft!',sub:'Challenges heute erledigt',pts:(c?c.pt:0)+CH_BONUS});else if(c)cheer({title:cheerWord(),sub:(c.sop&&chVar(c)?chVar(c).t:c.kn&&kneeOn()?c.kn.t:c.t),pts:c.pt})}
  render()});
 /* Persönliche Tagesziele (im Profil einstellbar) */
 let wml=false;
@@ -71,17 +71,17 @@ function dRecord(d){if(dRec.d===d)return dRec.v;let v=0;for(let i=1;i<=60;i++){c
 function duoTodayHtml(sc){const d=today(),g=sc.g,t=sc.t,day=S.nut.days[d]||{},G=goalAt(d),m=g.kcal-(GOAL_ADD[G]||0),sop=typeof sopDayOn==='function'&&sopDayOn(d),band=(typeof KCAL_BANDS!=='undefined'&&d>=KCAL_NEW_AB)?kBands(d,m)[0]:null;
  const zone=band?[m+band[0],m+band[1]]:null,meals=new Set((day.items||[]).map(i=>i.meal)).size;
  let zh='';if(zone){const zl=fmt(Math.round(zone[0]/10)*10),zu=fmt(Math.round(zone[1]/10)*10);zh=sop?(t.kcal<zone[0]?`Urlaubs-Rahmen: ${zl}–${zu} kcal`:t.kcal<=zone[1]?(meals>=2?`Im Urlaubs-Rahmen · +${band[2]}`:`Im Urlaubs-Rahmen · +${band[2]} ab 2 Mahlzeiten`):`Über dem Rahmen. Ist Urlaub, morgen wieder.`):t.kcal<zone[0]?`Gut im Rahmen · Ziel bis heute Abend: ${zl}–${zu} kcal`:t.kcal<=zone[1]?(meals>=2?`Im Ziel · +${band[2]}`:`Im Ziel · +${band[2]} ab 2 Mahlzeiten`):`Über dem Ziel (${zu} kcal)`}
- if(typeof sopFest==='function'&&sopFest(d))zh='';
- const pDone=t.p>=g.p,st=daySteps(d),sg=stepGoal(),hs=(day.h||{}).st,rec=dRecord(d),w=day.water||0,wg=waterGoal(),n=Math.max(1,Math.ceil(wg/300)),wDone=w>=wg;
+ if(sop&&(sopFest(d)||sopPreg()))zh='';
+ const fest=typeof sopFest==='function'&&sopFest(d),pDone=t.p>=g.p,st=daySteps(d),sg=stepGoal(),hs=(day.h||{}).st,rec=dRecord(d),w=day.water||0,wg=waterGoal(),n=Math.max(1,Math.ceil(wg/300)),wDone=w>=wg;
  const glasses=Array.from({length:n},(_,i)=>`<button class="wg" data-h="water" data-v="300" aria-label="Glas Wasser, 300 ml">${dGlass(w/300-i)}</button>`).join('');
- return `<div class="dh"><button class="gw" data-a="view" data-v="nut" aria-label="Essen heute, zum Essen-Tab" style="background:none;border:0;box-shadow:none;padding:0;min-height:0">${typeof sopFest==='function'&&sopFest(d)?sopFestHtml(t):dGauge(t.kcal,g.kcal,zone)}</button>
+ return `<div class="dh"><button class="gw" data-a="view" data-v="nut" aria-label="Essen heute, zum Essen-Tab" style="background:none;border:0;box-shadow:none;padding:0;min-height:0">${typeof sopFest==='function'&&sopFest(d)?sopFestHtml():dGauge(t.kcal,g.kcal,zone)}</button>
  ${zh?`<p class="zh${zone&&t.kcal>=zone[0]&&t.kcal<=zone[1]&&meals>=2?' ok':''}"><i></i>${zh}</p>`:''}
- <div class="mr"><button class="mi" data-a="view" data-v="nut">${dRing(g.p?t.p/g.p:0,'#6F8F7E',fmt(Math.round(t.p)),pDone)}<b>Protein</b><small>${pDone?'geschafft · +20':`noch ${fmt(Math.round(g.p-t.p))} g`}</small></button>
- <button class="mi" data-h="stepin">${dRing(sg?st/sg:0,'#D29A4E',fmt(Math.round(st)),st>=sg)}<b>Schritte</b><small>${st>=sg?'geschafft · +10':`noch ${fmt(Math.round(sg-st))}`}</small></button>
+ <div class="mr"><button class="mi" data-a="view" data-v="nut">${dRing(g.p?t.p/g.p:0,'#6F8F7E',fmt(Math.round(t.p)),pDone)}<b>Protein</b><small>${pDone?'geschafft · +20':fest?'Gramm':`noch ${fmt(Math.round(g.p-t.p))} g`}</small></button>
+ <button class="mi" data-h="stepin">${dRing(sg?st/sg:0,'#D29A4E',fmt(Math.round(st)),st>=sg)}<b>Schritte</b><small>${st>=sg?'geschafft · +10':fest?'heute':`noch ${fmt(Math.round(sg-st))}`}</small></button>
  <button class="mi" data-h="ptsinfo" aria-expanded="${ptsOpen}">${dRing(rec?sc.pt/Math.max(rec,1):sc.pt?1:0,'#E2725B',sc.pt,false)}<b>Punkte</b><small>${ptsOpen?'ausblenden':'woher? ›'}</small></button></div>
  ${ptsOpen?`<div class="ptsl"><b>Heute ${sc.pt} Punkte${rec?` · Rekord ${rec}`:''}</b>${sc.why.length?`<ul>${sc.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'<p>Noch keine Punkte heute.</p>'}<p>Punkte gibt es für: Training +30 · Protein +20 · Wasser +10 · Schritte +10 · Kalorien in der Zone +10 · Challenges +5 bis +15 · alkoholfrei +5 · Wiegen +5 · Cardio +15.</p></div>`:''}
  ${stepEd?`<div class="stin"><input id="hSt" inputmode="numeric" placeholder="Schritte heute" value="${day.stm||''}" aria-label="Schritte heute">${hs!=null?'':''}<button class="primary" data-h="steps">OK</button></div><p class="zh">${hs!=null?'Kommt aus Apple Health – eigener Wert zählt, wenn er höher ist.':'Ohne Apple Health hier eintragen.'}</p>`:''}
- <div class="wa"><div class="wh"><b>Wasser</b><span class="${wDone?'ok':''}">${fmt(w/1000)} / ${fmt(wg/1000)} l${wDone?' · geschafft +10':` · noch ${fmt((wg-w)/1000)} l`}</span></div>
+ <div class="wa"><div class="wh"><b>Wasser</b><span class="${wDone?'ok':''}">${fest&&!wDone?`${fmt(w/1000)} l`:`${fmt(w/1000)} / ${fmt(wg/1000)} l${wDone?' · geschafft +10':` · noch ${fmt((wg-w)/1000)} l`}`}</span></div>
  <div class="gl">${glasses}</div>
  ${wml?`<div class="wml"><input id="wMl" inputmode="numeric" placeholder="ml" aria-label="Menge in ml"><button class="primary" data-h="wmlok">+ ml</button><button class="ghost" data-h="wml" aria-label="Abbrechen">✕</button></div>`:`<div class="wx"><button data-h="water" data-v="750">+ Flasche</button><button data-h="wml">+ ml</button>${w&&day.wlast?`<button data-h="wundo" aria-label="Letzte Menge zurücknehmen">${fmt(day.wlast)} ml zurück</button>`:''}</div>`}</div>
  ${sop?'':`<div class="wt"><label for="hW">Gewicht heute</label><input id="hW" inputmode="decimal" placeholder="${lastWeight(d)?fmt(lastWeight(d)):'kg'}" value="${day.w&&day.wsrc!=='prof'?fmt(day.w):''}" aria-label="Gewicht heute in kg"><span>kg</span><button data-h="w">${day.w&&day.wsrc!=='prof'?'✓':'OK'}</button></div>`}</div>`}
@@ -100,7 +100,7 @@ const afDay=(d,n)=>(d>=AF_NEW_AB?5:Math.min(4+n,15))+(afMs(d)[n]||0);
 const dayShift=(d,k)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return iso(x)};
 /* Alkoholfrei: af 1 = alkoholfrei, -1 = Alkohol getrunken, fehlt = noch nicht beantwortet. Nur 1 zählt für die Serie. */
 const afOk=d=>(S.nut.days[d]||{}).af===1;
-function afStreak(d){let n=0;while(afOk(d)){n++;d=dayShift(d,-1)}return n}
+function afStreak(d){let n=0;for(let i=0;i<4000;i++){if(afOk(d))n++;else if(!(typeof sopFest==='function'&&sopFest(d)&&!(S.nut.days[d]||{}).af))break;d=dayShift(d,-1)}return n}
 const AF_WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 function afHtml(){const d=today(),yd=dayShift(d,-1),v=(S.nut.days[d]||{}).af,on=v===1,no=v===-1,yv=(S.nut.days[yd]||{}).af,
  cur=on?afStreak(d):no?0:afStreak(yd),nT=on?cur:cur+1,pT=afDay(d,nT),AM=afMs(d),ms=Object.keys(AM).map(Number).find(m=>m>cur),late=new Date().getHours()>=18;
@@ -124,7 +124,7 @@ const KCAL_NEW_AB='2026-11-25',KCAL_BANDS={fit:[[-400,-100,10,'Leichtes Defizit'
 function kcalPts(d,g,t,day){const meals=new Set(((day||{}).items||[]).map(i=>i.meal)).size;if(meals<2)return{p:0};if(g.bmr&&t.kcal<g.bmr)return{p:0,t:'Zu wenig gegessen'};
  const diff=t.kcal-(g.kcal-(GOAL_ADD[goalAt(d)]||0));for(const [lo,hi,p,tx] of kBands(d,g.kcal-(GOAL_ADD[goalAt(d)]||0)))if(diff>=lo&&diff<=hi)return{p,t:tx};return{p:0}}
 /* Punkte-Bereiche des Tages; in Sopotnia ein Rahmen von ±20 % statt der Ziel-Zone */
-function kBands(d,m){return typeof sopDayOn==='function'&&sopDayOn(d)&&goalAt(d)==='halten'?sopBands(m):KCAL_BANDS[goalAt(d)]||KCAL_BANDS.halten}
+function kBands(d,m){return typeof sopDayOn==='function'&&sopDayOn(d)?sopBands(m):KCAL_BANDS[goalAt(d)]||KCAL_BANDS.halten}
 function dayScore(d){const g=goals(d),t=totals(d),day=S.nut.days[d]||{},ss=S.sessions.filter(s=>iso(s.date)===d);let pt=0;const why=[];
  const tr=ss.find(s=>s.ex.length);if(tr){pt+=30;why.push('Training +30')}
  const c=ss.reduce((a,s)=>a+(s.cardio||[]).reduce((b,x)=>b+x.min,0),0),hh=day.h||{};if(c>=20){pt+=15;why.push((typeof SOP_WALK!=='undefined'&&ss.some(s=>(s.cardio||[]).some(x=>x.type===SOP_WALK))?'Waldrunde':'Cardio')+' +15')}else if((hh.tm||0)>=30){pt+=15;why.push('Bewegung (Watch) +15')}

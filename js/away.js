@@ -172,7 +172,7 @@ function tdPartner(){const p=(typeof partners!=='undefined'?partners:[]).find(x=
  return d=>{const i=Math.round((t0-new Date(d+'T12:00').getTime())/864e5);if(i<0||i>=TD_N)return '';return Math.floor(k/2**i)%2?'k':Math.floor(c/2**i)%2?'c':''}}
 /* Fair bleiben: ganze Tage unterwegs in einer Woche; ab 2 Tagen sinkt das Wochenziel um 1 */
 function awayDaysWeek(mon,me=true){let n=0;for(let i=0;i<7;i++){const d=iso(mon+i*864e5+12*36e5);if(calAway(d).some(a=>awayHas(a,me)&&awayCounts(a)))n++}return n}
-function weekGoal(mon){return Math.max(1,S.goal-(awayDaysWeek(mon)>=2?1:0))}
+function weekGoal(mon){const g=Math.max(1,S.goal-(awayDaysWeek(mon)>=2?1:0));return typeof sopWeekGoal==='function'?sopWeekGoal(mon,g):g}
 function calHead(){const mon=wk(Date.now()),mine=S.sessions.filter(s=>wk(s.date)===mon&&s.ex.length).length,g=weekGoal(mon),pf=tdPartner(),pn=sharePartner();
  let pk=0,mk=0;for(let i=0;i<7;i++){const d=iso(mon+i*864e5+12*36e5);if(d>today())break;if(pf&&pf(d))pk++;if(calSess(d).length)mk++}
  /* gemeinsam: Tage im laufenden Monat, an denen beide trainiert haben */

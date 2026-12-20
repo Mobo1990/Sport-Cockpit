@@ -1319,11 +1319,11 @@ details.fopreg summary{font-weight:400}
 .sopart .dog{fill:#1d1b1a;stroke:#000;stroke-width:1}.sopart .tan{fill:#c17a3a}.sopart .tanl{stroke:#c17a3a;stroke-width:1.6}.sopart .nose{fill:#000}.sopart .tongue{fill:#f08a9b}
 .sopart .ant{stroke:#8a5a34;stroke-width:3.2}.sopart .col{stroke:var(--xred);stroke-width:3.4}
 .sopart .pp{fill:#2a2420}.sopart .pl{stroke:#2a2420;stroke-width:2.2}
-.sopart .moon{fill:#fff3cf}.sopart .s{fill:#fff}
-.sopart g.off *{fill:none!important;stroke:#93aaa0!important;stroke-opacity:.75;stroke-width:1!important;stroke-dasharray:2 4;filter:none!important}.sopart g.off .s{display:none}
+.sopart .moon{fill:#fff3cf}.sopart .s{fill:#fff}.sopart .snm{fill:#fbfaf6;stroke:#b8c4c0;stroke-width:1.2}.sopart .hat{fill:#2a2420;stroke:#2a2420;stroke-width:2}.sopart .car{fill:#f08a3a}.sopart .coal{fill:#2a2420}
+.sopart g.off *{fill:rgba(160,190,178,.2)!important;stroke:none!important;filter:none!important}.sopart g.off .s,.sopart g.off .fw,.sopart g.off .wire,.sopart g.off .smoke,.sopart g.off .face,.sopart g.off .wl,.sopart g.off .sh{display:none}.sopart g.off .pl,.sopart g.off .ant,.sopart g.off .garl,.sopart g.off .wreath,.sopart g.off .col,.sopart g.off .tr,.sopart g.off .tanl,.sopart g.off .hat{fill:none!important;stroke:rgba(160,190,178,.26)!important}
 .sopdays{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
 .sopdays li{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:8px;background:var(--s2);min-width:0;border:1.5px solid transparent}
-.sopdays b{font:700 13px var(--fh);color:var(--ink)}.sopdays i{font-style:normal;font-size:11px;line-height:1;height:11px;color:#1e3a2d;font-weight:700;letter-spacing:-1px}
+.sopdays li{position:relative}.sopdays b{font:700 13px var(--fh);color:var(--ink)}.sopdays i{font-style:normal;font-size:13px;line-height:1;height:13px;color:#1e3a2d;font-weight:700;letter-spacing:-1px}
 .sopdays li.on{background:#dcebe2}.sopdays li.td{border-color:var(--ink)}.sopdays li.fut b{color:var(--mute)}
 .sopcap{margin:10px 0 0;font-size:14px;color:var(--mute);line-height:1.4}
 .sopnum{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -1344,11 +1344,11 @@ html.sopopen,html.sopopen body{overflow:hidden}
 .sopdlg.welcome{background:radial-gradient(120% 70% at 50% 0%,var(--xg1) 0%,var(--xg2) 55%,var(--xg3) 100%);align-items:stretch}
 .sopw{position:relative;width:100%;max-width:520px;margin:0 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;color:#fff}
 .sopwart{position:relative;flex:none;margin:calc(env(safe-area-inset-top,0px) + 30px) 18px 0;border-radius:18px;overflow:hidden;border:2px solid rgba(243,200,103,.7);box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.sopwart img{display:block;width:100%;height:auto;max-height:36vh;object-fit:cover;object-position:50% 12%}
+.sopwart img{display:block;width:100%;height:auto;max-height:32vh;object-fit:cover;object-position:50% 0}
 .sopflakes{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sopflakes i{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
 .sopwb{padding:12px 22px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column}
 .sopdate{margin:0;font:700 14px var(--fb);letter-spacing:.6px;color:var(--xgold)}
-.sopw h2{margin:2px 0 6px;font:800 clamp(28px,7.4vw,36px)/1.05 var(--fh);letter-spacing:-.5px;outline:0;color:#fff}
+.sopw h2{margin:2px 0 6px;font:800 clamp(25px,7.4vw,36px)/1.05 var(--fh);letter-spacing:-.5px;outline:0;color:#fff;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:keep-all}
 .soplead{margin:0 0 12px;font-size:16px;line-height:1.4;color:var(--ink)}.sopw .soplead{color:var(--xcream)}
 .sopl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
 .sopl li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}
@@ -1359,9 +1359,9 @@ html.sopopen,html.sopopen body{overflow:hidden}
 .sopfine{margin:0;text-align:center;font-size:13px;color:var(--xcream)}
 .soppreg{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:14px;line-height:1.4;color:var(--ink)}
 .sopw .soppreg{background:rgba(255,255,255,.1);color:#fff}
-.sops{position:relative;width:100%;max-width:520px;max-height:90vh;max-height:min(90vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s1);border-radius:22px 22px 0 0;padding:30px 18px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -10px 40px rgba(12,36,28,.3)}
-.sopsh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.sopsh h2{margin:0;font:800 24px var(--fh);outline:0}
-.sopx{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--s2);font-size:17px;color:var(--ink)}
+.sops{position:relative;width:100%;max-width:520px;max-height:90vh;max-height:min(90vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s1);border-radius:22px 22px 0 0;padding:0 18px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -10px 40px rgba(12,36,28,.3)}
+.sopsh{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -18px 12px;padding:28px 18px 12px;border-radius:22px 22px 0 0;background:radial-gradient(120% 140% at 50% 0%,var(--xg1) 0%,var(--xg2) 60%,var(--xg3) 100%)}.sopsh h2{margin:0;font:800 24px var(--fh);outline:0;color:#fff}
+.sopx{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);font-size:17px;color:#fff}
 .sops h3{margin:14px 0 6px;font:800 17px var(--fh)}
 .sopul{margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.45;color:var(--ink)}.sopul li{margin:0 0 4px}
 .sopact{display:flex;gap:10px;margin-top:16px}.sopact button{flex:1;min-height:52px}.sopact .primary{font-size:18px;padding:0 12px}
@@ -1376,8 +1376,11 @@ html.sopopen,html.sopopen body{overflow:hidden}
 .sopfl b{display:block;font:700 16px var(--fb)}.sopfl small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .sopfl em{flex:none;font-style:normal;text-align:right;font:800 16px var(--fh);white-space:nowrap}
 .sopset .actions{margin:0}
-#sop button:focus-visible,.soptoday button:focus-visible,.sopmore summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.sopw button:focus-visible,.sopmark:focus-visible,.sopfood:focus-visible,.sopband button:focus-visible{outline:3px solid var(--xgold)!important;outline-offset:2px}
+#sop button:focus-visible,.soptoday button:focus-visible,.soptoday summary:focus-visible,.sopmore summary:focus-visible,.sopch summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* auf hellem Grund: dunkler Ring mit goldenem Rand; auf dem dunklen Grün: goldener Ring */
+.sopmark:focus-visible,.sopfood:focus-visible{outline:3px solid var(--ink)!important;outline-offset:2px;box-shadow:0 0 0 2px var(--xgold)}
+.sopw button:focus-visible,.sopband button:focus-visible,.sopsh button:focus-visible{outline:3px solid var(--xgold)!important;outline-offset:2px}
+#sopTodayH:focus,#sopT:focus{outline:0}
 /* einmaliger, kurzer Schneefall nur im Willkommen; bei „Bewegung reduzieren“ gar nicht */
 @media (prefers-reduced-motion:no-preference){.sopflakes i{animation:sopsnow 3.2s linear 1 both}.sopflakes i:nth-child(2n){animation-duration:4.4s;width:4px;height:4px}.sopflakes i:nth-child(3n){animation-duration:3.8s}}
 @keyframes sopsnow{0%{transform:translateY(0);opacity:0}15%{opacity:.9}85%{opacity:.9}100%{transform:translateY(36vh);opacity:0}}
@@ -1385,3 +1388,14 @@ html.sopopen,html.sopopen body{overflow:hidden}
 @media(max-height:700px){.sopwart img{max-height:26vh}.sopl{gap:7px}.sopic{width:34px;height:34px;padding:7px}.sopl li{grid-template-columns:34px 1fr}}
 /* Kontrast (Lesbarkeit): Text-Links und kleine Schrift auf Terrakotta */
 .th-duo .glink{color:#a23f29}.th-duo .sopband .glink,.th-duo .sopw .glink{color:#fff}.th-duo .soplast .glink,.th-duo .sopundo{color:var(--ink)}.fogo>small{color:#fff}
+.soptoday .hwlen button[aria-pressed=true]{background:var(--xg1);border-color:var(--xg1)}
+.sopfree{margin:4px 0 0}.sopfree summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font:700 16px var(--fb);color:var(--ink);cursor:pointer;list-style:none}
+.sopfree summary::-webkit-details-marker{display:none}.sopfree summary::after{content:"›";font-size:22px;color:var(--mute);transform:rotate(90deg)}.sopfree[open] summary::after{transform:rotate(-90deg)}
+.sopfree .sopway:first-of-type{border-top:0;padding-top:4px}
+.sopch{margin:14px 0 8px;padding-top:6px;border-top:1px solid var(--line)}.sopch .sh{border-top:0!important;padding-top:0!important;margin-top:0!important}
+.tmeals.fest button span{display:none}.tmeals.fest button.now{background:var(--s2);color:var(--ink)}.tmeals.fest button.now b{color:var(--ink)}
+.soppg{color:#7a3b12!important;font-weight:600!important;margin-top:2px}
+.soplast[hidden]{display:none}
+.hwart{width:100%;max-width:300px;margin:0 auto 10px}.hwart .sopart{margin:0}
+.sopcap b{color:var(--ink)}
+.sopwt span br+*{}
