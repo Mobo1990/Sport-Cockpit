@@ -419,4 +419,9 @@ function sopSettingsHtml(){const td=today();if(td>dayShift(SOP_Z,7))return '';co
 /* Willkommen: einmal, beim ersten Öffnen im Zeitraum (nicht während Einrichtung, Training oder offenem Eingabefenster) */
 function sopMaybeWelcome(){if(sopSheet||!sopOn()||(S.prof&&S.prof.sopw))return;if(typeof profOK==='function'&&!profOK())return;if(typeof obOpen!=='undefined'&&obOpen)return;
  if(document.querySelector('.wo.on,.gym.on')||(typeof sheet!=='undefined'&&sheet))return;view='home';sopOpen('welcome')}
-{const _r=render;render=function(){_r();sopMaybeWelcome()}}
+{const _r=render;render=function(){_r();sopSplash();sopMaybeWelcome()}}
+
+/* Beim Öffnen in der Sopotnia-Zeit: kurz das weihnachtliche Logo (einmal je App-Start, nicht vor dem Willkommen) */
+let sopSplashed=false;
+function sopSplash(){if(sopSplashed)return;sopSplashed=true;try{if(!sopOn()||!(S.prof&&S.prof.sopw))return;const e=document.createElement('div');e.className='sopsplash';e.setAttribute('aria-hidden','true');e.innerHTML='<img src="icons/xmas-512.png" width="220" height="220" alt="">';document.body.appendChild(e);
+ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>e.classList.add('out'),calm?600:900);setTimeout(()=>e.remove(),calm?650:1400)}catch(x){}}
