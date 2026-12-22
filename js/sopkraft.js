@@ -12,50 +12,52 @@ const sopSets=d=>sopHut()&&(d==='po'||sopStyle()==='m');
 const SOP_EQ={plate:['Scheibe','10-kg-Scheibe'],loop:['Mini-Band','Mini-Band (Schlaufe)'],band:['Langes Band','langes Band']};
 const sopPoEq=()=>SOP_EQ[S.prof&&S.prof.sopeq]?S.prof.sopeq:(sopPreg()?'loop':'plate');
 
-/* Übung: [Name, Anleitung, Leichter]. Reihenfolge: die schwerste Hüftstreck-Übung zuerst, einbeinig vor beidbeinig. */
+/* Übung: [Name, Anleitung, Leichter]. Reihenfolge: erst die großen einbeinigen Übungen im Stand (Ausfallschritt, Aufsteigen), dann Hüftstrecken. */
 const SOP_PO={
- plate:[['Po-Heben einbeinig am Stuhl','Schultern auf die Stuhlkante, Stuhl an die Wand, Scheibe auf die Hüfte. Ein Bein hoch, Hüfte hochdrücken, oben 2 Sekunden halten. Kinn zur Brust.','Beide Füße am Boden.'],
-  ['Ausfallschritt, Fuß auf dem Stuhl','Scheibe vor die Brust, langer Schritt, Oberkörper leicht vor. Tief runter, halb hoch, wieder tief, dann ganz hoch.','Ohne Scheibe, ohne den halben Weg.'],
+ plate:[['Ausfallschritt, Fuß auf dem Stuhl','Stuhl an die Wand, Scheibe vor die Brust, langer Schritt, Oberkörper leicht vor. Tief runter, halb hoch, wieder tief, dann ganz hoch.','Ohne Scheibe, ohne den halben Weg.'],
   ['Auf den Stuhl steigen','Stuhl an die Wand, Scheibe vor die Brust. Hochsteigen, 3 Sekunden absenken, unten nicht abdrücken.','Unterste Treppenstufe, ohne Scheibe.'],
-  ['Hüftbeugen einbeinig mit Scheibe','Scheibe in beiden Händen, ein Bein nach hinten. Po weit nach hinten, Rücken lang, 3 Sekunden runter.','Hinteren Fuß am Boden antippen.'],
-  ['Breite Kniebeuge mit Scheibe','Füße breit, Scheibe vor die Brust, Knie nach außen. Unten 2 Sekunden halten.','Ohne Scheibe.']],
- loop:[['Po-Heben am Stuhl mit Mini-Band','Schultern auf die Stuhlkante, Stuhl an die Wand, Band über den Knien, Scheibe auf die Hüfte. Knie nach außen drücken, oben 3 Sekunden halten.','Ohne Scheibe.'],
+  ['Po-Heben einbeinig am Stuhl','Schultern auf die Stuhlkante, Stuhl an die Wand, Scheibe auf die Hüfte. Ein Bein hoch, Hüfte hochdrücken, oben 2 Sekunden halten. Kinn zur Brust.','Beide Füße am Boden.'],
+  ['Hüftbeugen einbeinig mit Scheibe','Scheibe in einer Hand, die andere am Stuhl. Ein Bein nach hinten, Po weit nach hinten, Rücken lang, 3 Sekunden runter.','Hinteren Fuß am Boden antippen.'],
+  ['Kniebeuge einbeinig zum Stuhl','Scheibe vor die Brust. Auf einem Bein 4 Sekunden absetzen, mit so wenig Hilfe wie möglich hoch.','Beim Aufstehen beide Beine.']],
+ loop:[['Po-Heben am Stuhl mit Mini-Band','Schultern auf die Stuhlkante, Stuhl an die Wand, Band über den Knien. Knie nach außen drücken, Hüfte hoch, oben 3 Sekunden halten.','Ohne Band.'],
   ['Po-Heben einbeinig, Fuß auf dem Stuhl','Rückenlage, eine Ferse auf den Stuhl, anderes Bein hoch. Hüfte hochdrücken, oben kurz halten.','Beide Fersen auf den Stuhl.'],
+  ['Auf den Stuhl steigen','Stuhl an die Wand, Band über den Knien. Hochsteigen, das Knie bleibt außen, 3 Sekunden absenken.','Unterste Treppenstufe.'],
   ['Seitschritte mit Mini-Band','Band um die Füße, halbe Hocke. Kleine Schritte zur Seite, das Band bleibt immer gespannt.','Band über die Knie.'],
-  ['Bein nach hinten mit Mini-Band','Vierfüßler, Band über den Knien. Knie gebeugt, Fußsohle zur Decke, oben 2 Sekunden halten.','Ohne Band.'],
   ['Abspreizen in Seitlage mit Mini-Band','Seitlage, Band über den Knöcheln. Oberes Bein gestreckt heben, Fußspitze leicht nach unten, langsam ab.','Band über die Knie.']],
- band:[['Po-Heben am Stuhl mit Band','Schultern auf die Stuhlkante, Stuhl an die Wand. Band über die Hüfte, Enden unter den Füßen. Hüfte hoch, oben 2 Sekunden halten.','Band lockerer greifen.'],
+ band:[['Ausfallschritt, Fuß auf dem Stuhl','Stuhl an die Wand, Band unter dem vorderen Fuß, Enden an den Schultern. Tief runter, halb hoch, wieder tief, dann ganz hoch.','Ohne Band.'],
   ['Durchziehen mit Band','Band tief am Treppenpfosten, Rücken zum Pfosten, Band zwischen den Beinen greifen. Po weit nach hinten, dann Hüfte kräftig nach vorn.','Näher an den Pfosten.'],
-  ['Ausfallschritt mit Band','Band unter dem vorderen Fuß, Enden an den Schultern. Tief runter, halb hoch, wieder tief, dann ganz hoch.','Ohne Band.'],
+  ['Po-Heben am Stuhl mit Band','Schultern auf die Stuhlkante, Stuhl an die Wand. Band über die Hüfte, Enden unter den Füßen. Hüfte hoch, oben 2 Sekunden halten.','Band lockerer greifen.'],
   ['Hüftbeugen mit Band','Band doppelt unter den Füßen, Enden greifen. Po weit nach hinten, Rücken lang, 3 Sekunden runter.','Band einfach statt doppelt.'],
-  ['Bein nach hinten mit Band','Vierfüßler, Band um die Fußsohle, Enden unter den Händen. Bein nach hinten strecken, hinten 2 Sekunden halten.','Ohne Band.']]};
-/* Zum Schluss ein Ausbrenner: ein Satz, so viele wie gehen */
-const SOP_PO_FIN={plate:['Po-Heben am Stuhl','Beide Füße am Boden, Scheibe auf die Hüfte. Ohne Pause, so viele wie gehen.'],
- loop:['Kniebeuge-Pulse mit Mini-Band','Band über den Knien, in der Hocke bleiben. Kleine Bewegungen, Knie nach außen.'],
- band:['Kniebeugen mit Band','Band unter den Füßen, Enden an den Schultern. Ohne Pause, so viele wie gehen.']};
-/* Schwanger-Modus: nichts flach auf dem Rücken, nichts einbeinig ohne Halt, die Scheibe nur, wer Last gewohnt ist */
+  ['Auf den Stuhl steigen','Stuhl an die Wand, ohne Band. Hochsteigen, 4 Sekunden absenken, unten nicht abdrücken.','Unterste Treppenstufe.']]};
+/* Zum Schluss ein Ausbrenner für den Po (nicht für die Oberschenkel): ein Satz Po-Heben, so viele wie gehen */
+const SOP_PO_FIN={plate:['Po-Heben am Stuhl','Beide Füße am Boden, Scheibe auf die Hüfte. Ohne Pause, so viele wie sauber gehen.'],
+ loop:['Po-Heben am Stuhl','Band über den Knien, Knie nach außen. Ohne Pause, so viele wie sauber gehen.'],
+ band:['Po-Heben am Stuhl','Band über die Hüfte, Enden unter den Füßen. Ohne Pause, so viele wie sauber gehen.']};
+/* Schwanger-Modus: nichts flach auf dem Rücken (auch kein Po-Heben am Stuhl), nichts einbeinig ohne Halt, die Scheibe nur, wer Last gewohnt ist */
 const SOP_PO_PG={
  loop:[['Seitschritte mit Mini-Band','Band über den Knien, leicht in die Hocke. Kleine Schritte zur Seite, eine Hand an der Wand.','Ohne Band.'],
   ['Stuhl-Kniebeuge mit Mini-Band','Band über den Knien. Bis zum Stuhl absetzen, Knie nach außen, beim Aufstehen ausatmen.','Ohne Band.'],
-  ['Abspreizen in Seitlage mit Mini-Band','Seitlage, Kopf auf dem Arm, Band über den Knien. Oberes Bein heben, langsam ab.','Ohne Band.'],
-  ['Muschel mit Mini-Band','Seitlage, Knie gebeugt, Band über den Knien. Oberes Knie öffnen, Füße bleiben zusammen.','Ohne Band.'],
+  ['Auf die Stufe steigen','Unterste Stufe, Hand fest am Geländer, ohne Band. Langsam hoch, langsam runter.','Kleinere Stufe.'],
+  ['Abspreizen in Seitlage mit Mini-Band','Auf der Seite liegen, Kopf auf dem Arm, Band über den Knien. Oberes Bein heben, langsam ab.','Ohne Band.'],
   ['Bein nach hinten mit Mini-Band','Vierfüßler, Band über den Knien. Knie gebeugt, Fußsohle zur Decke. Rücken bleibt ruhig.','Ohne Band.']],
  band:[['Kniebeuge mit Band','Band unter den Füßen, Enden an den Schultern. Bis zum Stuhl absetzen, beim Aufstehen ausatmen.','Ohne Band.'],
   ['Hüftbeugen mit Band','Band unter den Füßen, Enden greifen. Po nach hinten, Rücken lang. Nur so tief, wie es angenehm ist.','Band lockerer greifen.'],
   ['Durchziehen mit Band','Band tief am Treppenpfosten, Rücken zum Pfosten, Band zwischen den Beinen greifen. Po nach hinten, Hüfte nach vorn.','Näher an den Pfosten.'],
-  ['Bein nach hinten mit Band','Vierfüßler, Band um die Fußsohle, Enden unter den Händen. Bein nach hinten strecken, Rücken bleibt ruhig.','Ohne Band.'],
-  ['Po-Heben am Stuhl mit Band','Schultern auf die Stuhlkante, Stuhl an die Wand, Oberkörper bleibt schräg. Band über die Hüfte, Enden unter den Füßen. Hüfte hoch, ausatmen.','Ohne Band.']],
+  ['Auf die Stufe steigen','Unterste Stufe, Hand fest am Geländer, ohne Band. Langsam hoch, langsam runter.','Kleinere Stufe.'],
+  ['Bein nach hinten mit Band','Vierfüßler, Band um die Fußsohle, Enden unter den Händen. Bein nach hinten strecken, Rücken bleibt ruhig.','Ohne Band.']],
  plate:[['Kniebeuge zum Stuhl mit Scheibe','Scheibe eng vor die Brust – nur, wenn du Gewicht gewohnt bist. Bis zum Stuhl absetzen, beim Aufstehen ausatmen.','Ohne Scheibe.'],
   ['Breite Kniebeuge mit Scheibe','Füße breit, Scheibe eng vor die Brust, Knie nach außen. Nur so tief, wie es angenehm ist.','Ohne Scheibe.'],
   ['Auf die Stufe steigen','Unterste Stufe, Hand fest am Geländer, ohne Scheibe. Langsam hoch, langsam runter.','Kleinere Stufe.'],
   ['Ausfallschritt im Stand','Kleiner Schritt, eine Hand am Stuhl, ohne Scheibe. Gerade runter und hoch, Füße bleiben stehen.','Weniger tief.'],
   ['Hüftbeugen mit Scheibe','Scheibe vor den Oberschenkeln – oder ohne. Po nach hinten, Rücken lang, langsam aufrichten.','Ohne Scheibe.']]};
 ['Po-Heben einbeinig am Stuhl','Po-Heben einbeinig, Fuß auf dem Stuhl','Bein nach hinten mit Mini-Band','Abspreizen in Seitlage mit Mini-Band','Ausfallschritt mit Band','Bein nach hinten mit Band',
- 'Muschel mit Mini-Band','Ausfallschritt im Stand'].forEach(n=>HOME_LR.add(n));
+ 'Muschel mit Mini-Band','Ausfallschritt im Stand','Kniebeuge einbeinig zum Stuhl','Auf den Stuhl steigen','Auf die Stufe steigen','Ausfallschritt, Fuß auf dem Stuhl','Hüftbeugen einbeinig mit Scheibe'].forEach(n=>HOME_LR.add(n));
 const sopPoList=()=>(sopPreg()?SOP_PO_PG:SOP_PO)[sopPoEq()];
+/* Was bereitlegen fürs Po-Training: aus den Texten, das gewählte Gerät ausdrücklich dazu */
+function sopPoNeed(L){const n=sopNeed(L.map(x=>[x[0],0,x[1]])),e=SOP_EQ[sopPoEq()][1];return sopPoEq()==='plate'||n.includes(e)?n:n+', '+e}
 /* Po-Training als viertes Hütten-Training (zählt als Krafteinheit, Tag „Beine“) */
 SOP_HOME.po={n:'Po-Training',k:'Po',sub:'Po · Hüfte · Beinrückseite',
- warm:[['Seitschritte im Stand',40,'Locker warm werden, Arme mit.'],['Hüftbeugen im Stand',40,'Ohne Gewicht: Po weit nach hinten, Rücken lang. Zum Aufwärmen.']],
+ get warm(){return [sopPreg()?['Stuhl-Kniebeugen',40,'Zum Aufwärmen: locker bis zum Stuhl absetzen und wieder aufstehen.']:['Seitschritte im Stand',40,'Locker warm werden, Arme mit.'],['Hüftbeugen im Stand',40,'Ohne Gewicht: Po weit nach hinten, Rücken lang. Zum Aufwärmen.']]},
  get circ(){return sopPoList()},
  cool:[['Po-Dehnung im Sitzen links',30,'Knöchel aufs Knie, aufrecht nach vorn lehnen.'],['Po-Dehnung im Sitzen rechts',30,'Knöchel aufs Knie, aufrecht nach vorn lehnen.'],['Hüftbeuger links',30,'Ausfallschritt, Hüfte nach vorn.'],['Hüftbeuger rechts',30,'Ausfallschritt, Hüfte nach vorn.']]};
 /* Strichmännchen: neue Namen auf vorhandene Figuren legen */
@@ -74,7 +76,7 @@ function sopSetCfg(d){const k=(S.prof&&S.prof.hlen)||'n',pg=sopPreg(),po=d==='po
  const T=pg?{k:[3,3],n:[4,3],l:[5,3]}:{k:[3,3],n:[4,3],l:[po?5:4,4]},[e,r]=T[k]||T.n;
  /* max = Deckel der Uhr, est = übliche Satzdauer (für die Minuten-Angabe), rest = Satzpause, next = Pause vor der nächsten Übung */
  /* Schwanger-Modus: pregGaps verlängert die Pausen noch um rund ein Viertel – so kommen etwa 90 Sekunden heraus */
- return{e,r,max:pg?40:70,est:pg?35:50,rest:pg?70:75,next:pg?70:90}}
+ return{e,r,max:pg?40:120,est:pg?35:50,rest:pg?70:75,next:pg?70:90}}
 const sopSetList=d=>(d==='po'?sopPoList():sopCirc(d).filter(([n])=>!HOME_HOLD.test(n)&&!/Stütz/.test(n))).slice(0,sopSetCfg(d).e);
 function sopSetSteps(d){const P=HOME[d],c=sopSetCfg(d),L=sopSetList(d),st=[...P.warm];
  L.forEach(([n,h,e],i)=>{for(let k=1;k<=c.r;k++){const m={rd:k,rn:c.r,ex:i+1,en:L.length,easy:e,set:1,est:c.est};
@@ -87,16 +89,22 @@ function sopSetSteps(d){const P=HOME[d],c=sopSetCfg(d),L=sopSetList(d),st=[...P.
 /* Minuten-Angabe: Sätze enden nach Gefühl, darum mit der üblichen Satzdauer rechnen statt mit dem Deckel */
 const sopEstSec=x=>(x[3]&&x[3].est)||x[1];
 /* Hinweis unter der Übung: wann der Satz zu Ende ist. Nach „mehr wären gegangen“ wird der nächste Satz schwerer. */
-function sopSetTip(m,name){if(sopPreg())return 'Hör auf, wenn noch 2–3 gegangen wären. Beim Hochkommen ausatmen, nicht pressen. Du kannst noch sprechen.';
- if(m.fin)return 'Ein Satz. So viele, wie sauber gehen.';
- const more=typeof wo!=='undefined'&&wo&&wo.rir&&wo.rir[woSide(name)]===4;
- return more?'Dieser Satz schwerer: 4 Sekunden runter, unten 2 Sekunden halten. Aufhören, wenn noch 1–3 gegangen wären.':'Langsam: 3 Sekunden runter. Aufhören, wenn noch 1–3 gegangen wären – meist nach 10 bis 20.'}
+function sopSetTip(m,name){if(sopPreg())return 'Hör auf, wenn noch 2–3 gegangen wären. Beim Anstrengen ausatmen, nicht pressen. Du kannst noch sprechen.';
+ if(m.fin)return 'Ein Satz, ohne Pause. So viele, wie sauber gehen.';
+ const more=typeof wo!=='undefined'&&wo&&wo.rir&&wo.rir[woSide(name)]===4,last=m.rd===m.rn;
+ return more?'Dieser Satz schwerer: tiefer gehen und die Eineinhalber machen (tief, halb hoch, tief, ganz hoch) – oder 4 Sekunden runter. Aufhören, wenn noch 1–2 gegangen wären.'
+  :`Langsam: 3 Sekunden runter. ${last?'Letzter Satz: bis höchstens noch eine gegangen wäre.':'Aufhören, wenn noch 1–2 gegangen wären.'}`}
 /* Satzpause: kurze Frage zur Anstrengung (nicht im Schwanger-Modus) */
-function sopRirHtml(next){if(sopPreg()||!next)return '';const n=woSide(next[0]),v=wo.rir&&wo.rir[n];
- return `<fieldset class="worir"><legend>Wie viele wären noch gegangen?</legend>${[[0,'0–1'],[2,'2–3'],[4,'mehr']].map(([k,l])=>`<label><input type="radio" name="worir" value="${k}"${v===k?' checked':''} data-wo-rir="${esc(n)}"><span>${l}</span></label>`).join('')}
- <p role="status">${v===4?'Dann wird der nächste Satz schwerer: langsamer runter, unten halten.':v===0?'Genau richtig. Nutz die Pause ganz.':v===2?'Passt so. Weiter im gleichen Tempo.':''}</p></fieldset>`}
+function sopRirHtml(next){if(!next)return '';const n=woSide(next[0]),v=wo.rir&&wo.rir[n],rp=(wo.reps&&wo.reps[n])||'';
+ const reps=typeof HOME_HOLD!=='undefined'&&HOME_HOLD.test(n)?'':`<label class="woreps"><span>Wiederholungen im letzten Satz</span><input inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${rp}" data-wo-reps="${esc(n)}" aria-label="Wiederholungen im letzten Satz, freiwillig"></label>`;
+ if(sopPreg())return `<div class="worir"><p class="worest">In der Pause locker gehen. Vom Boden über die Seite aufstehen.</p>${reps}</div>`;
+ return `<fieldset class="worir"><legend>Wie viele wären noch gegangen?</legend>${[[0,'0–1','null bis eine'],[2,'2–3','zwei bis drei'],[4,'mehr','mehr als drei']].map(([k,l,al])=>`<label><input type="radio" name="worir" value="${k}"${v===k?' checked':''} data-wo-rir="${esc(n)}" aria-label="${al}"><span aria-hidden="true">${l}</span></label>`).join('')}
+ <p class="worirt">${v===4?'Der nächste Satz wird schwerer.':v===0?'Genau richtig. Pause ganz nutzen.':v===2?'Passt. Gleiches Tempo.':''}</p>${reps}</fieldset>`}
+document.addEventListener('input',ev=>{const i=ev.target.closest&&ev.target.closest('[data-wo-reps]');if(!i||typeof wo==='undefined'||!wo)return;const v=Math.round(+String(i.value).replace(/\D/g,'')||0);wo.reps=wo.reps||{};
+ if(v>0&&v<500)wo.reps[i.dataset.woReps]=Math.max(v,0);else delete wo.reps[i.dataset.woReps]});
 document.addEventListener('change',ev=>{const i=ev.target.closest&&ev.target.closest('[data-wo-rir]');if(i&&typeof wo!=='undefined'&&wo){wo.rir=wo.rir||{};wo.rir[i.dataset.woRir]=+i.value;woRender();
-  const j=document.querySelector(`[data-wo-rir][value="${i.value}"]`);if(j)try{j.focus({preventScroll:true})}catch(e){}return}
+  const j=document.querySelector(`[data-wo-rir][value="${i.value}"]`);if(j){try{j.focus({preventScroll:true})}catch(e){}try{j.closest('.worir').scrollIntoView({block:'nearest'})}catch(e){}}
+  if(typeof woLive!=='undefined'){woLive.textContent='';setTimeout(()=>{woLive.textContent=+i.value===4?'Der nächste Satz wird schwerer.':+i.value===0?'Genau richtig. Pause ganz nutzen.':'Passt. Gleiches Tempo.'},120)}return}
  const s=ev.target.closest&&ev.target.closest('[data-sopk]');if(!s)return;const k=s.dataset.sopk;
  if(k==='style')sopSet('sopst',s.value==='m'?'m':'');else if(k==='eq')sopSet('sopeq',s.value);render();
  sopKeep={sel:`[data-sopk="${k}"][value="${s.value}"]`,t:Date.now()+2500};sopKeepFocus()});
@@ -110,18 +118,18 @@ const sopRadio=(k,v,on,l,s)=>`<label class="sopopt"><input type="radio" name="so
 /* Umschalter Ausdauer | Muskelaufbau: gilt für A, B und C. Das Po-Training läuft immer in Sätzen. */
 function sopStyleHtml(){const m=sopStyle()==='m',pg=sopPreg();
  return `<fieldset class="sopsw"><legend>Trainingsart</legend><div>${sopRadio('style','a',!m,'Ausdauer','Übungen durchwechseln')}${sopRadio('style','m',m,'Muskelaufbau',pg?'3 Sätze je Übung':'3–4 Sätze je Übung')}</div>
- <p>${m?(pg?'Eine Übung, drei Sätze am Stück, dazwischen 90 Sekunden Pause. Du hörst auf, wenn noch 2–3 Wiederholungen gegangen wären.':'Eine Übung, drei bis vier Sätze am Stück, bis der Muskel müde ist. Du beendest jeden Satz selbst. Muskeln mögen Eiweiß: zu jeder Mahlzeit etwas davon.'):'Zirkel: jede Übung einmal, kurze Pausen, mehrere Runden. Der Puls bleibt oben.'}</p></fieldset>`}
+ <p>${m?(pg?'Eine Übung, drei Sätze am Stück. Du hörst auf, wenn noch 2–3 gegangen wären.':'Eine Übung, drei bis vier Sätze am Stück. Du beendest jeden Satz selbst.'):'Zirkel: jede Übung einmal, kurze Pausen, mehrere Runden.'}</p></fieldset>`}
 const sopSetInfo=d=>{const c=sopSetCfg(d);return `${sopSetList(d).length} Übungen · ${c.r} Sätze`};
 /* Karte „Po-Training“ unter dem Plan: Gerät wählen, Übungen ansehen, starten */
-function sopPoCardHtml(){const eq=sopPoEq(),pg=sopPreg(),L=sopPoList(),min=homeMin('po'),f=!pg&&SOP_PO_FIN[eq],c=sopSetCfg('po');
- return `<section class="soppo" aria-labelledby="sopPoH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopPoH" tabindex="-1">Po-Training</h3><span>${pg?'in deinem Tempo':'auf Muskelaufbau'}</span></div></div>
- <p class="soppol">${pg?'Drei Sätze je Übung, ruhig und kräftig. Nichts flach auf dem Rücken.':'Schwere, langsame Sätze für Po und Hüfte. Höchstens jeden zweiten Tag, der Muskel wächst in der Pause.'}</p>
+function sopPoCardHtml(){const eq=sopPoEq(),pg=sopPreg(),L=sopSetList('po'),min=homeMin('po'),f=!pg&&SOP_PO_FIN[eq],c=sopSetCfg('po');
+ return `<section class="soppo" aria-labelledby="sopPoH"><div class="sopband">${sopLights()}<div class="soph"><h3 id="sopPoH" tabindex="-1">Po-Training</h3><span>${c.r} Sätze je Übung</span></div></div>
+ <p class="soppol">${pg?'Ruhige, kräftige Sätze für Po und Hüfte, nichts flach auf dem Rücken. Höchstens jeden zweiten Tag.':'Harte, langsame Sätze für Po und Hüfte. Höchstens jeden zweiten Tag und drei Mal pro Woche – der Muskel wächst in der Pause.'}</p>
  <fieldset class="sopsw eq"><legend>Womit?</legend><div>${Object.entries(SOP_EQ).map(([k,v])=>sopRadio('eq',k,eq===k,v[0])).join('')}</div>
  ${pg&&eq==='plate'?'<p>Die Scheibe nur, wenn du Gewicht gewohnt bist. Jede Übung geht auch ohne.</p>':!pg&&eq==='loop'?'<p>Das Mini-Band trifft vor allem den seitlichen Po. Für den meisten Aufbau: Scheibe oder langes Band.</p>':''}</fieldset>
- <details class="sopfree soppoex"><summary>${L.length} Übungen · ${c.r} Sätze${f?' · Ausbrenner':''}</summary><ol class="hwl">${L.map(([x,h])=>`<li>${moveSvg(x,'hwfig',x)}<div><b>${esc(x)}</b><span>${esc(h)}</span></div></li>`).join('')}${f?`<li>${moveSvg(f[0],'hwfig',f[0])}<div><b>Ausbrenner: ${esc(f[0])}</b><span>${esc(f[1])}</span></div></li>`:''}</ol>
- <p class="hwnote"><b>Du brauchst:</b> ${esc(sopNeed(L.map(x=>[x[0],0,x[1]])))}.</p></details>
- ${pg?`<p class="hwnote sopstop">${esc(SOP_STOP)}</p>`:''}
- <button class="primary hwgo" data-home="po">Po-Training starten · ${min} min</button></section>`}
+ <details class="sopfree soppoex"><summary>${L.length} Übungen · ${c.r} Sätze${f?' · Ausbrenner':''} ansehen</summary><ol class="hwl">${L.map(([x,h])=>`<li>${moveSvg(x,'hwfig',x)}<div><b>${esc(x)}</b><span>${esc(h)}</span></div></li>`).join('')}${f?`<li>${moveSvg(f[0],'hwfig',f[0])}<div><b>Ausbrenner: ${esc(f[0])}</b><span>${esc(f[1])}</span></div></li>`:''}</ol>
+ <p class="hwnote"><b>Du brauchst:</b> ${esc(sopPoNeed(L))}.</p></details>
+ <p class="hwnote soppon">${pg?'Schmerz am Schambein oder Kreuzbein: Stufe, Ausfallschritt und Abspreizen weglassen, Füße enger. Druck nach unten oder Urinverlust: leichter machen. Regelmäßig essen und trinken.':'Sichtbar wird es nach Wochen – hier legst du den Anfang. Dazu gehört Essen: an Trainingstagen bis ans Kalorien-Ziel, zu jeder Mahlzeit eine handtellergroße Portion Eiweiß.'}</p>
+ <button class="primary hwgo sopgo2" data-home="po">Po-Training starten · ca. ${min} min</button></section>`}
 /* Von der Startseite zum Po-Training springen */
 function sopGoPo(){view='train';render();const h=document.getElementById('sopPoH');if(h){try{h.scrollIntoView({block:'start'})}catch(e){}try{h.focus({preventScroll:true})}catch(e){}}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sopgo]');if(b&&b.dataset.sopgo==='po')sopGoPo()});
