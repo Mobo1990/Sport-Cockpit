@@ -1010,7 +1010,7 @@ try:
         k1.evaluate("(()=>{for(let i=0;i<6;i++){woNext();const c=woSteps()[wo.i];if(c[0]==='Pause'&&/^Gleich Satz/.test(c[2]))break}})()"); k1.wait_for_timeout(350)
         check(k1.locator("#wo .worir input[type=radio]").count() == 3 and k1.locator("#wo [data-wo-reps]").count() == 1 and "Pause beenden" in k1.text_content("#wo .gfoot .primary") and "Gleich Satz 2 von 3" in k1.text_content("#wo .wok") and "Pause, 75 Sekunden" in k1.text_content("#woLive"), "Satzpause: 75 Sekunden, Frage zur Anstrengung, Ansage für Screenreader")
         k1.evaluate("(()=>{const e=document.querySelector(\"#wo .worir input[value='4']\");e.focus();e.click()})()"); k1.wait_for_timeout(250)
-        check("schwerer" in k1.text_content("#wo .worirt") and "schwerer" in k1.text_content("#wo .woset") and k1.evaluate("document.activeElement.value") == "4", "„Mehr wären gegangen“: nächster Satz wird schwerer")
+        check("schwerer: unten 2 Sekunden halten" in k1.text_content("#wo .worirt") and k1.locator("#wo .woset").count() == 0 and k1.evaluate("document.activeElement.value") == "4", "„Mehr wären gegangen“: nächster Satz wird schwerer")
         l0 = k1.evaluate("wo.left"); k1.click("#wo [data-wo-a=plus]"); k1.wait_for_timeout(200); check(k1.evaluate("wo.left") > l0 + 25, "Satzpause lässt sich um 30 Sekunden verlängern")
         k1.fill("#wo [data-wo-reps]", "14"); k1.wait_for_timeout(100)
         fin = k1.evaluate("(()=>{const st=woSteps(),l=st.filter(x=>x[3]&&x[3].fin);return l.length===1&&l[0][0]==='Po-Heben am Stuhl'})()")

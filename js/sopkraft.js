@@ -96,22 +96,22 @@ function sopUp(n){return /Ausfallschritt/.test(n)?'unten 2 Sekunden halten, 4 Se
 const sopMore=name=>typeof wo!=='undefined'&&wo&&wo.rir&&wo.rir[woSide(name)]===4;
 function sopSetTip(m,name){if(sopPreg())return 'Hör auf, wenn noch 2–3 gegangen wären. Ausatmen, nicht pressen – du solltest dabei noch sprechen können. Druck nach unten? Aufhören.';
  if(m.fin)return 'Ein Satz, ohne Pause. Oben 1 Sekunde halten.';
- return sopMore(name)?`Dieser Satz schwerer: ${sopUp(woSide(name))}. Hör auf, wenn du nur noch 1–2 schaffen würdest.`
+ return sopMore(name)?`Dieser Satz schwerer: ${sopUp(woSide(name))}.`
   :`Langsam: 3 Sekunden runter. ${m.rd===m.rn?'Letzter Satz: bis höchstens noch eine ginge.':'Hör auf, wenn du nur noch 1–2 schaffen würdest.'}`}
 /* In der Satzpause steht der Hinweis nur, wenn sich etwas ändert (nächster Satz schwerer) */
-const sopTipShow=(cur,name)=>!(cur[0]==='Pause'&&/^Gleich Satz/.test(cur[2]||''))||(!sopPreg()&&sopMore(name));
-const SOP_RIR={0:'Am Anschlag. Nächsten Satz eine früher aufhören.',2:'Genau richtig. So weiter.',4:'Der nächste Satz wird schwerer.'};
+const sopTipShow=cur=>!(cur[0]==='Pause'&&/^Gleich Satz/.test(cur[2]||''));
+const sopRirTxt=(v,n,last)=>v===0?(last?'Am Anschlag. Im letzten Satz darf es so sein.':'Am Anschlag. Nächsten Satz eine früher aufhören.'):v===2?'Genau richtig. So weiter.':v===4?`Nächster Satz schwerer: ${sopUp(n)}.`:'';
 /* Satzpause: kurze Frage zur Anstrengung (nicht im Schwanger-Modus), Wiederholungen freiwillig */
-function sopRirHtml(next){if(!next)return '';const n=woSide(next[0]),v=wo.rir&&wo.rir[n],rp=(wo.reps&&wo.reps[n])||'',lr=typeof HOME_LR!=='undefined'&&HOME_LR.has(n);
- const reps=typeof HOME_HOLD!=='undefined'&&HOME_HOLD.test(n)?'':`<label class="woreps"><span>Eben geschafft${lr?', pro Seite':''} <small>(freiwillig)</small></span><input inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${rp}" data-wo-reps="${esc(n)}" aria-label="Wiederholungen eben${lr?' pro Seite':''}, freiwillig"></label>`;
+function sopRirHtml(next){if(!next)return '';const last=!!(next[3]&&next[3].rd===next[3].rn),n=woSide(next[0]),v=wo.rir&&wo.rir[n],rp=(wo.reps&&wo.reps[n])||'',lr=typeof HOME_LR!=='undefined'&&HOME_LR.has(n);
+ const reps=typeof HOME_HOLD!=='undefined'&&HOME_HOLD.test(n)?'':`<label class="woreps"><span>Wiederholungen eben${lr?', pro Seite':''} <small>(freiwillig)</small></span><input inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${rp}" data-wo-reps="${esc(n)}"></label>`;
  if(sopPreg())return `<div class="worir"><p class="worest">${/Seitlage|Bein nach hinten/.test(n)?'Locker durchatmen. Vom Boden über die Seite aufstehen.':'In der Pause locker gehen, einen Schluck trinken.'}</p>${reps}</div>`;
  return `<fieldset class="worir"><legend>Wie viele wären noch gegangen?</legend>${[[0,'0','keine mehr'],[2,'1–2','eine bis zwei'],[4,'3+','drei oder mehr']].map(([k,l,al])=>`<label><input type="radio" name="worir" value="${k}"${v===k?' checked':''} data-wo-rir="${esc(n)}" aria-label="${l}, ${al}"><span aria-hidden="true">${l}</span></label>`).join('')}
- <p class="worirt">${SOP_RIR[v]||''}</p>${reps}</fieldset>`}
+ <p class="worirt">${sopRirTxt(v,n,last)}</p>${reps}</fieldset>`}
 document.addEventListener('input',ev=>{const i=ev.target.closest&&ev.target.closest('[data-wo-reps]');if(!i||typeof wo==='undefined'||!wo)return;const v=Math.round(+String(i.value).replace(/\D/g,'')||0);wo.reps=wo.reps||{};
  if(v>0&&v<500)wo.reps[i.dataset.woReps]=Math.max(v,0);else delete wo.reps[i.dataset.woReps]});
 document.addEventListener('change',ev=>{const i=ev.target.closest&&ev.target.closest('[data-wo-rir]');if(i&&typeof wo!=='undefined'&&wo){wo.rir=wo.rir||{};wo.rir[i.dataset.woRir]=+i.value;woRender();
-  const j=document.querySelector(`[data-wo-rir][value="${i.value}"]`);if(j){try{j.focus({preventScroll:true})}catch(e){}try{j.closest('.worir').scrollIntoView({block:'nearest'})}catch(e){}}
-  if(typeof woLive!=='undefined'){woLive.textContent='';setTimeout(()=>{woLive.textContent=SOP_RIR[+i.value]||''},120)}return}
+  const j=document.querySelector(`[data-wo-rir][value="${i.value}"]`);if(j){try{j.focus({preventScroll:true})}catch(e){}}
+  if(typeof woLive!=='undefined'){woLive.textContent='';const nx=woSteps()[wo.i+1],t=sopRirTxt(+i.value,i.dataset.woRir,!!(nx&&nx[3]&&nx[3].rd===nx[3].rn));setTimeout(()=>{woLive.textContent=t},120)}return}
  const s=ev.target.closest&&ev.target.closest('[data-sopk]');if(!s)return;const k=s.dataset.sopk;
  if(k==='style')sopSet('sopst',s.value==='m'?'m':'');else if(k==='eq')sopSet('sopeq',s.value);render();
  sopKeep={sel:`[data-sopk="${k}"][value="${s.value}"]`,t:Date.now()+2500};sopKeepFocus()});
@@ -135,7 +135,7 @@ function sopPoCardHtml(){const eq=sopPoEq(),pg=sopPreg(),L=sopSetList('po'),min=
  ${pg&&eq==='plate'?'<p>Die Scheibe nur, wenn du Gewicht gewohnt bist. Jede Übung geht auch ohne.</p>':!pg&&eq==='loop'?'<p>Das Mini-Band trifft vor allem den seitlichen Po. Für den meisten Aufbau: Scheibe oder langes Band.</p>':''}</fieldset>
  <details class="sopfree soppoex"><summary>Liste: ${L.length} Übungen · ${c.r} Sätze${f?' + Ausbrenner':''}</summary><ol class="hwl">${L.map(([x,h])=>`<li>${moveSvg(x,'hwfig',x)}<div><b>${esc(x)}</b><span>${esc(h)}</span></div></li>`).join('')}${f?`<li>${moveSvg(f[0],'hwfig',f[0])}<div><b>Ausbrenner: ${esc(f[0])}</b><span>${esc(f[1])}</span></div></li>`:''}</ol>
  <p class="hwnote"><b>Du brauchst:</b> ${esc(sopPoNeed(L))}.</p></details>
- <p class="hwnote soppon">${pg?'Schmerz am Schambein oder Kreuzbein? Übungen auf einem Bein und mit gespreizten Beinen auslassen („Übung auslassen“ im Training), Füße enger, kleinere Bewegungen. Druck nach unten oder Urinverlust: leichter machen. Nicht nüchtern trainieren, Wasser bereitstellen.':'Sichtbar wird es nach sechs bis acht Wochen – hier legst du den Anfang.'}</p>
+ ${pg?'<p class="hwnote soppon"><b>Schmerz am Schambein oder Kreuzbein?</b> Übungen auf einem Bein und mit gespreizten Beinen auslassen (Seitschritte, Abspreizen, Stufe, Ausfallschritt) – im Training „Übung auslassen“. Füße enger, kleinere Bewegungen.</p><p class="hwnote soppon"><b>Druck nach unten oder Urinverlust?</b> Satz beenden, danach leichter weiter. Bleibt es, für heute aufhören.</p><p class="hwnote soppon"><b>Vorher:</b> eine Kleinigkeit essen, Wasser hinstellen.':'<p class="hwnote soppon">Sichtbar wird es nach sechs bis acht Wochen – hier legst du den Anfang.'}</p>
  <button class="primary hwgo sopgo2" data-home="po">Po-Training starten · ca. ${min} min</button></section>`}
 /* Von der Startseite zum Po-Training springen */
 function sopGoPo(){view='train';render();const h=document.getElementById('sopPoH');if(h){try{h.scrollIntoView({block:'start'})}catch(e){}try{h.focus({preventScroll:true})}catch(e){}}}

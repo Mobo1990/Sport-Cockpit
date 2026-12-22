@@ -1472,3 +1472,8 @@ html.sopopen,html.sopopen body{overflow:hidden}
  #wo .wobody.wost .wofig{height:64px;width:auto}#wo .wobody.wost .woring{width:92px;height:92px;margin:2px 0}#wo .wobody.wost .woring b{font-size:36px}
  .wobody.woprep .wobring{font-size:13px}.wobody.wosp .woring{width:96px;height:96px}.wobody.wosp .woring b{font-size:38px}.woreps span{font-size:14px!important}}
 @media (max-height:600px){#wo .wobody.woprep.wohome .wofig{display:none}#wo .wobody.woprep.wohome .woring{width:96px;height:96px}#wo .wobody.woprep.wohome .woring b{font-size:38px}}
+.worir input:checked+span{text-decoration:none;font-weight:800;box-shadow:inset 0 0 0 2px var(--xg1,#1f4d3c),inset 0 0 0 4px #fff}
+.sopeat{color:var(--ink)!important}
+@media (max-width:350px){.hwgo{font-size:16px;padding-left:8px;padding-right:8px;white-space:nowrap}}
+#wo .wobody{scroll-padding-bottom:24px}.wobody.wosp{padding-bottom:28px}
+@media (max-height:600px){#wo .wobody.wosp .won{font-size:22px;line-height:1.1}.wobody.wosp .woring{width:84px;height:84px;margin:2px 0}.wobody.wosp .woring b{font-size:34px}.wobody.wosp .worir{margin-top:4px}.wobody.wosp .worir label span{min-height:44px}.wobody.wosp .woplus{margin-top:2px}}

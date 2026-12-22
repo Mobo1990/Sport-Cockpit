@@ -149,8 +149,8 @@ const sopW2=d=>(d||today())>=SOP_W2;
 const sopPreg=()=>typeof pregOn==='function'&&pregOn();
 const sopHard=()=>!sopPreg()&&typeof woLv==='function'&&woLv()==='f';
 /* Eine Fassung der Abbruchzeichen – am Trainingsplan und am Workout-Start */
-const SOP_STOP_K='Blutung, Wehen, Schwindel, Atemnot, Brustschmerz: sofort aufhören. Notruf 112. Alle Zeichen stehen beim Training.';
-const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz – oder wenn du dein Kind deutlich weniger spürst. Bei Brustschmerz, Atemnot oder starker Blutung: Notruf 112. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
+const SOP_STOP_K='Blutung, Fruchtwasser, Wehen, Schwindel, Atemnot, Brustschmerz: sofort aufhören. Notruf 112. Alle Zeichen stehen beim Training.';
+const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz – oder wenn du dein Kind deutlich weniger spürst. Bei Brustschmerz, Atemnot oder starker Blutung: Notruf 112. Sonst gilt: nicht nüchtern trainieren, trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
 /* Was hat den Tag aktiv gemacht (für Text) – leer = noch nichts */
 const sopStepsOk=d=>stepGoal()>0&&daySteps(d)>=stepGoal();
 function sopWhy(d){return sopTrained(d)?'Training':sopOutMin(d)>=sopOutG()?'draußen':sopStairs(d)>=sopStG()?'Treppe':sopShort(d)?'Kurz-Workout':sopStepsOk(d)?'Schritte':''}
@@ -321,9 +321,9 @@ function sopMarkHtml(){const no=sopNo(today());return `<button class="sopmark" d
 function sopWaysHtml(){const d=today(),nx=typeof homeNext==='function'?homeNext():'push',P=SOP_HOME[nx]||SOP_HOME.push,tr=sopTrained(d),out=sopOutMin(d),st=sopStairs(d),preg=sopPreg(),min=typeof homeMin==='function'?homeMin(nx):0,w=typeof homeWeek==='function'?homeWeek():null;
  const sn=daySteps(d),sg=stepGoal();
  return `<div class="sopway col"><div class="sopwt"><b>Schritte</b><span>${fmt(sn)} von ${fmt(sg)}${sn>=sg?' <span aria-hidden="true">✓</span>':` · noch ${fmt(sg-sn)}`} · kommen von der Uhr</span></div><div class="sopbar" role="img" aria-label="Schritte: ${Math.min(100,Math.round(sn/Math.max(1,sg)*100))} Prozent vom Tagesziel"><i style="width:${Math.min(100,sn/Math.max(1,sg)*100).toFixed(1)}%"></i></div></div>
- <div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${typeof sopStyle==='function'&&sopStyle()==='m'?'Muskelaufbau':'Ausdauer'} · ${min} Minuten${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
+ <div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${typeof sopStyle==='function'&&sopStyle()==='m'?'Muskelaufbau · ca. ':'Ausdauer · '}${min} min${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
   ${tr?`<em class="sopok">erledigt <span aria-hidden="true">✓</span></em>`:`<button class="primary" data-home="${nx}" aria-label="${esc(P.n)} starten, ${min} Minuten">Starten</button>`}</div>
- ${typeof sopGoPo==='function'?`<button class="soppolink" data-sopgo="po"><span>Oder: <b>Po-Training</b> · ca. ${homeMin('po')} Minuten</span><em aria-hidden="true">›</em></button>`:''}
+ ${typeof sopGoPo==='function'?`<button class="soppolink" data-sopgo="po"><span>Oder: <b>Po-Training</b> · ca. ${homeMin('po')} min</span><em aria-hidden="true">›</em></button>`:''}
  <div class="sopway col"><div class="sopwt"><b>Waldrunde</b><span>${out?`${out} Minuten heute${out>=sopOutG()?' <span aria-hidden="true">✓</span>':` · noch ${sopOutG()-out}, dann zählt die Runde`}`:`ab ${sopOutG()} Minuten`} · ${esc(sopLight())}</span></div>
   <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${(preg?[20,40,60]:[30,45,60]).map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} min Waldrunde eintragen">${m}<small>&nbsp;min</small></button>`).join('')}</div></div>
  <div class="sopway"><div class="sopwt"><b>Treppe</b><span>${preg?'Gehtempo, Hand am Geländer':'1 Minute zügig rauf, kontrolliert runter'} · ${st>=sopStG()?`${st} Runden <span aria-hidden="true">✓</span>`:st?`noch ${sopStG()-st}, dann zählt die Treppe`:`${sopStG()} Runden über den Tag`}</span>
