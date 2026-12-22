@@ -14,7 +14,9 @@ const SOP_DAYS=(()=>{const o=[];for(let t=new Date(SOP_A+'T12:00');iso(t)<=SOP_Z
 const sopIn=d=>d>=SOP_A&&d<=SOP_Z;
 const sopOffAt=()=>(S.prof&&S.prof.sopoff)||'';
 /* Gilt der Modus an Tag d? Ausschalten wirkt ab dem Tag des Ausschaltens – frühere Tage behalten ihre Wertung. */
-const sopDayOn=d=>sopIn(d)&&!(sopOffAt()&&d>=sopOffAt());
+/* Geräte-Schalter für die automatischen Tests: sie laufen mit echtem Datum und sollen den Modus nicht sehen */
+const sopDev=(()=>{try{return localStorage.getItem('sc.nosop')==='1'}catch(e){return false}})();
+const sopDayOn=d=>!sopDev&&sopIn(d)&&!(sopOffAt()&&d>=sopOffAt());
 const sopOn=()=>sopDayOn(today());
 const sopFest=d=>SOP_FEST.includes(d)&&sopDayOn(d);
 const sopNo=d=>SOP_DAYS.indexOf(d)+1;
@@ -88,7 +90,7 @@ const SOP_PREG={'Rudern mit Scheibe':['Rudern vorgebeugt','Leicht vorbeugen, Rü
  'Wadenheben an der Stufe':['Wadenheben an der Stufe','Hand fest am Geländer. Ganz hoch, langsam tief.']};
 const SOP_LR=['Ausfallschritt, Fuß auf dem Stuhl','Auf die Stufe steigen','Seitstütz','Hüftbeugen einbeinig mit Scheibe','Po-Heben einbeinig','Kniebeuge einbeinig zum Stuhl','Rudern einarmig mit Scheibe','Auf den Stuhl steigen','Wadenheben einbeinig an der Stufe'];
 SOP_LR.forEach(n=>HOME_LR.add(n));
-function sopCirc(d){const kn=typeof kneeOn==='function'&&kneeOn(),preg=typeof pregOn==='function'&&pregOn(),hard=typeof woLv==='function'&&woLv()==='f'&&!preg;
+function sopCirc(d){if(d==='po'&&typeof sopPoList==='function')return sopPoList();const kn=typeof kneeOn==='function'&&kneeOn(),preg=typeof pregOn==='function'&&pregOn(),hard=typeof woLv==='function'&&woLv()==='f'&&!preg;
  return SOP_HOME[d].circ.map(c=>{let x=c;if(kn&&SOP_KNEE[x[0]])x=SOP_KNEE[x[0]];if(hard&&SOP_HARD[x[0]])x=[SOP_HARD[x[0]][0],SOP_HARD[x[0]][1],x[2]];
   /* Schwanger-Modus: die schonende Übung steht schon in der Liste, nicht erst im Timer */
   if(preg&&typeof ALT!=='undefined'&&ALT[x[0]]&&ALT[x[0]].p)x=[ALT[x[0]].n,ALT[x[0]].h,x[2]&&!/Scheibe|Knie auf/.test(x[2])?x[2]:'Kleinere Bewegung, langsamer.'];
@@ -99,7 +101,7 @@ function sopWR(d){const preg=typeof pregOn==='function'&&pregOn(),w2=sopW2();ret
 function sopRange(){const o=S.prof.hlen,m=[];for(const k of ['k','l']){S.prof.hlen=k;m.push(...['push','pull','legs'].map(homeMin))}S.prof.hlen=o;return `${Math.min(...m)} bis ${Math.max(...m)} Minuten`}
 /* Was bereitlegen: aus den Texten der Übungen */
 function sopNeed(st){const t=st.map(x=>x[0]+' '+(x[2]||'')).join(' '),n=['Decke oder Teppich'];
- [[/Scheibe/,'10-kg-Scheibe'],[/Stuhl/,'fester Stuhl (an die Wand stellen)'],[/Stufe|Geländer/,'Treppe'],[/Wand/,'freie Wand']].forEach(([r,l])=>{if(r.test(t)&&!n.includes(l))n.push(l)});return n.join(', ')}
+ [[/Scheibe/,'10-kg-Scheibe'],[/Mini-Band/,'Mini-Band (Schlaufe)'],[/(^|[^-])Band( |$|\.|,)/,'langes Band'],[/Stuhl/,'fester Stuhl (an die Wand stellen)'],[/Stufe|Geländer|Treppenpfosten/,'Treppe'],[/Wand/,'freie Wand']].forEach(([r,l])=>{if(r.test(t)&&!n.includes(l))n.push(l)});return n.join(', ')}
 /* Strichmännchen: neue Namen auf vorhandene Figuren legen, Scheibe als Gewicht in den Händen */
 {const M=MOVES,plate=(k,o)=>M[k]?{...M[k],...o}:null,A={
  'Kniebeugen mit Scheibe':plate('Rucksack-Kniebeugen',{load:['hand'],lr:9}),'Rudern mit Scheibe':plate('gym:rudern',{}),'Hüftbeugen mit Scheibe':plate('Hüftbeugen im Stand',{}),
@@ -318,8 +320,9 @@ function sopMarkHtml(){const no=sopNo(today());return `<button class="sopmark" d
 function sopWaysHtml(){const d=today(),nx=typeof homeNext==='function'?homeNext():'push',P=SOP_HOME[nx]||SOP_HOME.push,tr=sopTrained(d),out=sopOutMin(d),st=sopStairs(d),preg=sopPreg(),min=typeof homeMin==='function'?homeMin(nx):0,w=typeof homeWeek==='function'?homeWeek():null;
  const sn=daySteps(d),sg=stepGoal();
  return `<div class="sopway col"><div class="sopwt"><b>Schritte</b><span>${fmt(sn)} von ${fmt(sg)}${sn>=sg?' <span aria-hidden="true">✓</span>':` · noch ${fmt(sg-sn)}`} · kommen von der Uhr</span></div><div class="sopbar" role="img" aria-label="Schritte: ${Math.min(100,Math.round(sn/Math.max(1,sg)*100))} Prozent vom Tagesziel"><i style="width:${Math.min(100,sn/Math.max(1,sg)*100).toFixed(1)}%"></i></div></div>
- <div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${min} Minuten · mit dem, was da ist${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
+ <div class="sopway"><div class="sopwt"><b>${esc(P.n)}</b><span>${typeof sopStyle==='function'&&sopStyle()==='m'?'Muskelaufbau':'Ausdauer'} · ${min} Minuten${w&&sopHard()?`<br>Woche: ${w.n} von ${w.g} Krafteinheiten`:''}</span></div>
   ${tr?`<em class="sopok">erledigt <span aria-hidden="true">✓</span></em>`:`<button class="primary" data-home="${nx}" aria-label="${esc(P.n)} starten, ${min} Minuten">Starten</button>`}</div>
+ ${typeof sopGoPo==='function'?`<button class="glink soppolink" data-sopgo="po">Oder: Po-Training · ${homeMin('po')} Minuten ›</button>`:''}
  <div class="sopway col"><div class="sopwt"><b>Waldrunde</b><span>${out?`${out} Minuten heute${out>=sopOutG()?' <span aria-hidden="true">✓</span>':` · noch ${sopOutG()-out}, dann zählt die Runde`}`:`ab ${sopOutG()} Minuten`} · ${esc(sopLight())}</span></div>
   <div class="sopmins" role="group" aria-label="Waldrunde eintragen">${(preg?[20,40,60]:[30,45,60]).map(m=>`<button data-sop="walk" data-v="${m}" aria-label="${m} min Waldrunde eintragen">${m}<small>&nbsp;min</small></button>`).join('')}</div></div>
  <div class="sopway"><div class="sopwt"><b>Treppe</b><span>${preg?'Gehtempo, Hand am Geländer':'1 Minute zügig rauf, kontrolliert runter'} · ${st>=sopStG()?`${st} Runden <span aria-hidden="true">✓</span>`:st?`noch ${sopStG()-st}, dann zählt die Treppe`:`${sopStG()} Runden über den Tag`}</span>

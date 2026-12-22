@@ -112,12 +112,13 @@ const homeDone=d=>homeSess(d).length;
 const homeScore=d=>Math.max(0,homeSess(d).reduce((a,s)=>a+(s.feel==='l'?3:s.feel==='h'?-1:1),0));
 const homeLv=d=>Math.min(HOME_LV.length-1,Math.floor(homeScore(d)/3));
 function homeReps(name){let last=null,best=0;for(const s of [...S.sessions].sort((a,b)=>a.date-b.date)){const v=s.hr&&s.hr[name];if(v){last=v;best=Math.max(best,v)}}return{last,best}}
-function homeSteps(d){const P=HOME[d],[w,r]=sopHut()?sopWR(d):HOME_LV[homeLv(d)],L=homeLen(),C=homeCirc(d).slice(0,L.e),st=L.e<6?[P.warm[0]]:[...P.warm];
+function homeSteps(d){if(typeof sopSets==='function'&&sopSets(d))return sopSetSteps(d);const P=HOME[d],[w,r]=sopHut()?sopWR(d):HOME_LV[homeLv(d)],L=homeLen(),C=homeCirc(d).slice(0,L.e),st=L.e<6?[P.warm[0]]:[...P.warm];
  for(let k=1;k<=L.r;k++){C.forEach(([n,h,e],i)=>{const m={rd:k,rn:L.r,ex:i+1,en:C.length,easy:e};if(HOME_LR.has(n)){const sd=Math.round(w*.75/5)*5;st.push([n+' links',sd,h,m],[n+' rechts',sd,h,m])}else st.push([n,w,h,m]);if(i<C.length-1)st.push(['Pause',r,'Kurz durchatmen'])});
   if(k<L.r)st.push(['Pause',45,`Runde ${k} geschafft – kurz trinken`])}
  return [...st,...(L.e<6?P.cool.slice(0,2):P.cool)]}
-const homeMin=d=>Math.round(woGaps('home_'+d,homeSteps(d)).reduce((a,x)=>a+x[1],0)/60);
-function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+x[1],0)/60),steps:st,home:d,...(sopHut()?{need:sopNeed(st),...(typeof pregOn==='function'&&pregOn()?{note:SOP_STOP}:{})}:{})};return WO['home_'+d]}
+const homeSec=x=>(x[3]&&x[3].est)||x[1];/* Sätze enden nach Gefühl: mit der üblichen Satzdauer rechnen */
+const homeMin=d=>Math.round(woGaps('home_'+d,homeSteps(d)).reduce((a,x)=>a+homeSec(x),0)/60);
+function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+homeSec(x),0)/60),steps:st,home:d,...(sopHut()?{need:sopNeed(st),...(typeof pregOn==='function'&&pregOn()?{note:SOP_STOP}:{})}:{})};return WO['home_'+d]}
 function homeStart(d){if(!HOME[d])d='push';homeBuild(d);woStart('home_'+d)}
 /* Länge im Training-Tab: Schritte inkl. „Seite wechseln“ */
 /* Nächster Tag laut Plan (A → B → C) */
@@ -126,15 +127,15 @@ const homeWeek=()=>{const mon=wk(Date.now()),n=S.sessions.filter(s=>wk(s.date)==
  const dow=(new Date().getDay()+6)%7,need=g-n,left=7-dow;return{n,g,txt:n>=g?'Wochenziel geschafft':need<=Math.ceil(left/2)?'auf Kurs':'heute wäre gut'}};
 /* Geschafft → als Krafteinheit speichern (Training +30 wie im Studio, Wochenziel, Serie) */
 let homeLast=null;
-function homeFinish(k){const d=k.slice(5);if(!HOME[d])return;const date=Date.now(),p0=dayScore(today()).pt,s={id:'s_'+date,date,day:d,start:date-WO[k].min*60000,ex:[{id:'home_'+d,name:HOME[d].n,home:true,sets:[{kg:0,reps:homeLen().r}]}]};
+function homeFinish(k){const d=k.slice(5);if(!HOME[d])return;const date=Date.now(),p0=dayScore(today()).pt,s={id:'s_'+date,date,day:DAYS[d]?d:'legs',start:date-WO[k].min*60000,ex:[{id:'home_'+d,name:HOME[d].n,home:true,sets:[{kg:0,reps:typeof sopSets==='function'&&sopSets(d)?sopSetCfg(d).r:homeLen().r}]}]};
  S.sessions.push(s);putSession(s);homeLast={id:s.id,d,p0};try{announce(s,[])}catch(e){}}
 /* Abschluss: Punkte + Wochenstand zuerst, dann eine Frage „Wie war's?“, Wiederholungen nur auf Wunsch */
 let homeRepOpen=false;
-function homeDoneHtml(){if(!homeLast)return '';const s=S.sessions.find(x=>x.id===homeLast.id),pts=dayScore(today()).pt-homeLast.p0,w=homeWeek(),C=homeCirc(homeLast.d).slice(0,homeLen().e).filter(([n])=>!HOME_HOLD.test(n));
+function homeDoneHtml(){if(!homeLast)return '';const s=S.sessions.find(x=>x.id===homeLast.id),pts=dayScore(today()).pt-homeLast.p0,w=homeWeek(),sets=typeof sopSets==='function'&&sopSets(homeLast.d),C=(sets?sopSetList(homeLast.d):homeCirc(homeLast.d).slice(0,homeLen().e)).filter(([n])=>!HOME_HOLD.test(n));
  return `${sopHut()?`<div class="hwart">${sopArt(false)}</div>`:''}<div class="hwsum"><b class="cond">+${Math.max(30,pts)}</b><span>Punkte · zählt wie Studio-Training</span>${sopHut()?`<span>Heute aktiv. Gemalt: ${SOP_PART[sopNo(today())-1]}</span>`:''}<span>Diese Woche ${w.n} von ${w.g} – ${w.txt}</span>${typeof sharePartner==='function'&&sharePartner()?`<span>${esc(sharePartner())} sieht: „${esc(S.prof.name||'')} hat ${esc(HOME[homeLast.d].n)}${sopHut()?'':' (zu Hause)'} trainiert“</span>`:''}</div>
  <div class="hwfeel"><b>Wie war's?</b><div>${[['l','Zu leicht'],['m','Passt'],['h','Zu schwer']].map(([k,l])=>`<button data-hw="feel" data-v="${k}" aria-pressed="${s&&s.feel===k}">${l}</button>`).join('')}</div>
  ${s&&s.feel?`<small>${s.feel==='l'?'Gut – beim nächsten Mal wird es schneller etwas länger.':s.feel==='h'?'Okay – wir steigern langsamer. Nimm ruhig die leichtere Variante.':'Prima, genau richtig.'}</small>`:''}</div>
- ${homeRepOpen?`<div class="hwrep"><b>Wiederholungen der letzten Runde</b><small>Freiwillig. Leer lassen, was du nicht weißt.</small>
+ ${homeRepOpen?`<div class="hwrep"><b>${sets?'Wiederholungen im besten Satz':'Wiederholungen der letzten Runde'}</b><small>Freiwillig. Leer lassen, was du nicht weißt.</small>
  ${C.map(([n])=>{const r=homeReps(n);return `<label><span>${esc(n)}${r.last?`<i>letztes Mal: ${r.last}</i>`:''}</span><input inputmode="numeric" data-hrep="${esc(n)}" placeholder="" aria-label="Wiederholungen ${esc(n)}"></label>`}).join('')}</div>`
  :`<button class="glink" data-hw="repopen">+ Wiederholungen eintragen (freiwillig)</button>`}
  <button class="primary hwok" data-hw="saverep">Fertig</button>`}
@@ -148,16 +149,18 @@ function homeSay(t){if(!homeSayOn()||!window.speechSynthesis)return;try{speechSy
 /* Längen-Knöpfe (Training-Tab und Startseite) */
 const homeLenHtml=d=>`<div class="hwlen" role="group" aria-label="Länge">${Object.entries(HOME_LEN).map(([k,v])=>{const o=S.prof.hlen;S.prof.hlen=k;const m=homeMin(d);S.prof.hlen=o;return `<button data-hw="len" data-v="${k}" aria-pressed="${((S.prof.hlen)||'n')===k}"><b>${v.n}</b><span>${m} min</span></button>`}).join('')}</div>`;
 /* Training-Tab für Heim-Training: kurz und übersichtlich */
-function homeTrainHtml(){const d=HOME[day]?day:'push',P=HOME[d],w=homeBuild(d),lv=homeLv(d),[ws,rs]=sopHut()?sopWR(d):HOME_LV[lv],sp=sopHut(),pg=sp&&typeof pregOn==='function'&&pregOn(),hard=sp&&!pg&&typeof woLv==='function'&&woLv()==='f',C=homeCirc(d).slice(0,homeLen().e),eq=homeEq(),wk_=homeWeek(),nx=homeNext();
+function homeTrainHtml(){const d=HOME[day]?day:'push',P=HOME[d],w=homeBuild(d),lv=homeLv(d),[ws,rs]=sopHut()?sopWR(d):HOME_LV[lv],sp=sopHut(),pg=sp&&typeof pregOn==='function'&&pregOn(),hard=sp&&!pg&&typeof woLv==='function'&&woLv()==='f',sets=typeof sopSets==='function'&&sopSets(d),C=sets?sopSetList(d):homeCirc(d).slice(0,homeLen().e),eq=homeEq(),wk_=homeWeek(),nx=homeNext();
  const all=C.map(c=>c[0]+c[1]).join(),need=[];if(/Rucksack/.test(all))need.push('Rucksack (ca. 5 kg)');if(/Flasche/.test(all))need.push('2 volle Wasserflaschen');if(/Sofa/.test(all))need.push('Sofa');if(/Stuhl/.test(all))need.push('fester Stuhl');if(/Handtuch/.test(all))need.push('Handtuch');if(/Stufe/.test(all))need.push('Treppenstufe');if(/Band/.test(all))need.push('Band');if(/Stange/.test(all))need.push('Stange');
  return `<section class="hwo"><p class="hwwk">${sp?`<b>${pg?'In deinem Tempo.':sopW2()?'Woche 2: länger arbeiten, kürzer pausieren.':'Woche 1.'}</b> Ein Training malt Teil ${sopNo(today())} vom Waldbild${pg?'':` · Woche: ${wk_.n} von ${wk_.g}`}`:`<b>Diese Woche ${wk_.n} von ${wk_.g}</b> – ${wk_.txt}`}${nx!==d?`<br>Du hast ${esc(P.n)} gewählt – laut Plan wäre <button class="glink" data-a="day" data-d="${nx}">${esc(HOME[nx].n)}</button> dran. Beides ist okay.`:`<br>Heute dran: ${esc(P.n)}`}</p>
+ ${sp&&typeof sopStyleHtml==='function'?sopStyleHtml():''}
  <small>${sopHut()?(typeof pregOn==='function'&&pregOn()?'Sopotnia · Treppe, Stuhl, Wand':'Sopotnia · Treppe, Stuhl, 10-kg-Scheibe'):'Zu Hause · ohne Studio · leise'}</small><h2>${esc(P.n)}</h2><p>${esc(P.sub)}</p>
- ${homeLenHtml(d)}
+ ${homeLenHtml(d)}${sets?`<p class="hwsets">${sopSetInfo(d)} am Stück · ${sopSetCfg(d).rest} Sekunden Satzpause</p>`:''}
  <ol class="hwl">${C.map(([x,h])=>{const r=homeReps(x);return `<li>${moveSvg(x,'hwfig',x)}<div><b>${esc(x)}</b><span>${esc(h)}</span>${HOME_HOLD.test(x)?'':r.best?`<i class="hwrec">Rekord: ${r.best} Wiederholungen</i>`:pg?'':'<i class="hwnew">Neu – noch kein Rekord</i>'}</div></li>`}).join('')}</ol>
  <p class="hwnote"><b>Heute brauchst du:</b> ${sopHut()?esc(sopNeed(C.map(c=>[c[0],0,c[1]]))):'Matte'+(need.length?', '+need.join(', '):'')}.</p>
- <p class="hwnote">${pg?`So anstrengen, dass du noch in ganzen Sätzen sprechen kannst. Sonst langsamer. Weiteratmen, nicht pressen. ${ws} s pro Übung, ${rs} s Pause – das bleibt so. `:hard?`Jede Übung bis 1–2 Wiederholungen vor Schluss. Langsam ablassen macht 10 kg schwer. ${ws} s pro Übung, ${rs} s Pause. Zu leicht? „Lang“ wählen oder noch langsamer ablassen. Bei Schmerz: aufhören. `:`Die letzten 2–3 Wiederholungen jeder Übung sollen schwer sein. Bei Schmerz: aufhören. Jetzt ${ws} s pro Übung, ${rs} s Pause – nach 3 Trainings wird's etwas länger. `}${pg?'':sopHut()?'Eine Scheibe für zwei: nacheinander trainieren oder abwechseln. Fortschritt misst Duo über deine Wiederholungen.':'Fortschritt misst Duo über deine Wiederholungen, nicht übers Rucksack-Gewicht.'}</p>${pg?`<p class="hwnote sopstop">${esc(SOP_STOP)}</p>`:''}
+ <p class="hwnote">${sets?(pg?'Drei Sätze je Übung. Du beendest jeden Satz selbst, spätestens nach 40 Sekunden: aufhören, wenn noch 2–3 gegangen wären. Beim Hochkommen ausatmen, nicht pressen. ':'Du beendest jeden Satz selbst mit „Satz fertig“: langsam arbeiten und aufhören, wenn noch 1–3 gegangen wären. Steigern: erst mehr Wiederholungen, dann langsamer, dann „Lang“ mit 4 Sätzen. Bei Schmerz: aufhören. '):''}</p>
+ ${sets?'':`<p class="hwnote">${pg?`So anstrengen, dass du noch in ganzen Sätzen sprechen kannst. Sonst langsamer. Weiteratmen, nicht pressen. ${ws} s pro Übung, ${rs} s Pause – das bleibt so. `:hard?`Jede Übung bis 1–2 Wiederholungen vor Schluss. Langsam ablassen macht 10 kg schwer. ${ws} s pro Übung, ${rs} s Pause. Zu leicht? „Lang“ wählen oder noch langsamer ablassen. Bei Schmerz: aufhören. `:`Die letzten 2–3 Wiederholungen jeder Übung sollen schwer sein. Bei Schmerz: aufhören. Jetzt ${ws} s pro Übung, ${rs} s Pause – nach 3 Trainings wird's etwas länger. `}${pg?'':sopHut()?'Eine Scheibe für zwei: nacheinander trainieren oder abwechseln. Fortschritt misst Duo über deine Wiederholungen.':'Fortschritt misst Duo über deine Wiederholungen, nicht übers Rucksack-Gewicht.'}</p>`}${pg?`<p class="hwnote sopstop">${esc(SOP_STOP)}</p>`:''}
  <div class="hweq">${sopHut()?'':`<span>Hast du auch:</span><button data-hw="eq" data-v="band" aria-pressed="${eq.band}">Fitnessband</button><button data-hw="eq" data-v="pole" aria-pressed="${eq.pole}">feste Stange</button>`}<button data-hw="say" aria-pressed="${homeSayOn()}">Übungen ansagen</button></div>
- <button class="primary hwgo" data-home="${d}">Training starten · ${w.min} min</button></section>`}
+ <button class="primary hwgo" data-home="${d}">Training starten · ${w.min} min</button></section>${sp&&typeof sopPoCardHtml==='function'?sopPoCardHtml():''}`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hw]');if(!b)return;const a=b.dataset.hw;
  if(a==='len'){S.prof.hlen=b.dataset.v;S.metaT=Date.now();persist();render()}
  else if(a==='eq'){const e={...((S.prof.heq)||{})},k=b.dataset.v;e[k]=homeEq()[k]?0:1;S.prof.heq=e;S.metaT=Date.now();persist();render()}
@@ -167,7 +170,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hw]');if
  else if(a==='saverep')homeSaveReps()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-home]');if(!b)return;ev.stopPropagation();homeStart(b.dataset.home)},true);
 /* Anzeige im Timer: „Runde 2 von 3 · Übung 4 von 5“ statt durchgezählt */
-function homeLabel(k,st){const m=st&&st[3];return /^(home|fo)_/.test(k)&&m&&m.rd?`${m.rn>1?`Runde ${m.rd} von ${m.rn} · `:''}Übung ${m.ex} von ${m.en}`:''}
+function homeLabel(k,st){const m=st&&st[3];return /^(home|fo)_/.test(k)&&m&&m.rd?(m.fin?'Ausbrenner · ein Satz':m.set?`Satz ${m.rd} von ${m.rn} · Übung ${m.ex} von ${m.en}`:`${m.rn>1?`Runde ${m.rd} von ${m.rn} · `:''}Übung ${m.ex} von ${m.en}`):''}
 /* Für Heim-Training: Tagesknöpfe und Überschrift zeigen A/B/C statt Push/Pull/Legs */
 const homeDayName=d=>isHome()&&HOME[d]?HOME[d].n:DAYS[d].n;
 const _renderHeadHome=renderHead;renderHead=function(){_renderHeadHome();if(!isHome())return;
