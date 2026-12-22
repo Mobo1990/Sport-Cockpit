@@ -1477,3 +1477,5 @@ html.sopopen,html.sopopen body{overflow:hidden}
 @media (max-width:350px){.hwgo{font-size:16px;padding-left:8px;padding-right:8px;white-space:nowrap}}
 #wo .wobody{scroll-padding-bottom:24px}.wobody.wosp{padding-bottom:28px}
 @media (max-height:600px){#wo .wobody.wosp .won{font-size:22px;line-height:1.1}.wobody.wosp .woring{width:84px;height:84px;margin:2px 0}.wobody.wosp .woring b{font-size:34px}.wobody.wosp .worir{margin-top:4px}.wobody.wosp .worir label span{min-height:44px}.wobody.wosp .woplus{margin-top:2px}}
+@media (max-height:600px){#wo .wobody.wost .woring{width:84px;height:84px}#wo .wobody.wost .woring b{font-size:34px}.wobody.wosp .woreps{margin-bottom:10px!important}}
+@media (max-width:350px){.hwgo{font-size:15px}}
