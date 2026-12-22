@@ -118,7 +118,7 @@ function homeSteps(d){if(typeof sopSets==='function'&&sopSets(d))return sopSetSt
  return [...st,...(L.e<6?P.cool.slice(0,2):P.cool)]}
 const homeSec=x=>(x[3]&&x[3].est)||x[1];/* Sätze enden nach Gefühl: mit der üblichen Satzdauer rechnen */
 const homeMin=d=>Math.round(woGaps('home_'+d,homeSteps(d)).reduce((a,x)=>a+homeSec(x),0)/60);
-function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+homeSec(x),0)/60),steps:st,home:d,...(sopHut()?{need:d==='po'&&typeof sopPoNeed==='function'?sopPoNeed(sopSetList('po')):sopNeed(st),...(typeof pregOn==='function'&&pregOn()?{note:SOP_STOP}:{})}:{})};return WO['home_'+d]}
+function homeBuild(d){const st=homeSteps(d);WO['home_'+d]={n:HOME[d].n,min:Math.round(woGaps('home_'+d,st).reduce((a,x)=>a+homeSec(x),0)/60),steps:st,home:d,...(sopHut()?{need:d==='po'&&typeof sopPoNeed==='function'?sopPoNeed(sopSetList('po')):sopNeed(st),...(typeof pregOn==='function'&&pregOn()?{note:typeof sopSets==='function'&&sopSets(d)?SOP_STOP_K:SOP_STOP}:{})}:{})};return WO['home_'+d]}
 function homeStart(d){if(!HOME[d])d='push';homeBuild(d);woStart('home_'+d)}
 /* Länge im Training-Tab: Schritte inkl. „Seite wechseln“ */
 /* Nächster Tag laut Plan (A → B → C) */
@@ -157,10 +157,10 @@ function homeTrainHtml(){const d=HOME[day]?day:'push',P=HOME[d],w=homeBuild(d),l
  ${homeLenHtml(d)}${sets?`<p class="hwsets">${sopSetInfo(d)} am Stück · ${pg?90:75} Sekunden Satzpause</p>`:''}
  <ol class="hwl">${C.map(([x,h])=>{const r=homeReps(x);return `<li>${moveSvg(x,'hwfig',x)}<div><b>${esc(x)}</b><span>${esc(h)}</span>${HOME_HOLD.test(x)?'':r.best?`<i class="hwrec">Rekord: ${r.best} Wiederholungen</i>`:pg?'':'<i class="hwnew">Neu – noch kein Rekord</i>'}</div></li>`}).join('')}</ol>
  <p class="hwnote"><b>Heute brauchst du:</b> ${sopHut()?esc(sopNeed(C.map(c=>[c[0],0,c[1]]))):'Matte'+(need.length?', '+need.join(', '):'')}.</p>
- ${sets&&!pg?'<p class="hwnote">Steigern: erst mehr Wiederholungen, dann tiefer und langsamer, dann „Lang“ mit 4 Sätzen. Zu jeder Mahlzeit eine handtellergroße Portion Eiweiß. Bei Schmerz: aufhören.</p>':''}
+ ${sets&&!pg?'<p class="hwnote">Steigern: erst mehr Wiederholungen, dann die schwerere Stufe, dann „Lang“ mit 4 Sätzen. Bei Schmerz aufhören.</p>':''}
  ${sets?'':`<p class="hwnote">${pg?`So anstrengen, dass du noch in ganzen Sätzen sprechen kannst. Sonst langsamer. Weiteratmen, nicht pressen. ${ws} s pro Übung, ${rs} s Pause – das bleibt so. `:hard?`Jede Übung bis 1–2 Wiederholungen vor Schluss. Langsam ablassen macht 10 kg schwer. ${ws} s pro Übung, ${rs} s Pause. Zu leicht? „Lang“ wählen oder noch langsamer ablassen. Bei Schmerz: aufhören. `:`Die letzten 2–3 Wiederholungen jeder Übung sollen schwer sein. Bei Schmerz: aufhören. Jetzt ${ws} s pro Übung, ${rs} s Pause – nach 3 Trainings wird's etwas länger. `}${pg?'':sopHut()?'Eine Scheibe für zwei: nacheinander trainieren oder abwechseln. Fortschritt misst Duo über deine Wiederholungen.':'Fortschritt misst Duo über deine Wiederholungen, nicht übers Rucksack-Gewicht.'}</p>`}${pg?`<p class="hwnote sopstop">${esc(SOP_STOP)}</p>`:''}
  <div class="hweq">${sopHut()?'':`<span>Hast du auch:</span><button data-hw="eq" data-v="band" aria-pressed="${eq.band}">Fitnessband</button><button data-hw="eq" data-v="pole" aria-pressed="${eq.pole}">feste Stange</button>`}<button data-hw="say" aria-pressed="${homeSayOn()}">Übungen ansagen</button></div>
- <button class="primary hwgo" data-home="${d}">${esc(P.n)} starten · ${sets?'ca. ':''}${w.min} min</button></section>${sp&&typeof sopPoCardHtml==='function'?sopPoCardHtml():''}`}
+ <button class="primary hwgo" data-home="${d}">Training starten · ${sets?'ca. ':''}${w.min} min</button></section>${sp&&typeof sopPoCardHtml==='function'?sopPoCardHtml():''}`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hw]');if(!b)return;const a=b.dataset.hw;
  if(a==='len'){S.prof.hlen=b.dataset.v;S.metaT=Date.now();persist();render()}
  else if(a==='eq'){const e={...((S.prof.heq)||{})},k=b.dataset.v;e[k]=homeEq()[k]?0:1;S.prof.heq=e;S.metaT=Date.now();persist();render()}

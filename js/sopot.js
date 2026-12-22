@@ -149,7 +149,8 @@ const sopW2=d=>(d||today())>=SOP_W2;
 const sopPreg=()=>typeof pregOn==='function'&&pregOn();
 const sopHard=()=>!sopPreg()&&typeof woLv==='function'&&woLv()==='f';
 /* Eine Fassung der Abbruchzeichen – am Trainingsplan und am Workout-Start */
-const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz. Bei Brustschmerz, Atemnot oder starker Blutung: Notruf 112. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
+const SOP_STOP_K='Blutung, Wehen, Schwindel, Atemnot, Brustschmerz: sofort aufhören. Notruf 112. Alle Zeichen stehen beim Training.';
+const SOP_STOP='Sofort aufhören und Hebamme oder Ärztin anrufen bei: Blutung, Flüssigkeitsabgang, hartem Bauch oder Wehen, Schwindel, Atemnot, Brustschmerz, Wadenschmerz, starkem Kopfschmerz – oder wenn du dein Kind deutlich weniger spürst. Bei Brustschmerz, Atemnot oder starker Blutung: Notruf 112. Sonst gilt: trinken, nicht überhitzen, in ganzen Sätzen sprechen können.';
 /* Was hat den Tag aktiv gemacht (für Text) – leer = noch nichts */
 const sopStepsOk=d=>stepGoal()>0&&daySteps(d)>=stepGoal();
 function sopWhy(d){return sopTrained(d)?'Training':sopOutMin(d)>=sopOutG()?'draußen':sopStairs(d)>=sopStG()?'Treppe':sopShort(d)?'Kurz-Workout':sopStepsOk(d)?'Schritte':''}
