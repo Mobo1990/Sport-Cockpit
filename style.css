@@ -1454,3 +1454,8 @@ html.sopopen,html.sopopen body{overflow:hidden}
 .worirt,.worest{min-height:20px;margin:6px 0 0;font-size:15px;color:var(--ink)}
 @media (max-width:350px){.sopsw>div{grid-template-columns:1fr}.sopopt span{min-height:48px}}
 @media (max-height:640px){.wobody .woset{font-size:14px;padding:6px 10px}.wobody.wohome .wofeel{display:none}.worir label span{min-height:44px}}
+.wobody.wosp .wosub,.wobody.wosp .woeasy,.wobody.wosp .wofig,.wobody.wosp .wofeel,.wobody.wosp .woside{display:none}
+.gfoot .primary.wolong{white-space:nowrap;font-size:clamp(15px,4.6vw,19px);padding-left:8px;padding-right:8px}
+.sopsw.eq>div{align-items:stretch}.sopsw.eq .sopopt{display:flex}.sopsw.eq span{flex:1;align-items:center;text-align:center;padding:30px 6px 10px;min-height:64px}.sopsw.eq span::before{left:50%;top:9px;margin:0 0 0 -10px}
+.sopsw.eq b{white-space:nowrap}
+@media (max-width:350px){.sopsw.eq>div{grid-template-columns:repeat(3,minmax(0,1fr))}.sopsw.eq b{font-size:13px}}
